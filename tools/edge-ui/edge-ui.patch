@@ -1,9 +1,9 @@
 diff --git a/browser/GeckoView/Prompts/PromptParser.swift b/browser/GeckoView/Prompts/PromptParser.swift
-index c59e8cf..76c3719 100644
+index e7a99fa1..f78bac81 100644
 --- a/browser/GeckoView/Prompts/PromptParser.swift
 +++ b/browser/GeckoView/Prompts/PromptParser.swift
-@@ -101,6 +101,14 @@ func parsePromptRequest(_ data: [String: Any]) -> PromptRequest? {
-             url: data["uri"] as? String
+@@ -102,6 +102,14 @@ func parsePromptRequest(_ data: [String: Any]) -> PromptRequest? {
+             anchor: parseAnchor(data["rect"])
          ))
          
 +    case "Autocomplete:Save:Login":
@@ -18,7 +18,7 @@ index c59e8cf..76c3719 100644
          return nil
      }
 diff --git a/browser/GeckoView/Prompts/PromptRequest.swift b/browser/GeckoView/Prompts/PromptRequest.swift
-index 5f22799..55fc069 100644
+index 5f227996..55fc0697 100644
 --- a/browser/GeckoView/Prompts/PromptRequest.swift
 +++ b/browser/GeckoView/Prompts/PromptRequest.swift
 @@ -33,6 +33,7 @@ public enum PromptRequest {
@@ -40,7 +40,7 @@ index 5f22799..55fc069 100644
  }
 diff --git a/browser/GeckoView/Prompts/PromptRequests/LoginSavePromptRequest.swift b/browser/GeckoView/Prompts/PromptRequests/LoginSavePromptRequest.swift
 new file mode 100644
-index 0000000..d2f7bed
+index 00000000..d2f7bed4
 --- /dev/null
 +++ b/browser/GeckoView/Prompts/PromptRequests/LoginSavePromptRequest.swift
 @@ -0,0 +1,66 @@
@@ -111,7 +111,7 @@ index 0000000..d2f7bed
 +    public let logins: [Login]
 +}
 diff --git a/browser/GeckoView/Prompts/PromptResponse.swift b/browser/GeckoView/Prompts/PromptResponse.swift
-index 30e447a..5c8ddee 100644
+index 30e447ab..5c8ddee3 100644
 --- a/browser/GeckoView/Prompts/PromptResponse.swift
 +++ b/browser/GeckoView/Prompts/PromptResponse.swift
 @@ -52,4 +52,14 @@ public struct PromptResponse {
@@ -130,7 +130,7 @@ index 30e447a..5c8ddee 100644
 +    }
  }
 diff --git a/browser/GeckoView/Runtime/GeckoRuntime.swift b/browser/GeckoView/Runtime/GeckoRuntime.swift
-index b8b6c40..e46ac92 100644
+index b8b6c409..e46ac926 100644
 --- a/browser/GeckoView/Runtime/GeckoRuntime.swift
 +++ b/browser/GeckoView/Runtime/GeckoRuntime.swift
 @@ -92,6 +92,38 @@ public class GeckoRuntime {
@@ -173,7 +173,7 @@ index b8b6c40..e46ac92 100644
          GeckoEventDispatcherWrapper.runtimeInstance.dispatch(
              type: type,
 diff --git a/browser/GeckoView/Session/GeckoSession.swift b/browser/GeckoView/Session/GeckoSession.swift
-index bcc8ffe..38c20c3 100644
+index bcc8ffe6..38c20c3f 100644
 --- a/browser/GeckoView/Session/GeckoSession.swift
 +++ b/browser/GeckoView/Session/GeckoSession.swift
 @@ -244,6 +244,69 @@ public class GeckoSession {
@@ -260,7 +260,7 @@ index bcc8ffe..38c20c3 100644
          dispatcher.dispatch(type: "GeckoView:Stop")
      }
 diff --git a/browser/GeckoView/Support/ContentPermission.swift b/browser/GeckoView/Support/ContentPermission.swift
-index 8ddcda7..69de0a3 100644
+index 8ddcda7f..69de0a32 100644
 --- a/browser/GeckoView/Support/ContentPermission.swift
 +++ b/browser/GeckoView/Support/ContentPermission.swift
 @@ -39,7 +39,7 @@ public struct ContentPermission {
@@ -273,7 +273,7 @@ index 8ddcda7..69de0a3 100644
      static func fromDictionary(_ payload: [String: Any?]) -> ContentPermission {
          let rawValue = PayloadValue.int32(payload["value"] ?? nil) ?? ContentPermission.Value.prompt.rawValue
 diff --git a/browser/Reynard/AppDelegate.swift b/browser/Reynard/AppDelegate.swift
-index 795d1eb..82827eb 100644
+index 795d1eb2..82827ebc 100644
 --- a/browser/Reynard/AppDelegate.swift
 +++ b/browser/Reynard/AppDelegate.swift
 @@ -11,6 +11,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -285,7 +285,7 @@ index 795d1eb..82827eb 100644
      }
      
 diff --git a/browser/Reynard/ApplicationMenuBuilder.swift b/browser/Reynard/ApplicationMenuBuilder.swift
-index 5e088c8..70abdc8 100644
+index 5e088c8c..70abdc8e 100644
 --- a/browser/Reynard/ApplicationMenuBuilder.swift
 +++ b/browser/Reynard/ApplicationMenuBuilder.swift
 @@ -19,6 +19,13 @@ enum ApplicationMenuBuilder {
@@ -303,10 +303,10 @@ index 5e088c8..70abdc8 100644
                  title: NSLocalizedString("New Private Tab", comment: ""),
                  action: #selector(BrowserViewController.newPrivateTabKeyCommand(_:)),
 diff --git a/browser/Reynard/Client/Extensions/UIApplication+Presentation.swift b/browser/Reynard/Client/Extensions/UIApplication+Presentation.swift
-index 2e4a7f9..dd567b1 100644
+index 74539af6..8de9e7bc 100644
 --- a/browser/Reynard/Client/Extensions/UIApplication+Presentation.swift
 +++ b/browser/Reynard/Client/Extensions/UIApplication+Presentation.swift
-@@ -80,6 +80,40 @@ extension UIApplication {
+@@ -26,6 +26,40 @@ extension UIApplication {
          return topViewController(from: rootViewController)
      }
      
@@ -348,7 +348,7 @@ index 2e4a7f9..dd567b1 100644
          var controller = rootViewController
          while let presentedController = controller.presentedViewController {
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController+ContentOverlay.swift b/browser/Reynard/Client/Interface/BrowserViewController+ContentOverlay.swift
-index f8e6abd..0129dae 100644
+index c34184db..6c53409a 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController+ContentOverlay.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController+ContentOverlay.swift
 @@ -95,12 +95,6 @@ extension BrowserViewController: SearchOverlayCoordinatorDelegate, HomepageOverl
@@ -365,7 +365,7 @@ index f8e6abd..0129dae 100644
      }
      
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController+KeyCommands.swift b/browser/Reynard/Client/Interface/BrowserViewController+KeyCommands.swift
-index 3893c2f..5223790 100644
+index 3893c2f8..5223790c 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController+KeyCommands.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController+KeyCommands.swift
 @@ -46,6 +46,17 @@ extension BrowserViewController {
@@ -401,7 +401,7 @@ index 3893c2f..5223790 100644
      }
      
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController+Presentation.swift b/browser/Reynard/Client/Interface/BrowserViewController+Presentation.swift
-index 6e08413..512d515 100644
+index 6e08413b..512d515c 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController+Presentation.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController+Presentation.swift
 @@ -58,15 +58,9 @@ extension BrowserViewController {
@@ -437,7 +437,7 @@ index 6e08413..512d515 100644
                let libraryController = navigationController.viewControllers.first as? LibraryViewController else {
              presentLibrary(initialSection: section)
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController+TabManager.swift b/browser/Reynard/Client/Interface/BrowserViewController+TabManager.swift
-index 8568bd1..1283137 100644
+index 8568bd14..1283137f 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController+TabManager.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController+TabManager.swift
 @@ -32,11 +32,13 @@ extension BrowserViewController: TabManagerDelegate {
@@ -515,7 +515,7 @@ index 8568bd1..1283137 100644
 +    }
  }
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController+TabPresentation.swift b/browser/Reynard/Client/Interface/BrowserViewController+TabPresentation.swift
-index 1b2938a..deb4d48 100644
+index 1b2938aa..deb4d487 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController+TabPresentation.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController+TabPresentation.swift
 @@ -5,6 +5,7 @@
@@ -599,7 +599,7 @@ index 1b2938a..deb4d48 100644
      
      func closeAllTabs() {
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController.swift b/browser/Reynard/Client/Interface/BrowserViewController.swift
-index 2ce1c02..dfe4a3c 100644
+index 940a1612..febb09f9 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController.swift
 @@ -79,6 +79,15 @@ final class BrowserViewController: UIViewController {
@@ -657,16 +657,15 @@ index 2ce1c02..dfe4a3c 100644
          DispatchQueue.main.async { [weak self] in
              guard let self,
                    self.isViewLoaded,
-@@ -313,7 +336,7 @@ final class BrowserViewController: UIViewController {
+@@ -318,6 +341,7 @@ final class BrowserViewController: UIViewController {
          if let readerSettings = presentedViewController as? ReaderSettingsViewController {
              readerSettings.dismiss(animated: false)
          }
--        
 +        dismissEdgeMenuOnLayoutChange()
-         performContentLifecycle {
-             toolbarController.reset(animated: false)
-             coordinator.animate { _ in
-@@ -366,8 +389,13 @@ final class BrowserViewController: UIViewController {
+         
+         coordinator.animate(alongsideTransition: { _ in
+             self.sidebarCoordinator.refreshHostVisibility()
+@@ -375,8 +399,13 @@ final class BrowserViewController: UIViewController {
          
          NSLayoutConstraint.activate([
              contentView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -682,7 +681,7 @@ index 2ce1c02..dfe4a3c 100644
              contentView.bottomAnchor.constraint(equalTo: browserChrome.bottomToolbarTopAnchor).withPriority(.defaultHigh),
              browserChrome.leadingAnchor.constraint(equalTo: view.leadingAnchor),
              browserChrome.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-@@ -379,6 +407,9 @@ final class BrowserViewController: UIViewController {
+@@ -388,6 +417,9 @@ final class BrowserViewController: UIViewController {
              tabOverview.topAnchor.constraint(equalTo: view.topAnchor),
              tabOverview.bottomAnchor.constraint(equalTo: view.bottomAnchor),
          ])
@@ -692,7 +691,7 @@ index 2ce1c02..dfe4a3c 100644
      }
      
      private func configureBrowserChromeActions() {
-@@ -515,7 +546,7 @@ final class BrowserViewController: UIViewController {
+@@ -524,7 +556,7 @@ final class BrowserViewController: UIViewController {
          }
          
          browserChrome.onLibrary = { [weak self] in
@@ -701,7 +700,7 @@ index 2ce1c02..dfe4a3c 100644
          }
          browserChrome.onHistory = { [weak self] in
              self?.presentLibrary(initialSection: .history)
-@@ -527,7 +558,7 @@ final class BrowserViewController: UIViewController {
+@@ -536,7 +568,7 @@ final class BrowserViewController: UIViewController {
              self?.presentBookmarkEditor(addToFavorites: false)
          }
          browserChrome.onDownloads = { [weak self] in
@@ -710,7 +709,7 @@ index 2ce1c02..dfe4a3c 100644
          }
          browserChrome.onSettings = { [weak self] in
              self?.presentLibrary(initialSection: .settings)
-@@ -547,6 +578,12 @@ final class BrowserViewController: UIViewController {
+@@ -556,6 +588,12 @@ final class BrowserViewController: UIViewController {
          browserChrome.onTabOverview = { [weak self] in
              self?.setTabOverviewVisible(true, animated: true)
          }
@@ -723,7 +722,7 @@ index 2ce1c02..dfe4a3c 100644
          browserChrome.onOverlayDismiss = { [weak self] in
              self?.toolbarController.reset()
              self?.dismissAddressBarEditingAndChromeOverlay()
-@@ -647,6 +684,9 @@ final class BrowserViewController: UIViewController {
+@@ -656,6 +694,9 @@ final class BrowserViewController: UIViewController {
          animated
          ? UIView.animate(withDuration: duration, animations: layoutBlock)
          : layoutBlock()
@@ -733,7 +732,7 @@ index 2ce1c02..dfe4a3c 100644
      }
      
      func dismissAddressBarEditingAndOverlays() {
-@@ -678,6 +718,25 @@ final class BrowserViewController: UIViewController {
+@@ -687,6 +728,25 @@ final class BrowserViewController: UIViewController {
          updateBrowserLayout(animated: animated, duration: duration)
      }
      
@@ -759,7 +758,7 @@ index 2ce1c02..dfe4a3c 100644
      func applyBrowserLayout(animated: Bool = false) {
          if isShowingFullscreenMedia {
              applyFullscreenLayout()
-@@ -711,12 +770,15 @@ final class BrowserViewController: UIViewController {
+@@ -720,12 +780,15 @@ final class BrowserViewController: UIViewController {
          let isSearchFocused = searchOverlayCoordinator.isFocused && !tabOverview.isPresented
          contentView.applyLayout(
              ContentView.LayoutState(mode: isSearchFocused ? .searchFocused : .standard),
@@ -777,7 +776,7 @@ index 2ce1c02..dfe4a3c 100644
      }
      
      private func applyCompactLayout() {
-@@ -731,24 +793,54 @@ final class BrowserViewController: UIViewController {
+@@ -740,24 +803,54 @@ final class BrowserViewController: UIViewController {
      private func applyPadLayout(animated: Bool) {
          contentView.applyLayout(
              ContentView.LayoutState(mode: .standard),
@@ -840,7 +839,7 @@ index 2ce1c02..dfe4a3c 100644
          return tabOverview.isPresented ? .layoutReserved : .visible
      }
      
-@@ -775,7 +867,7 @@ final class BrowserViewController: UIViewController {
+@@ -784,7 +877,7 @@ final class BrowserViewController: UIViewController {
              ? .fullscreenMedia
              : (tabOverview.isPresented ? .tabOverview : .browsing),
              search: searchState,
@@ -848,8 +847,8 @@ index 2ce1c02..dfe4a3c 100644
 +            topInset: 0,
              interfaceIdiom: browserLayout.interfaceIdiom,
              orientation: browserLayout.orientation,
-             isTwoThirdSplitScreenOrSmaller: isSidebarOverlayLayout,
-@@ -785,13 +877,36 @@ final class BrowserViewController: UIViewController {
+             isSidebarOverlayLayout: BrowserLayout.isSidebarOverlayLayout(in: view),
+@@ -794,12 +887,36 @@ final class BrowserViewController: UIViewController {
      }
      
      private func resolveBrowserLayout() -> BrowserLayout {
@@ -857,8 +856,7 @@ index 2ce1c02..dfe4a3c 100644
 -            interfaceIdiom: traitCollection.userInterfaceIdiom,
 -            orientation: currentViewportOrientation(),
 -            addressBarPosition: Prefs.AppearanceSettings.addressBarPosition,
--            isCompactPadLayout: isCompactPadLayout,
--            isHalfSplitScreenOrSmaller: isHalfSplitScreenOrSmaller
+-            in: view
 -        )
 +        let orientation = currentViewportOrientation()
 +        // The layout is decided purely by window width (in points), not by the
@@ -893,18 +891,14 @@ index 2ce1c02..dfe4a3c 100644
      }
      
      private func currentViewportOrientation() -> BrowserLayout.ViewportOrientation {
-@@ -847,12 +962,38 @@ final class BrowserViewController: UIViewController {
+@@ -821,6 +938,41 @@ final class BrowserViewController: UIViewController {
+         updateNavigationButtons()
      }
      
-     private func browserWindowWidth(fallback: CGFloat) -> CGFloat {
--        guard let rootView = view.window?.rootViewController?.view,
--              rootView.bounds.width > 0 else {
--            return fallback
++    private func browserWindowWidth(fallback: CGFloat) -> CGFloat {
 +        if let windowWidth = view.window?.bounds.width, windowWidth > 0 {
 +            return windowWidth
-         }
--        
--        return rootView.bounds.width
++        }
 +        if view.bounds.width > 0 {
 +            return view.bounds.width
 +        }
@@ -931,14 +925,16 @@ index 2ce1c02..dfe4a3c 100644
 +            orientation: orientation,
 +            chromeMode: .pad,
 +            chromePosition: .bottom,
-+            tabOverviewToolbarPosition: isHalfSplitScreenOrSmaller ? .bottom : .top,
++            tabOverviewToolbarPosition: BrowserLayout.isNarrowPadLayout(in: view) ? .bottom : .top,
 +            overlayHost: .detached
 +        )
-     }
-     
++    }
++    
      private func browserTopInset() -> CGFloat {
+         return sidebarCoordinator.topInset(fallback: UX.fallbackTopInset)
+     }
 diff --git a/browser/Reynard/Client/Interface/Chrome/AddressBar/AddressBar.swift b/browser/Reynard/Client/Interface/Chrome/AddressBar/AddressBar.swift
-index 0e2b6c6..4f0c45b 100644
+index 6e6240f1..64084aef 100644
 --- a/browser/Reynard/Client/Interface/Chrome/AddressBar/AddressBar.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/AddressBar/AddressBar.swift
 @@ -30,19 +30,19 @@ protocol AddressBarDelegate: AnyObject {
@@ -965,7 +961,7 @@ index 0e2b6c6..4f0c45b 100644
          static let addressBarBackgroundShadowRadius: CGFloat = 14
          static let addressBarBackgroundShadowOffset = CGSize(width: 0, height: 2)
          static let borderWidth: CGFloat = 0.5
-@@ -162,9 +162,7 @@ final class AddressBar: UIView {
+@@ -163,9 +163,7 @@ final class AddressBar: UIView {
      private let addressBarContent: UIView = {
          let view = UIView()
          view.translatesAutoresizingMaskIntoConstraints = false
@@ -988,7 +984,7 @@ index 0e2b6c6..4f0c45b 100644
          addressBarBackground.layer.masksToBounds = false
      }
      
-@@ -765,7 +760,6 @@ final class AddressBar: UIView {
+@@ -766,7 +761,6 @@ final class AddressBar: UIView {
      private func applyState() {
          applyRenderModel(resolveRenderModel())
          applyLoadingState()
@@ -997,7 +993,7 @@ index 0e2b6c6..4f0c45b 100644
      }
      
 diff --git a/browser/Reynard/Client/Interface/Chrome/BrowserChrome.swift b/browser/Reynard/Client/Interface/Chrome/BrowserChrome.swift
-index ab1f409..2eff945 100644
+index e056b077..30cfb402 100644
 --- a/browser/Reynard/Client/Interface/Chrome/BrowserChrome.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/BrowserChrome.swift
 @@ -70,6 +70,8 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
@@ -1210,7 +1206,7 @@ index ab1f409..2eff945 100644
          }
 diff --git a/browser/Reynard/Client/Interface/Chrome/EdgeChromePalette.swift b/browser/Reynard/Client/Interface/Chrome/EdgeChromePalette.swift
 new file mode 100644
-index 0000000..e6dd4d2
+index 00000000..e6dd4d25
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Chrome/EdgeChromePalette.swift
 @@ -0,0 +1,41 @@
@@ -1257,7 +1253,7 @@ index 0000000..e6dd4d2
 +}
 diff --git a/browser/Reynard/Client/Interface/Chrome/LoginAutofillBar.swift b/browser/Reynard/Client/Interface/Chrome/LoginAutofillBar.swift
 new file mode 100644
-index 0000000..0d7f74e
+index 00000000..0d7f74e5
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Chrome/LoginAutofillBar.swift
 @@ -0,0 +1,309 @@
@@ -1571,7 +1567,7 @@ index 0000000..0d7f74e
 +    private var activeOrigin: String?
 +}
 diff --git a/browser/Reynard/Client/Interface/Chrome/Toolbar/BottomToolbar.swift b/browser/Reynard/Client/Interface/Chrome/Toolbar/BottomToolbar.swift
-index cfdf24b..f0aefa6 100644
+index cfdf24b6..f0aefa66 100644
 --- a/browser/Reynard/Client/Interface/Chrome/Toolbar/BottomToolbar.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/Toolbar/BottomToolbar.swift
 @@ -43,14 +43,11 @@ final class BottomToolbar: UIView {
@@ -1664,10 +1660,10 @@ index cfdf24b..f0aefa6 100644
          if !items.contains(.downloads),
             let downloadSummary,
 diff --git a/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolBarButton.swift b/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolBarButton.swift
-index 1d815af..f03e863 100644
+index 1af670eb..f6ecbe16 100644
 --- a/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolBarButton.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolBarButton.swift
-@@ -22,6 +22,20 @@ final class ToolbarButton: UIButton {
+@@ -23,6 +23,20 @@ final class ToolbarButton: UIButton {
          static let standardSymbolPointSize: CGFloat = 20
          static let newTabSymbolPointSize: CGFloat = 20
          static let downloadSymbolPointSize: CGFloat = 17
@@ -1688,7 +1684,7 @@ index 1d815af..f03e863 100644
      }
      
      enum ButtonType: Equatable {
-@@ -60,12 +74,45 @@ final class ToolbarButton: UIButton {
+@@ -61,12 +75,45 @@ final class ToolbarButton: UIButton {
      private lazy var downloadProgressFillWidthConstraint = downloadProgressFillView.widthAnchor.constraint(equalToConstant: 0)
      
      let toolbarButtonType: ButtonType
@@ -1735,7 +1731,7 @@ index 1d815af..f03e863 100644
          super.init(frame: .zero)
          if #available(iOS 13.4, *) {
              isPointerInteractionEnabled = true
-@@ -74,6 +121,7 @@ final class ToolbarButton: UIButton {
+@@ -89,6 +136,7 @@ final class ToolbarButton: UIButton {
          configureImage()
          configureTarget(target, action: action)
          configureDownloadViewsIfNeeded()
@@ -1743,7 +1739,7 @@ index 1d815af..f03e863 100644
      }
      
      required init?(coder: NSCoder) {
-@@ -122,6 +170,74 @@ final class ToolbarButton: UIButton {
+@@ -137,6 +185,74 @@ final class ToolbarButton: UIButton {
          accessibilityLabel = NSLocalizedString("Downloads", comment: "")
      }
      
@@ -1819,7 +1815,7 @@ index 1d815af..f03e863 100644
      
      private func configureAppearance() {
 diff --git a/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolbarItem.swift b/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolbarItem.swift
-index 7de1085..7aac7ce 100644
+index 7de10856..7aac7ce5 100644
 --- a/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolbarItem.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolbarItem.swift
 @@ -17,6 +17,8 @@ enum ToolbarItem: String, CaseIterable, Codable {
@@ -1871,7 +1867,7 @@ index 7de1085..7aac7ce 100644
      }
      
 diff --git a/browser/Reynard/Client/Interface/Chrome/Toolbar/TopToolbar.swift b/browser/Reynard/Client/Interface/Chrome/Toolbar/TopToolbar.swift
-index 8a43219..fe97937 100644
+index 8a43219d..fe979379 100644
 --- a/browser/Reynard/Client/Interface/Chrome/Toolbar/TopToolbar.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/Toolbar/TopToolbar.swift
 @@ -10,12 +10,14 @@ import UIKit
@@ -2051,7 +2047,7 @@ index 8a43219..fe97937 100644
      
      private var contentLayoutInsets: UIEdgeInsets {
 diff --git a/browser/Reynard/Client/Interface/ContentView/WebContent/PromptPresenter.swift b/browser/Reynard/Client/Interface/ContentView/WebContent/PromptPresenter.swift
-index e05832b..de7def5 100644
+index 15c97e95..1d4665b3 100644
 --- a/browser/Reynard/Client/Interface/ContentView/WebContent/PromptPresenter.swift
 +++ b/browser/Reynard/Client/Interface/ContentView/WebContent/PromptPresenter.swift
 @@ -36,7 +36,7 @@ final class PromptPresenter: PromptPresenting {
@@ -2355,7 +2351,7 @@ index e05832b..de7def5 100644
      private func presentBeforeUnload(request: BeforeUnloadPromptRequest) async -> PromptResponse? {
          guard let presenter = UIApplication.shared.topViewController(in: window()) else {
              return nil
-@@ -448,6 +672,13 @@ final class PromptPresenter: PromptPresenting {
+@@ -444,6 +668,13 @@ final class PromptPresenter: PromptPresenting {
      }
  }
  
@@ -2371,7 +2367,7 @@ index e05832b..de7def5 100644
      private let title: String
 diff --git a/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeLibraryPanel.swift b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeLibraryPanel.swift
 new file mode 100644
-index 0000000..8d2e5be
+index 00000000..8d2e5bef
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeLibraryPanel.swift
 @@ -0,0 +1,122 @@
@@ -2499,7 +2495,7 @@ index 0000000..8d2e5be
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift
 new file mode 100644
-index 0000000..3118343
+index 00000000..3118343d
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift
 @@ -0,0 +1,350 @@
@@ -2855,7 +2851,7 @@ index 0000000..3118343
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/BrowserViewController+LocalFile.swift b/browser/Reynard/Client/Interface/Edge/BrowserViewController+LocalFile.swift
 new file mode 100644
-index 0000000..aa0f2c8
+index 00000000..aa0f2c88
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/BrowserViewController+LocalFile.swift
 @@ -0,0 +1,74 @@
@@ -2935,7 +2931,7 @@ index 0000000..aa0f2c8
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/CertificateManagerViewController.swift b/browser/Reynard/Client/Interface/Edge/CertificateManagerViewController.swift
 new file mode 100644
-index 0000000..7063ffe
+index 00000000..7063ffe0
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/CertificateManagerViewController.swift
 @@ -0,0 +1,211 @@
@@ -3152,7 +3148,7 @@ index 0000000..7063ffe
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/ClientCertificateImporter.swift b/browser/Reynard/Client/Interface/Edge/ClientCertificateImporter.swift
 new file mode 100644
-index 0000000..602ce65
+index 00000000..602ce65a
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/ClientCertificateImporter.swift
 @@ -0,0 +1,128 @@
@@ -3286,7 +3282,7 @@ index 0000000..602ce65
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeAppearanceViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeAppearanceViewController.swift
 new file mode 100644
-index 0000000..5053c44
+index 00000000..5053c440
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeAppearanceViewController.swift
 @@ -0,0 +1,178 @@
@@ -3470,7 +3466,7 @@ index 0000000..5053c44
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeFontSizeViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeFontSizeViewController.swift
 new file mode 100644
-index 0000000..83ca492
+index 00000000..83ca492e
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeFontSizeViewController.swift
 @@ -0,0 +1,279 @@
@@ -3755,7 +3751,7 @@ index 0000000..83ca492
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeLibrarySidePanelController.swift b/browser/Reynard/Client/Interface/Edge/EdgeLibrarySidePanelController.swift
 new file mode 100644
-index 0000000..75d95d3
+index 00000000..75d95d33
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeLibrarySidePanelController.swift
 @@ -0,0 +1,240 @@
@@ -4001,7 +3997,7 @@ index 0000000..75d95d3
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift
 new file mode 100644
-index 0000000..8f853ec
+index 00000000..8f853ec6
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift
 @@ -0,0 +1,765 @@
@@ -4772,7 +4768,7 @@ index 0000000..8f853ec
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeQRCodeShareViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeQRCodeShareViewController.swift
 new file mode 100644
-index 0000000..6fe8761
+index 00000000..6fe87612
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeQRCodeShareViewController.swift
 @@ -0,0 +1,178 @@
@@ -4956,7 +4952,7 @@ index 0000000..6fe8761
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/LocalFileServer.swift b/browser/Reynard/Client/Interface/Edge/LocalFileServer.swift
 new file mode 100644
-index 0000000..798f748
+index 00000000..798f7487
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/LocalFileServer.swift
 @@ -0,0 +1,212 @@
@@ -5174,7 +5170,7 @@ index 0000000..798f748
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/PdfSaveCoordinator.swift b/browser/Reynard/Client/Interface/Edge/PdfSaveCoordinator.swift
 new file mode 100644
-index 0000000..5e31eb6
+index 00000000..5e31eb6e
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/PdfSaveCoordinator.swift
 @@ -0,0 +1,153 @@
@@ -5333,7 +5329,7 @@ index 0000000..5e31eb6
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/ScribbleGuard.swift b/browser/Reynard/Client/Interface/Edge/ScribbleGuard.swift
 new file mode 100644
-index 0000000..9639335
+index 00000000..96393353
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/ScribbleGuard.swift
 @@ -0,0 +1,64 @@
@@ -5403,7 +5399,7 @@ index 0000000..9639335
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/TextDirectionGuard.swift b/browser/Reynard/Client/Interface/Edge/TextDirectionGuard.swift
 new file mode 100644
-index 0000000..22560d9
+index 00000000..22560d93
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/TextDirectionGuard.swift
 @@ -0,0 +1,44 @@
@@ -5453,7 +5449,7 @@ index 0000000..22560d9
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/EdgeHomepagePalette.swift b/browser/Reynard/Client/Interface/Homepage/Edge/EdgeHomepagePalette.swift
 new file mode 100644
-index 0000000..eacfede
+index 00000000..eacfede4
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/EdgeHomepagePalette.swift
 @@ -0,0 +1,149 @@
@@ -5608,7 +5604,7 @@ index 0000000..eacfede
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/EdgeStartPageViewController.swift b/browser/Reynard/Client/Interface/Homepage/Edge/EdgeStartPageViewController.swift
 new file mode 100644
-index 0000000..9418eb8
+index 00000000..9418eb82
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/EdgeStartPageViewController.swift
 @@ -0,0 +1,1226 @@
@@ -6840,7 +6836,7 @@ index 0000000..9418eb8
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/FavoriteAddCollectionViewCell.swift b/browser/Reynard/Client/Interface/Homepage/Edge/FavoriteAddCollectionViewCell.swift
 new file mode 100644
-index 0000000..dcce9dd
+index 00000000..dcce9dd7
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/FavoriteAddCollectionViewCell.swift
 @@ -0,0 +1,93 @@
@@ -6939,7 +6935,7 @@ index 0000000..dcce9dd
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageChromeViews.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageChromeViews.swift
 new file mode 100644
-index 0000000..0d71ea9
+index 00000000..0d71ea91
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageChromeViews.swift
 @@ -0,0 +1,487 @@
@@ -7432,7 +7428,7 @@ index 0000000..0d71ea9
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedPanelViewController.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedPanelViewController.swift
 new file mode 100644
-index 0000000..b3fa2cd
+index 00000000..b3fa2cd2
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedPanelViewController.swift
 @@ -0,0 +1,284 @@
@@ -7722,7 +7718,7 @@ index 0000000..b3fa2cd
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedService.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedService.swift
 new file mode 100644
-index 0000000..e3fe8da
+index 00000000..e3fe8dac
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedService.swift
 @@ -0,0 +1,265 @@
@@ -7993,7 +7989,7 @@ index 0000000..e3fe8da
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootContent.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootContent.swift
 new file mode 100644
-index 0000000..8e1c367
+index 00000000..8e1c367b
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootContent.swift
 @@ -0,0 +1,60 @@
@@ -8059,7 +8055,7 @@ index 0000000..8e1c367
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherDetailViewController.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherDetailViewController.swift
 new file mode 100644
-index 0000000..59c7439
+index 00000000..59c74395
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherDetailViewController.swift
 @@ -0,0 +1,827 @@
@@ -8892,7 +8888,7 @@ index 0000000..59c7439
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherService.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherService.swift
 new file mode 100644
-index 0000000..8b4431e
+index 00000000..8b4431e7
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherService.swift
 @@ -0,0 +1,462 @@
@@ -9360,7 +9356,7 @@ index 0000000..8b4431e
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherStyle.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherStyle.swift
 new file mode 100644
-index 0000000..850a8a7
+index 00000000..850a8a76
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherStyle.swift
 @@ -0,0 +1,125 @@
@@ -9490,40 +9486,35 @@ index 0000000..850a8a7
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift b/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
-index 7a9d529..ff26f7a 100644
+index 2cfc1ada..1535d7e2 100644
 --- a/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
-@@ -33,7 +33,10 @@ final class HomepageOverlayCoordinator {
+@@ -33,10 +33,20 @@ final class HomepageOverlayCoordinator {
      private unowned let browserChrome: BrowserChrome
      private unowned let contentView: ContentView
      private unowned let tabManager: TabManager
--    private let homepageViewController: HomepageViewController
+-    private lazy var homepageViewController = HomepageViewController(
+-        homepageDelegate: self,
+-        isPrivateBrowsing: isPrivateBrowsing
+-    )
 +    /// Edge start page for homepage tabs; upstream homepage for the address-bar overlay.
-+    private let edgeHomepageViewController: HomepageViewController
-+    private let classicHomepageViewController: HomepageViewController
-+    private var homepageViewController: HomepageViewController
++    private lazy var edgeHomepageViewController = makeHomepageViewController(style: .edge)
++    private lazy var classicHomepageViewController = makeHomepageViewController(style: .classic)
++    private lazy var homepageViewController: HomepageViewController = edgeHomepageViewController
++    
++    private func makeHomepageViewController(style: HomepageStyle) -> HomepageViewController {
++        let controller = HomepageViewController(
++            style: style,
++            homepageDelegate: self,
++            isPrivateBrowsing: isPrivateBrowsing
++        )
++        controller.addressBarDelegate = self
++        return controller
++    }
      private var presentationIntent: HomepagePresentationIntent = .inactive
      
      private struct HomepagePresentation: Equatable {
-@@ -58,9 +61,14 @@ final class HomepageOverlayCoordinator {
-         self.browserChrome = browserChrome
-         self.contentView = contentView
-         self.tabManager = tabManager
--        homepageViewController = HomepageViewController()
--        homepageViewController.homepageDelegate = self
--        homepageViewController.setPrivateBrowsing(isPrivateBrowsing)
-+        edgeHomepageViewController = HomepageViewController(style: .edge)
-+        classicHomepageViewController = HomepageViewController(style: .classic)
-+        homepageViewController = edgeHomepageViewController
-+        for controller in [edgeHomepageViewController, classicHomepageViewController] {
-+            controller.homepageDelegate = self
-+            controller.addressBarDelegate = self
-+            controller.setPrivateBrowsing(isPrivateBrowsing)
-+        }
-     }
-     
-     // MARK: - State
-@@ -120,15 +128,28 @@ final class HomepageOverlayCoordinator {
+@@ -120,15 +130,28 @@ final class HomepageOverlayCoordinator {
              return nil
          }
          
@@ -9556,7 +9547,7 @@ index 7a9d529..ff26f7a 100644
          overlayCoordinator.dismiss(.homepage, on: otherHost(from: presentation.host), animated: false)
          
          guard !overlayCoordinator.contains(.homepage, on: presentation.host),
-@@ -426,3 +447,15 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
+@@ -426,3 +449,15 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
          delegate?.updateHomepageLayout(animated: false, duration: UX.layoutAnimationDuration)
      }
  }
@@ -9573,43 +9564,50 @@ index 7a9d529..ff26f7a 100644
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/HomepageViewController.swift b/browser/Reynard/Client/Interface/Homepage/HomepageViewController.swift
-index dd33e07..973b374 100644
+index 364b9207..e16820a2 100644
 --- a/browser/Reynard/Client/Interface/Homepage/HomepageViewController.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/HomepageViewController.swift
-@@ -10,11 +10,15 @@ import UIKit
+@@ -8,8 +8,13 @@
+ import UIKit
+ 
  final class HomepageViewController: UINavigationController {
-     weak var homepageDelegate: HomepageSectionDelegate? {
-         didSet {
--            rootViewController.delegate = homepageDelegate
-+            // The classic homepage reports straight to the section delegate;
-+            // the Edge start page reports through this controller
-+            // (EdgeStartPageViewControllerDelegate, HomepageRootContent.swift).
-+            (rootViewController as? HomepageRootViewController)?.delegate = homepageDelegate
-         }
-     }
-+    weak var addressBarDelegate: HomepageViewControllerAddressBarDelegate?
-     
+-    private weak var homepageDelegate: HomepageSectionDelegate?
 -    private let rootViewController: HomepageRootViewController
++    /// Section actions. The classic homepage gets it at creation; the Edge
++    /// start page reports through this controller
++    /// (EdgeStartPageViewControllerDelegate, HomepageRootContent.swift).
++    private(set) weak var homepageDelegate: HomepageSectionDelegate?
++    weak var addressBarDelegate: HomepageViewControllerAddressBarDelegate?
++    
 +    private let rootViewController: HomepageRootContent
      private let bookmarkStore: BookmarkStore
      private var isPrivateBrowsing: Bool
      private var contentMode: HomepageContentMode = .embeddedNarrow
-@@ -30,14 +34,20 @@ final class HomepageViewController: UINavigationController {
-         return super.preferredStatusBarStyle
+@@ -26,6 +31,7 @@ final class HomepageViewController: UINavigationController {
      }
      
--    init(bookmarkStore: BookmarkStore = .shared, isPrivateBrowsing: Bool = false) {
-+    init(style: HomepageStyle = .classic, bookmarkStore: BookmarkStore = .shared, isPrivateBrowsing: Bool = false) {
+     init(
++        style: HomepageStyle = .classic,
+         homepageDelegate: HomepageSectionDelegate?,
+         bookmarkStore: BookmarkStore = .shared,
+         isPrivateBrowsing: Bool = false
+@@ -33,12 +39,21 @@ final class HomepageViewController: UINavigationController {
+         self.homepageDelegate = homepageDelegate
          self.bookmarkStore = bookmarkStore
          self.isPrivateBrowsing = isPrivateBrowsing
 -        rootViewController = HomepageRootViewController(
+-            delegate: homepageDelegate,
 -            bookmarkStore: bookmarkStore,
 -            isPrivateBrowsing: isPrivateBrowsing
 -        )
 -        super.init(rootViewController: rootViewController)
 +        switch style {
 +        case .classic:
-+            let classic = HomepageRootViewController(bookmarkStore: bookmarkStore, isPrivateBrowsing: isPrivateBrowsing)
++            let classic = HomepageRootViewController(
++                delegate: homepageDelegate,
++                bookmarkStore: bookmarkStore,
++                isPrivateBrowsing: isPrivateBrowsing
++            )
 +            rootViewController = classic
 +            super.init(rootViewController: classic)
 +        case .edge:
@@ -9621,7 +9619,7 @@ index dd33e07..973b374 100644
      }
      
      required init?(coder: NSCoder) {
-@@ -65,7 +75,7 @@ final class HomepageViewController: UINavigationController {
+@@ -65,7 +80,7 @@ final class HomepageViewController: UINavigationController {
      func setContentMode(_ contentMode: HomepageContentMode) {
          self.contentMode = contentMode
          viewControllers.forEach { viewController in
@@ -9630,7 +9628,7 @@ index dd33e07..973b374 100644
          }
          if isViewLoaded {
              updateNavigationBarAppearance()
-@@ -84,7 +94,7 @@ final class HomepageViewController: UINavigationController {
+@@ -84,7 +99,7 @@ final class HomepageViewController: UINavigationController {
          
          self.visibleContentInsets = visibleContentInsets
          viewControllers.forEach { viewController in
@@ -9639,7 +9637,7 @@ index dd33e07..973b374 100644
          }
      }
      
-@@ -95,7 +105,7 @@ final class HomepageViewController: UINavigationController {
+@@ -95,7 +110,7 @@ final class HomepageViewController: UINavigationController {
          
          self.isPrivateBrowsing = isPrivateBrowsing
          viewControllers.forEach { viewController in
@@ -9649,7 +9647,7 @@ index dd33e07..973b374 100644
      }
      
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteFolderCollectionViewCell.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteFolderCollectionViewCell.swift
-index ca9d57b..80d109d 100644
+index ca9d57b8..80d109d9 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteFolderCollectionViewCell.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteFolderCollectionViewCell.swift
 @@ -62,7 +62,7 @@ final class FavoriteFolderCollectionViewCell: UICollectionViewCell {
@@ -9673,7 +9671,7 @@ index ca9d57b..80d109d 100644
          super.layoutSubviews()
          updateFolderSize()
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteSiteCollectionViewCell.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteSiteCollectionViewCell.swift
-index f25f2c4..3843142 100644
+index f25f2c44..3843142b 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteSiteCollectionViewCell.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteSiteCollectionViewCell.swift
 @@ -64,7 +64,7 @@ final class FavoriteSiteCollectionViewCell: UICollectionViewCell {
@@ -9697,7 +9695,7 @@ index f25f2c4..3843142 100644
          super.layoutSubviews()
          updateIconSize()
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesCollectionViewLayout.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesCollectionViewLayout.swift
-index 455c732..0ed577c 100644
+index 455c732e..0ed577c0 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesCollectionViewLayout.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesCollectionViewLayout.swift
 @@ -56,8 +56,17 @@ final class FavoritesCollectionViewLayout: UICollectionViewLayout {
@@ -9742,7 +9740,7 @@ index 455c732..0ed577c 100644
          return CGRect(origin: CGPoint(x: x, y: y), size: metrics.itemSize)
      }
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesSectionViewController.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesSectionViewController.swift
-index 83543bc..90827c1 100644
+index 83543bc8..90827c1c 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesSectionViewController.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesSectionViewController.swift
 @@ -51,7 +51,7 @@ final class FavoritesSectionViewController: UIViewController {
@@ -9969,7 +9967,7 @@ index 83543bc..90827c1 100644
          guard displayedFavoriteItems.indices.contains(sourceIndexPath.item) else {
              reloadFavorites()
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift b/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift
-index 28377e6..19076b8 100644
+index 28377e6f..19076b89 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift
 @@ -46,7 +46,7 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
@@ -10118,7 +10116,7 @@ index 28377e6..19076b8 100644
      
      // MARK: - Actions
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/RecentlyClosedTabs/RecentlyClosedTabsSectionViewController.swift b/browser/Reynard/Client/Interface/Homepage/Sections/RecentlyClosedTabs/RecentlyClosedTabsSectionViewController.swift
-index fce2964..149e19f 100644
+index fce2964f..149e19f9 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/RecentlyClosedTabs/RecentlyClosedTabsSectionViewController.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/Sections/RecentlyClosedTabs/RecentlyClosedTabsSectionViewController.swift
 @@ -32,7 +32,7 @@ final class RecentlyClosedTabsSectionViewController: UIViewController {
@@ -10148,7 +10146,7 @@ index fce2964..149e19f 100644
      
      private func configureAppearance() {
 diff --git a/browser/Reynard/Client/Interface/Library/Bookmarks/BookmarksViewController.swift b/browser/Reynard/Client/Interface/Library/Bookmarks/BookmarksViewController.swift
-index 7f723fd..0ca560e 100644
+index 7f723fd2..0ca560eb 100644
 --- a/browser/Reynard/Client/Interface/Library/Bookmarks/BookmarksViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Bookmarks/BookmarksViewController.swift
 @@ -889,6 +889,7 @@ final class BookmarksViewController: UIViewController, UITableViewDataSource, UI
@@ -10160,7 +10158,7 @@ index 7f723fd..0ca560e 100644
          if navigationController?.presentingViewController is BrowserViewController {
              navigationController?.dismiss(animated: true)
 diff --git a/browser/Reynard/Client/Interface/Library/Downloads/DownloadsViewController.swift b/browser/Reynard/Client/Interface/Library/Downloads/DownloadsViewController.swift
-index b51b684..51eb481 100644
+index b51b684e..51eb481b 100644
 --- a/browser/Reynard/Client/Interface/Library/Downloads/DownloadsViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Downloads/DownloadsViewController.swift
 @@ -147,11 +147,23 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
@@ -10250,7 +10248,7 @@ index b51b684..51eb481 100644
          let pathExtension = (item.fileURL?.pathExtension ?? URL(fileURLWithPath: item.fileName).pathExtension).lowercased()
          if pathExtension == "html" || pathExtension == "htm" || pathExtension == "xhtml" {
 diff --git a/browser/Reynard/Client/Interface/Library/History/HistoryViewController.swift b/browser/Reynard/Client/Interface/Library/History/HistoryViewController.swift
-index c5f60fe..e16bea2 100644
+index c5f60fe4..e16bea2e 100644
 --- a/browser/Reynard/Client/Interface/Library/History/HistoryViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/History/HistoryViewController.swift
 @@ -462,6 +462,7 @@ final class HistoryViewController: UIViewController, UITableViewDataSource, UITa
@@ -10262,7 +10260,7 @@ index c5f60fe..e16bea2 100644
          if navigationController?.presentingViewController is BrowserViewController {
              navigationController?.dismiss(animated: true)
 diff --git a/browser/Reynard/Client/Interface/Library/LibraryActionButton.swift b/browser/Reynard/Client/Interface/Library/LibraryActionButton.swift
-index cf39239..b069846 100644
+index cf392399..b0698460 100644
 --- a/browser/Reynard/Client/Interface/Library/LibraryActionButton.swift
 +++ b/browser/Reynard/Client/Interface/Library/LibraryActionButton.swift
 @@ -45,6 +45,39 @@ final class LibraryActionButton: UIButton {
@@ -10306,7 +10304,7 @@ index cf39239..b069846 100644
      
      func setIcon(named iconName: String) {
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
-index c73c69a..eae8ea1 100644
+index c73c69a7..eae8ea1e 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
 @@ -44,6 +44,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
@@ -10366,7 +10364,7 @@ index c73c69a..eae8ea1 100644
      }
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/Passwords/PasswordsViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/Passwords/PasswordsViewController.swift
 new file mode 100644
-index 0000000..67e57f4
+index 00000000..67e57f46
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/Passwords/PasswordsViewController.swift
 @@ -0,0 +1,495 @@
@@ -10866,7 +10864,7 @@ index 0000000..67e57f4
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/PrivacySettingsSection.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/PrivacySettingsSection.swift
-index d7d7b96..96fd6c6 100644
+index d7d7b962..96fd6c61 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/PrivacySettingsSection.swift
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/PrivacySettingsSection.swift
 @@ -10,6 +10,9 @@ import UIKit
@@ -10909,10 +10907,10 @@ index d7d7b96..96fd6c6 100644
              let destination = HTTPSOnlyModePreferencesViewController()
              viewController.navigationController?.pushViewController(destination, animated: true)
 diff --git a/browser/Reynard/Client/Interface/Sidebar/SidebarCoordinator.swift b/browser/Reynard/Client/Interface/Sidebar/SidebarCoordinator.swift
-index 34ad160..e31f4a2 100644
+index a2c714a3..ff8f12c0 100644
 --- a/browser/Reynard/Client/Interface/Sidebar/SidebarCoordinator.swift
 +++ b/browser/Reynard/Client/Interface/Sidebar/SidebarCoordinator.swift
-@@ -49,7 +49,13 @@ final class SidebarCoordinator {
+@@ -47,7 +47,13 @@ final class SidebarCoordinator {
      }
      
      var showChromeSidebarButton: Bool {
@@ -10928,7 +10926,7 @@ index 34ad160..e31f4a2 100644
      
      var hostsSidebar: Bool {
 diff --git a/browser/Reynard/Client/Interface/Sidebar/SidebarMenuViewController.swift b/browser/Reynard/Client/Interface/Sidebar/SidebarMenuViewController.swift
-index 10c68ad..c5843ee 100644
+index 10c68ada..c5843ee8 100644
 --- a/browser/Reynard/Client/Interface/Sidebar/SidebarMenuViewController.swift
 +++ b/browser/Reynard/Client/Interface/Sidebar/SidebarMenuViewController.swift
 @@ -173,12 +173,17 @@ final class SidebarMenuViewController: UIViewController, UICollectionViewDelegat
@@ -10952,7 +10950,7 @@ index 10c68ad..c5843ee 100644
          }
          
 diff --git a/browser/Reynard/Client/Interface/Sidebar/SidebarViewController.swift b/browser/Reynard/Client/Interface/Sidebar/SidebarViewController.swift
-index 9da113a..eb58ee6 100644
+index 39469fef..3d435a9a 100644
 --- a/browser/Reynard/Client/Interface/Sidebar/SidebarViewController.swift
 +++ b/browser/Reynard/Client/Interface/Sidebar/SidebarViewController.swift
 @@ -98,9 +98,11 @@ final class SidebarViewController: UISplitViewController, UISplitViewControllerD
@@ -11062,7 +11060,7 @@ index 9da113a..eb58ee6 100644
          NotificationCenter.default.addObserver(
              self,
 diff --git a/browser/Reynard/Client/Interface/TabBar/TabBar.swift b/browser/Reynard/Client/Interface/TabBar/TabBar.swift
-index f9572c2..720374c 100644
+index ed9b6d26..720374c4 100644
 --- a/browser/Reynard/Client/Interface/TabBar/TabBar.swift
 +++ b/browser/Reynard/Client/Interface/TabBar/TabBar.swift
 @@ -10,6 +10,7 @@ import UIKit
@@ -11073,11 +11071,12 @@ index f9572c2..720374c 100644
      func moveTab(from sourceIndex: Int, to destinationIndex: Int, mode: TabMode)
      func moveTab(withID tabID: UUID, to destinationIndex: Int)
  }
-@@ -17,7 +18,18 @@ protocol TabBarDataSource: TabListSource {
+@@ -17,8 +18,18 @@ protocol TabBarDataSource: TabListSource {
  final class TabBar: UIView {
      private enum UX {
          static let tabBarHeight: CGFloat = 36
 -        static let tabBarBottomPadding: CGFloat = 2
+-        static let reorderDropVerticalOutset: CGFloat = 100
 +        // No bottom padding: the active tab sits flush on the address-bar row.
 +        static let tabBarBottomPadding: CGFloat = 0
 +        // Trailing "+" (new tab) button that follows the last tab. The tab
@@ -11093,7 +11092,7 @@ index f9572c2..720374c 100644
      }
      
      enum Visibility: Equatable {
-@@ -32,6 +44,9 @@ final class TabBar: UIView {
+@@ -33,6 +44,9 @@ final class TabBar: UIView {
      }
      
      weak var dataSource: TabBarDataSource?
@@ -11103,7 +11102,7 @@ index f9572c2..720374c 100644
      
      private(set) var visibility: Visibility = .hidden
      private var pendingExpandedTabID: UUID?
-@@ -50,8 +65,23 @@ final class TabBar: UIView {
+@@ -51,8 +65,23 @@ final class TabBar: UIView {
      
      private let tabCollection = TabBarCollection()
      private lazy var presentation = TabBarPresentation(tabBar: self)
@@ -11128,10 +11127,14 @@ index f9572c2..720374c 100644
      
      // MARK: - Lifecycle
      
-@@ -67,6 +97,21 @@ final class TabBar: UIView {
+@@ -68,12 +97,22 @@ final class TabBar: UIView {
          fatalError("init(coder:) has not been implemented")
      }
      
+-    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+-        let reorderDropBounds = bounds.insetBy(dx: 0, dy: -UX.reorderDropVerticalOutset)
+-        if tabCollection.hasActiveDrag && reorderDropBounds.contains(point) {
+-            return tabCollection
 +    override func layoutSubviews() {
 +        super.layoutSubviews()
 +        updateTabCollectionWidth()
@@ -11144,13 +11147,15 @@ index f9572c2..720374c 100644
 +            // Rebuild the cells at the new width: reconfigure-only paths left
 +            // stale chips behind, with the close button drawn outside them.
 +            tabCollection.reloadTabs()
-+        }
+         }
+-        
 +    }
 +    
-     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
++    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
          let hitView = super.hitTest(point, with: event)
          return hitView === self && tabCollection.transform.ty < 0 ? nil : hitView
-@@ -94,42 +139,33 @@ final class TabBar: UIView {
+     }
+@@ -100,42 +139,33 @@ final class TabBar: UIView {
      
      func cellLayout(at index: Int) -> CellLayout {
          let tabs = dataSource?.activeTabs ?? []
@@ -11172,9 +11177,9 @@ index f9572c2..720374c 100644
 +            return CellLayout(width: max(0, tabWidth), mode: .faviconOnly)
          }
 -        
--        let usesExpandedLayout = isExpandedTab(at: index, in: tabs)
+-        let usesExpandedLayout = isTabSelected(at: index)
 -        let expandedTabCount = max(1, tabs.indices.reduce(0) { count, tabIndex in
--            count + (isExpandedTab(at: tabIndex, in: tabs) ? 1 : 0)
+-            count + (isTabSelected(at: tabIndex) ? 1 : 0)
 -        })
 -        let unselectedTabCount = max(0, layoutTabCount - expandedTabCount)
 -        
@@ -11216,7 +11221,7 @@ index f9572c2..720374c 100644
      }
      
      // MARK: - Updates
-@@ -146,6 +182,7 @@ final class TabBar: UIView {
+@@ -152,6 +182,7 @@ final class TabBar: UIView {
              tabCollection.reloadTabs()
          }
          displayedTabIDs = tabs.map { $0.id }
@@ -11224,7 +11229,7 @@ index f9572c2..720374c 100644
      }
      
      func reloadTab(at index: Int) {
-@@ -240,29 +277,111 @@ final class TabBar: UIView {
+@@ -246,29 +277,111 @@ final class TabBar: UIView {
      
      private func configureAppearance() {
          translatesAutoresizingMaskIntoConstraints = false
@@ -11338,10 +11343,36 @@ index f9572c2..720374c 100644
      }
      
      // MARK: - Layout State
-@@ -303,11 +422,74 @@ final class TabBar: UIView {
-         return reorderedTabs[index]
+@@ -283,11 +396,100 @@ final class TabBar: UIView {
+         }
      }
      
++    private func isExpandedTab(at index: Int, in tabs: [Tab]) -> Bool {
++        guard let tab = displayedTab(at: index, in: tabs) else {
++            return false
++        }
++        return isTabSelected(id: tab.id)
++    }
++    
++    private func displayedTab(at index: Int, in tabs: [Tab]) -> Tab? {
++        guard tabs.indices.contains(index) else {
++            return nil
++        }
++        
++        guard let sourceIndex = tabCollection.dragSourceIndex,
++              let targetIndex = tabCollection.dragDestinationIndex,
++              tabs.indices.contains(sourceIndex),
++              tabs.indices.contains(targetIndex),
++              sourceIndex != targetIndex else {
++            return tabs[index]
++        }
++        
++        var reorderedTabs = tabs
++        let movedTab = reorderedTabs.remove(at: sourceIndex)
++        reorderedTabs.insert(movedTab, at: targetIndex)
++        return reorderedTabs[index]
++    }
++    
 +    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
 +        super.traitCollectionDidChange(previousTraitCollection)
 +        guard previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle else {
@@ -11414,7 +11445,7 @@ index f9572c2..720374c 100644
      }
  }
 diff --git a/browser/Reynard/Client/Interface/TabBar/TabBarCell.swift b/browser/Reynard/Client/Interface/TabBar/TabBarCell.swift
-index aa1450a..2840964 100644
+index fc151d7e..28409640 100644
 --- a/browser/Reynard/Client/Interface/TabBar/TabBarCell.swift
 +++ b/browser/Reynard/Client/Interface/TabBar/TabBarCell.swift
 @@ -10,7 +10,12 @@ import UIKit
@@ -11431,10 +11462,11 @@ index aa1450a..2840964 100644
          static let tabTitleFontSize: CGFloat = 14
          static let tabTitleSpacing: CGFloat = 6
          static let tabFaviconSideLength: CGFloat = 16
-@@ -18,12 +23,18 @@ final class TabBarCell: UICollectionViewCell {
+@@ -18,13 +23,18 @@ final class TabBarCell: UICollectionViewCell {
          static let tabCloseButtonSideLength: CGFloat = 22
          static let tabCloseButtonTrailingInset: CGFloat = 6
          static let tabCloseButtonSymbolPointSize: CGFloat = 14
+-        static let tabCloseButtonPointerHighlightDiameter: CGFloat = 26
 -        static let expandedTabContentLeadingInset: CGFloat = 10
 -        static let expandedTabContentTrailingInset: CGFloat = 34
 -        static let collapsedTabContentHorizontalInset: CGFloat = 8
@@ -11456,7 +11488,7 @@ index aa1450a..2840964 100644
          static let borderWidth: CGFloat = 0.5
      }
      
-@@ -33,7 +44,6 @@ final class TabBarCell: UICollectionViewCell {
+@@ -34,7 +44,6 @@ final class TabBarCell: UICollectionViewCell {
      }
      
      static let reuseIdentifier = "TabBarCell"
@@ -11464,7 +11496,7 @@ index aa1450a..2840964 100644
      
      static var expandedMinimumWidth: CGFloat {
          return UX.expandedTabMinimumWidth
-@@ -43,6 +53,15 @@ final class TabBarCell: UICollectionViewCell {
+@@ -44,6 +53,15 @@ final class TabBarCell: UICollectionViewCell {
          return UX.collapsedTabMinimumWidth
      }
      
@@ -11480,7 +11512,7 @@ index aa1450a..2840964 100644
      static var contentCornerRadius: CGFloat {
          return UX.contentCornerRadius
      }
-@@ -52,14 +71,9 @@ final class TabBarCell: UICollectionViewCell {
+@@ -53,14 +71,9 @@ final class TabBarCell: UICollectionViewCell {
      }
      
      private static let fallbackFavicon = UIImage(named: "reynard.globe")
@@ -11496,7 +11528,7 @@ index aa1450a..2840964 100644
      
      private let tabContentView: UIView = {
          let view = UIView()
-@@ -67,6 +81,14 @@ final class TabBarCell: UICollectionViewCell {
+@@ -68,6 +81,14 @@ final class TabBarCell: UICollectionViewCell {
          return view
      }()
      
@@ -11511,7 +11543,7 @@ index aa1450a..2840964 100644
      private let faviconView: UIImageView = {
          let imageView = UIImageView()
          imageView.translatesAutoresizingMaskIntoConstraints = false
-@@ -83,7 +105,9 @@ final class TabBarCell: UICollectionViewCell {
+@@ -84,7 +105,9 @@ final class TabBarCell: UICollectionViewCell {
          label.font = UIFont.systemFont(ofSize: UX.tabTitleFontSize, weight: .semibold)
          label.textColor = .secondaryLabel
          label.numberOfLines = 1
@@ -11522,8 +11554,23 @@ index aa1450a..2840964 100644
          return label
      }()
      
-@@ -93,7 +117,7 @@ final class TabBarCell: UICollectionViewCell {
+@@ -92,22 +115,9 @@ final class TabBarCell: UICollectionViewCell {
+         let button = UIButton(type: .system)
+         if #available(iOS 13.4, *) {
              button.isPointerInteractionEnabled = true
+-            button.pointerStyleProvider = { button, _, _ in
+-                let diameter = UX.tabCloseButtonPointerHighlightDiameter
+-                let frame = CGRect(
+-                    x: button.center.x - diameter / 2,
+-                    y: button.center.y - diameter / 2,
+-                    width: diameter,
+-                    height: diameter
+-                )
+-                return UIPointerStyle(
+-                    effect: .highlight(UITargetedPreview(view: button)),
+-                    shape: .roundedRect(frame, radius: diameter / 2)
+-                )
+-            }
          }
          button.translatesAutoresizingMaskIntoConstraints = false
 -        button.setImage(UIImage(named: "reynard.xmark.circle.fill"), for: .normal)
@@ -11531,7 +11578,7 @@ index aa1450a..2840964 100644
          button.setPreferredSymbolConfiguration(
              UIImage.SymbolConfiguration(pointSize: UX.tabCloseButtonSymbolPointSize, weight: .regular),
              forImageIn: .normal
-@@ -137,11 +161,18 @@ final class TabBarCell: UICollectionViewCell {
+@@ -151,11 +161,18 @@ final class TabBarCell: UICollectionViewCell {
      
      override func prepareForReuse() {
          super.prepareForReuse()
@@ -11550,7 +11597,7 @@ index aa1450a..2840964 100644
      override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
          super.traitCollectionDidChange(previousTraitCollection)
          guard previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle else {
-@@ -149,6 +180,7 @@ final class TabBarCell: UICollectionViewCell {
+@@ -163,6 +180,7 @@ final class TabBarCell: UICollectionViewCell {
          }
          
          updateBorderColor()
@@ -11558,7 +11605,7 @@ index aa1450a..2840964 100644
      }
      
      // MARK: - Configuration
-@@ -160,17 +192,21 @@ final class TabBarCell: UICollectionViewCell {
+@@ -174,17 +192,21 @@ final class TabBarCell: UICollectionViewCell {
          cellWidth: CGFloat
      ) {
          tabID = tab.id
@@ -11586,7 +11633,7 @@ index aa1450a..2840964 100644
          let isCollapsed = layoutMode == .faviconOnly || isTooNarrowForTitle
          
          titleLabel.isHidden = isCollapsed
-@@ -180,7 +216,10 @@ final class TabBarCell: UICollectionViewCell {
+@@ -194,7 +216,10 @@ final class TabBarCell: UICollectionViewCell {
          expandedTrailingConstraint.isActive = !isCollapsed
          collapsedTrailingConstraint.isActive = isCollapsed
          expandedTitleWidthConstraint.isActive = !isCollapsed
@@ -11598,7 +11645,7 @@ index aa1450a..2840964 100644
      }
      
      func containsCloseButton(at point: CGPoint) -> Bool {
-@@ -192,14 +231,35 @@ final class TabBarCell: UICollectionViewCell {
+@@ -206,14 +231,35 @@ final class TabBarCell: UICollectionViewCell {
          return closeButton.frame.contains(convertedPoint)
      }
      
@@ -11637,7 +11684,7 @@ index aa1450a..2840964 100644
      }
      
      private func configureHierarchy() {
-@@ -223,9 +283,9 @@ final class TabBarCell: UICollectionViewCell {
+@@ -237,9 +283,9 @@ final class TabBarCell: UICollectionViewCell {
      private func configureConstraints() {
          expandedTrailingConstraint = titleStack.trailingAnchor.constraint(lessThanOrEqualTo: tabContentView.trailingAnchor, constant: -UX.expandedTabContentTrailingInset)
          collapsedTrailingConstraint = titleStack.trailingAnchor.constraint(lessThanOrEqualTo: tabContentView.trailingAnchor, constant: -UX.collapsedTabContentHorizontalInset)
@@ -11650,7 +11697,7 @@ index aa1450a..2840964 100644
          
          NSLayoutConstraint.activate([
              tabContentView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: UX.contentInsets.left),
-@@ -233,7 +293,6 @@ final class TabBarCell: UICollectionViewCell {
+@@ -247,7 +293,6 @@ final class TabBarCell: UICollectionViewCell {
              tabContentView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: UX.contentInsets.top),
              tabContentView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -UX.contentInsets.bottom),
              
@@ -11658,7 +11705,7 @@ index aa1450a..2840964 100644
              titleStack.centerYAnchor.constraint(equalTo: tabContentView.centerYAnchor),
              expandedLeadingConstraint,
              expandedTrailingConstraint,
-@@ -250,6 +309,101 @@ final class TabBarCell: UICollectionViewCell {
+@@ -264,6 +309,101 @@ final class TabBarCell: UICollectionViewCell {
          ])
      }
      
@@ -11761,7 +11808,7 @@ index aa1450a..2840964 100644
          tabContentView.layer.borderColor = UIColor.separator.withAlphaComponent(0.2).cgColor
      }
 diff --git a/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift b/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
-index e4460af..051c007 100644
+index 910ae183..051c0079 100644
 --- a/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
 +++ b/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
 @@ -32,7 +32,7 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
@@ -11789,7 +11836,24 @@ index e4460af..051c007 100644
              guard showsSeparator(after: index),
                    let separatorAttributes = separatorAttributes(after: index, in: rect) else {
                  continue
-@@ -83,12 +85,12 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
+@@ -70,13 +72,10 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
+             return super.layoutAttributesForDecorationView(ofKind: elementKind, at: indexPath)
+         }
+         
+-        guard showsSeparator(after: indexPath.item),
+-              let attributes = separatorAttributes(after: indexPath.item, in: nil) else {
+-            let attributes = UICollectionViewLayoutAttributes(forDecorationViewOfKind: elementKind, with: indexPath)
+-            attributes.isHidden = true
+-            return attributes
++        guard showsSeparator(after: indexPath.item) else {
++            return nil
+         }
+-        return attributes
++        return separatorAttributes(after: indexPath.item, in: nil)
+     }
+     
+     private func showsSeparator(after index: Int) -> Bool {
+@@ -86,12 +85,12 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
              return false
          }
          let tabCount = min(collectionView.numberOfItems(inSection: 0), dataSourceTabCount)
@@ -11806,7 +11870,7 @@ index e4460af..051c007 100644
          return !tabBar.isTabSelected(at: index) && !tabBar.isTabSelected(at: index + 1)
      }
      
-@@ -96,12 +98,16 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
+@@ -99,12 +98,16 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
          after index: Int,
          in rect: CGRect?
      ) -> UICollectionViewLayoutAttributes? {
@@ -11827,21 +11891,35 @@ index e4460af..051c007 100644
          let frame = CGRect(
              x: centerX - (UX.separatorWidth / 2),
              y: leftAttributes.frame.midY - (UX.separatorHeight / 2),
-@@ -133,8 +139,13 @@ final class TabBarCollection: UICollectionView {
+@@ -128,11 +131,6 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
+ }
+ 
+ final class TabBarCollection: UICollectionView {
+-    private enum UX {
+-        static let tabUpdateAnimationDuration: TimeInterval = 0.3
+-        static let reorderEdgeInset: CGFloat = 128
+-    }
+-    
+     private weak var tabBar: TabBar?
+     private let layout: TabBarCollectionLayout
+     private var lastLayoutWidth: CGFloat = 0
+@@ -140,7 +138,14 @@ final class TabBarCollection: UICollectionView {
+     private var needsReload = false
      private var pendingInsertedIndices = Set<Int>()
      private var pendingDeletedIndices = Set<Int>()
-     
+-    private var isSettlingDrop = false
++    
 +    /// Reports whether the strip can still be scrolled towards each edge, so
 +    /// the tab bar can show or hide its soft edge hints.
 +    var scrollStateDidChange: ((_ canScrollLeft: Bool, _ canScrollRight: Bool) -> Void)?
-     private(set) var dragSourceIndex: Int?
-     private(set) var dragDestinationIndex: Int?
++    private(set) var dragSourceIndex: Int?
++    private(set) var dragDestinationIndex: Int?
 +    /// Set once the drag has lifted, so reloaded cells keep the slot empty.
 +    private var isShowingDragPlaceholder = false
      
      init() {
          let layout = TabBarCollectionLayout()
-@@ -152,6 +163,12 @@ final class TabBarCollection: UICollectionView {
+@@ -158,6 +163,12 @@ final class TabBarCollection: UICollectionView {
      override func layoutSubviews() {
          let widthChanged = abs(lastLayoutWidth - bounds.width) > 0.5
          super.layoutSubviews()
@@ -11854,7 +11932,7 @@ index e4460af..051c007 100644
          guard widthChanged else {
              return
          }
-@@ -159,6 +176,9 @@ final class TabBarCollection: UICollectionView {
+@@ -165,29 +176,14 @@ final class TabBarCollection: UICollectionView {
          guard !isUpdatingTabs else {
              return
          }
@@ -11864,51 +11942,59 @@ index e4460af..051c007 100644
          updateScrollability()
          refreshVisibleTabs()
          revealSelectedTab()
-@@ -211,29 +231,33 @@ final class TabBarCollection: UICollectionView {
+     }
+     
+-    @objc(_indexPathForItemAtPoint:)
+-    private func indexPathForItemInTabRow(at point: CGPoint) -> IndexPath? {
+-        let selector = #selector(indexPathForItemInTabRow(at:))
+-        typealias IndexPathForItemAtPoint = @convention(c) (AnyObject, Selector, CGPoint) -> Unmanaged<NSIndexPath>?
+-        let indexPathForItem = unsafeBitCast(UICollectionView.instanceMethod(for: selector), to: IndexPathForItemAtPoint.self)
+-        var rowPoint = CGPoint(x: point.x, y: bounds.midY)
+-        let visibleMaxX = min(bounds.maxX, contentSize.width)
+-        let visibleWidth = visibleMaxX - bounds.minX
+-        let dragWidth = visibleWidth - UX.reorderEdgeInset * 2
+-        
+-        if hasActiveDrag && dragWidth > 0 {
+-            let stretchedX = bounds.minX + (point.x - bounds.minX - UX.reorderEdgeInset) * visibleWidth / dragWidth
+-            rowPoint.x = min(max(stretchedX, bounds.minX + 1), visibleMaxX - 1)
+-        }
+-        
+-        return indexPathForItem(self, selector, rowPoint)?.takeUnretainedValue() as IndexPath?
+-    }
+-    
+     // MARK: - Configuration
+     
+     func attach(to tabBar: TabBar) {
+@@ -233,16 +229,17 @@ final class TabBarCollection: UICollectionView {
+         let deletedIndexPaths = deletedIndices.map { IndexPath(item: $0, section: 0) }
+         let shouldRevealRightmostTab = insertedIndices.contains(tabCount - 1)
          layout.prepareForInsertion(at: insertedIndexPaths)
-         updateLayout()
++        updateLayout()
          isUpdatingTabs = true
--        performBatchUpdates({
--            if !deletedIndexPaths.isEmpty {
--                deleteItems(at: deletedIndexPaths)
--            }
--            if !insertedIndexPaths.isEmpty {
--                insertItems(at: insertedIndexPaths)
--            }
--        }, completion: { [weak self] _ in
--            guard let self else {
--                return
--            }
+-        updateScrollability()
+-        
+-        UIView.animate(withDuration: UX.tabUpdateAnimationDuration) {
+-            self.performBatchUpdates({
 +        // Opening or closing a tab must not repaint the whole strip: no insert
 +        // or delete animation, and no animated scroll afterwards.
 +        UIView.performWithoutAnimation {
 +            performBatchUpdates({
-+                if !deletedIndexPaths.isEmpty {
+                 if !deletedIndexPaths.isEmpty {
+-                    self.deleteItems(at: deletedIndexPaths)
 +                    deleteItems(at: deletedIndexPaths)
-+                }
-+                if !insertedIndexPaths.isEmpty {
+                 }
+                 if !insertedIndexPaths.isEmpty {
+-                    self.insertItems(at: insertedIndexPaths)
 +                    insertItems(at: insertedIndexPaths)
-+                }
-+            }, completion: { [weak self] _ in
-+                guard let self else {
-+                    return
-+                }
-+                
-+                self.finishTabUpdate()
-+            })
+                 }
+             }, completion: { [weak self] _ in
+                 guard let self else {
+@@ -253,8 +250,13 @@ final class TabBarCollection: UICollectionView {
+             })
              
--            self.finishTabUpdate()
--        })
--        
--        if shouldRevealRightmostTab {
--            updateScrollability()
--            layoutIfNeeded()
--            scrollToItem(
--                at: IndexPath(item: tabCount - 1, section: 0),
--                at: .right,
--                animated: true
--            )
-+            if shouldRevealRightmostTab {
+             if shouldRevealRightmostTab {
+-                let contentWidth = self.collectionViewLayout.collectionViewContentSize.width
+-                self.contentOffset.x = max(0, contentWidth - self.bounds.width)
 +                updateScrollability()
 +                layoutIfNeeded()
 +                scrollToItem(
@@ -11916,11 +12002,10 @@ index e4460af..051c007 100644
 +                    at: .right,
 +                    animated: false
 +                )
-+            }
+             }
          }
      }
-     
-@@ -278,40 +302,27 @@ final class TabBarCollection: UICollectionView {
+@@ -300,40 +302,27 @@ final class TabBarCollection: UICollectionView {
      }
      
      private func updateScrollability() {
@@ -11981,7 +12066,7 @@ index e4460af..051c007 100644
      }
      
      private func refreshVisibleTabs() {
-@@ -360,8 +371,19 @@ final class TabBarCollection: UICollectionView {
+@@ -382,8 +371,19 @@ final class TabBarCollection: UICollectionView {
      private func configureAppearance() {
          translatesAutoresizingMaskIntoConstraints = false
          backgroundColor = .clear
@@ -12002,7 +12087,7 @@ index e4460af..051c007 100644
          contentInsetAdjustmentBehavior = .never
      }
      
-@@ -369,7 +391,12 @@ final class TabBarCollection: UICollectionView {
+@@ -391,7 +391,12 @@ final class TabBarCollection: UICollectionView {
          layout.scrollDirection = .horizontal
          layout.minimumLineSpacing = 0
          layout.minimumInteritemSpacing = 0
@@ -12016,7 +12101,7 @@ index e4460af..051c007 100644
      }
      
      private func configureCollection() {
-@@ -405,6 +432,7 @@ extension TabBarCollection: UICollectionViewDataSource {
+@@ -427,6 +432,7 @@ extension TabBarCollection: UICollectionViewDataSource {
          }
          
          configure(tabBarCell, at: indexPath)
@@ -12024,7 +12109,7 @@ index e4460af..051c007 100644
          tabBarCell.closeHandler = { [weak self, weak tabBarCell] in
              guard let self,
                    let tabBarCell,
-@@ -418,6 +446,140 @@ extension TabBarCollection: UICollectionViewDataSource {
+@@ -440,6 +446,140 @@ extension TabBarCollection: UICollectionViewDataSource {
  }
  
  extension TabBarCollection: UICollectionViewDelegate {
@@ -12165,12 +12250,14 @@ index e4460af..051c007 100644
      func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
          tabBar?.requestSelectTab(at: indexPath.item)
      }
-@@ -452,8 +614,10 @@ extension TabBarCollection: UICollectionViewDragDelegate {
+@@ -472,8 +612,12 @@ extension TabBarCollection: UICollectionViewDragDelegate {
+             return []
+         }
          
-         dragSourceIndex = indexPath.item
-         dragDestinationIndex = indexPath.item
 -        clipsToBounds = false
 -        tabBar?.clipsToBounds = false
++        dragSourceIndex = indexPath.item
++        dragDestinationIndex = indexPath.item
 +        // Clipping is lifted only once the drag really begins
 +        // (dragSessionWillBegin): a press that never turns into a drag never
 +        // reaches dragSessionDidEnd, which left the selected tab's shadow
@@ -12178,10 +12265,14 @@ index e4460af..051c007 100644
          return [UIDragItem(tab: tab)]
      }
      
-@@ -473,7 +637,24 @@ extension TabBarCollection: UICollectionViewDragDelegate {
+@@ -493,11 +637,28 @@ extension TabBarCollection: UICollectionViewDragDelegate {
          return parameters
      }
      
+-    func collectionView(_ collectionView: UICollectionView, dragSessionDidEnd session: UIDragSession) {
+-        if !isSettlingDrop {
+-            clipsToBounds = true
+-            tabBar?.clipsToBounds = true
 +    func collectionView(_ collectionView: UICollectionView, dragSessionWillBegin session: UIDragSession) {
 +        // Edge UI: the lift preview has been snapshotted by now; leave the
 +        // original slot empty (keeps its width, shows nothing) so only the
@@ -12190,21 +12281,86 @@ index e4460af..051c007 100644
 +        tabBar?.clipsToBounds = false
 +        guard let sourceIndex = dragSourceIndex else {
 +            return
-+        }
+         }
 +        isShowingDragPlaceholder = true
 +        (cellForItem(at: IndexPath(item: sourceIndex, section: 0)) as? TabBarCell)?.setDragPlaceholder(true)
 +    }
 +    
-     func collectionView(_ collectionView: UICollectionView, dragSessionDidEnd session: UIDragSession) {
++    func collectionView(_ collectionView: UICollectionView, dragSessionDidEnd session: UIDragSession) {
 +        isShowingDragPlaceholder = false
 +        for case let cell as TabBarCell in visibleCells {
 +            cell.setDragPlaceholder(false)
 +        }
-         dragSourceIndex = nil
-         dragDestinationIndex = nil
-         clipsToBounds = true
++        dragSourceIndex = nil
++        dragDestinationIndex = nil
++        clipsToBounds = true
++        tabBar?.clipsToBounds = true
+         updateLayout()
+         refreshVisibleTabs()
+     }
+@@ -514,9 +675,25 @@ extension TabBarCollection: UICollectionViewDropDelegate {
+             return UICollectionViewDropProposal(operation: .forbidden)
+         }
+         
++        if dragSourceIndex != nil,
++           let destinationIndex = destinationIndexPath?.item,
++           destinationIndex != dragDestinationIndex {
++            dragDestinationIndex = destinationIndex
++            collectionViewLayout.invalidateLayout()
++        }
+         return UICollectionViewDropProposal(operation: .move, intent: .insertAtDestinationIndexPath)
+     }
+     
++    func collectionView(_ collectionView: UICollectionView, dropSessionDidExit session: UIDropSession) {
++        guard dragSourceIndex != nil,
++              dragDestinationIndex != dragSourceIndex else {
++            return
++        }
++        
++        dragDestinationIndex = dragSourceIndex
++        collectionViewLayout.invalidateLayout()
++    }
++    
+     func collectionView(_ collectionView: UICollectionView, performDropWith coordinator: UICollectionViewDropCoordinator) {
+         guard let item = coordinator.items.first,
+               let tab = item.dragItem.draggedTab,
+@@ -524,6 +701,9 @@ extension TabBarCollection: UICollectionViewDropDelegate {
+             return
+         }
+         
++        dragSourceIndex = nil
++        dragDestinationIndex = nil
++        
+         guard let sourceIndexPath = item.sourceIndexPath else {
+             tabBar?.requestMoveTab(tab, to: coordinator.destinationIndexPath?.item ?? tabCount)
+             return
+@@ -535,23 +715,6 @@ extension TabBarCollection: UICollectionViewDropDelegate {
+             tabBar?.requestMoveTab(from: sourceIndexPath.item, to: destinationItem)
+             moveItem(at: sourceIndexPath, to: destinationIndexPath)
+         }
+-        
+-        isSettlingDrop = true
+-        coordinator.drop(item.dragItem, toItemAt: destinationIndexPath).addCompletion { [weak self] _ in
+-            self?.isSettlingDrop = false
+-            self?.clipsToBounds = true
+-            self?.tabBar?.clipsToBounds = true
+-        }
+-    }
+-    
+-    func collectionView(
+-        _ collectionView: UICollectionView,
+-        dropPreviewParametersForItemAt indexPath: IndexPath
+-    ) -> UIDragPreviewParameters? {
+-        let parameters = self.collectionView(collectionView, dragPreviewParametersForItemAt: indexPath)
+-        if #available(iOS 14.0, *) {
+-            parameters?.shadowPath = UIBezierPath()
+-        }
+-        return parameters
++        coordinator.drop(item.dragItem, toItemAt: destinationIndexPath)
+     }
+ }
 diff --git a/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift b/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift
-index 3433792..83427e7 100644
+index 34337927..83427e78 100644
 --- a/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift
 +++ b/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift
 @@ -45,7 +45,60 @@ final class TabOverviewCollection: NSObject {
@@ -12308,7 +12464,7 @@ index 3433792..83427e7 100644
          NSLayoutConstraint.activate([
              imageView.widthAnchor.constraint(equalToConstant: UX.privateModeIntroIconSideLength),
 diff --git a/browser/Reynard/Client/Interface/TabOverview/TabOverviewPresentation.swift b/browser/Reynard/Client/Interface/TabOverview/TabOverviewPresentation.swift
-index 85d248a..24fc7d1 100644
+index 85d248ae..24fc7d15 100644
 --- a/browser/Reynard/Client/Interface/TabOverview/TabOverviewPresentation.swift
 +++ b/browser/Reynard/Client/Interface/TabOverview/TabOverviewPresentation.swift
 @@ -471,11 +471,11 @@ final class TabOverviewPresentation {
@@ -12335,7 +12491,7 @@ index 85d248a..24fc7d1 100644
          transitionView.transform = webpagePreviewTransitionTransform(
              contentFrame: finalContentFrame,
 diff --git a/browser/Reynard/Client/Preferences/BrowserPreferences.swift b/browser/Reynard/Client/Preferences/BrowserPreferences.swift
-index 7b0171c..51ebb5e 100644
+index 7b0171cc..51ebb5e4 100644
 --- a/browser/Reynard/Client/Preferences/BrowserPreferences.swift
 +++ b/browser/Reynard/Client/Preferences/BrowserPreferences.swift
 @@ -38,9 +38,9 @@ final class BrowserPreferences {
@@ -12399,7 +12555,7 @@ index 7b0171c..51ebb5e 100644
              get {
                  return prefs.bool(forSetting: "HomepageSettings", key: "showsFrequentlyVisited")
 diff --git a/browser/Reynard/Client/Preferences/RuntimePreferences.swift b/browser/Reynard/Client/Preferences/RuntimePreferences.swift
-index 4ac91d7..3d91226 100644
+index 4ac91d75..3d912261 100644
 --- a/browser/Reynard/Client/Preferences/RuntimePreferences.swift
 +++ b/browser/Reynard/Client/Preferences/RuntimePreferences.swift
 @@ -55,6 +55,13 @@ enum RuntimePreferences {
@@ -12417,7 +12573,7 @@ index 4ac91d7..3d91226 100644
          HTTPSOnlyModePolicyController.applyHTTPSOnlyMode()
          
 diff --git a/browser/Reynard/Client/Search/SearchCompletion.swift b/browser/Reynard/Client/Search/SearchCompletion.swift
-index 854b671..1f912b2 100644
+index 854b6715..1f912b2f 100644
 --- a/browser/Reynard/Client/Search/SearchCompletion.swift
 +++ b/browser/Reynard/Client/Search/SearchCompletion.swift
 @@ -10,6 +10,7 @@ import Foundation
@@ -12483,7 +12639,7 @@ index 854b671..1f912b2 100644
      }
  }
 diff --git a/browser/Reynard/Client/Search/SearchEngines.swift b/browser/Reynard/Client/Search/SearchEngines.swift
-index b169af8..bc591f5 100644
+index b169af83..bc591f5e 100644
 --- a/browser/Reynard/Client/Search/SearchEngines.swift
 +++ b/browser/Reynard/Client/Search/SearchEngines.swift
 @@ -9,6 +9,7 @@ import Foundation
@@ -12513,7 +12669,7 @@ index b169af8..bc591f5 100644
              return "https://search.yahoo.com/search?p=%s"
          case .bing:
 diff --git a/browser/Reynard/Client/SessionManagement/Coordinators/PermissionCoordinator.swift b/browser/Reynard/Client/SessionManagement/Coordinators/PermissionCoordinator.swift
-index 86ad6fc..9d9fc9a 100644
+index 86ad6fc4..9d9fc9a6 100644
 --- a/browser/Reynard/Client/SessionManagement/Coordinators/PermissionCoordinator.swift
 +++ b/browser/Reynard/Client/SessionManagement/Coordinators/PermissionCoordinator.swift
 @@ -76,6 +76,15 @@ final class PermissionCoordinator: NSObject, PermissionEmbedderDelegate {
@@ -12533,7 +12689,7 @@ index 86ad6fc..9d9fc9a 100644
                let host = URLUtils.normalizedHost(fromRawURI: permission.uri) else {
              return .prompt
 diff --git a/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift b/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift
-index cd64e0d..440bf6e 100644
+index cd64e0d3..440bf6eb 100644
 --- a/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift
 +++ b/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift
 @@ -54,18 +54,30 @@ final class UniversalLinkManager {
@@ -12588,7 +12744,7 @@ index cd64e0d..440bf6e 100644
          failedHandoffs = Set(failedHandoffs.filter { $0.session != sessionID })
      }
 diff --git a/browser/Reynard/Client/Shared/AlertPresenter.swift b/browser/Reynard/Client/Shared/AlertPresenter.swift
-index 6f85e44..58947d3 100644
+index 6f85e44a..58947d31 100644
 --- a/browser/Reynard/Client/Shared/AlertPresenter.swift
 +++ b/browser/Reynard/Client/Shared/AlertPresenter.swift
 @@ -24,6 +24,10 @@ enum AlertPresenter {
@@ -12603,7 +12759,7 @@ index 6f85e44..58947d3 100644
          title: String?,
          message: String?,
 diff --git a/browser/Reynard/Client/Stores/DownloadStore.swift b/browser/Reynard/Client/Stores/DownloadStore.swift
-index 07ae3c1..3690c71 100644
+index 07ae3c18..3690c71c 100644
 --- a/browser/Reynard/Client/Stores/DownloadStore.swift
 +++ b/browser/Reynard/Client/Stores/DownloadStore.swift
 @@ -471,6 +471,33 @@ final class DownloadStore: NSObject {
@@ -12642,7 +12798,7 @@ index 07ae3c1..3690c71 100644
              guard let index = self.persistedDownloads.firstIndex(where: { $0.id == id }) else {
 diff --git a/browser/Reynard/Client/Stores/LoginStore.swift b/browser/Reynard/Client/Stores/LoginStore.swift
 new file mode 100644
-index 0000000..d47ae19
+index 00000000..d47ae191
 --- /dev/null
 +++ b/browser/Reynard/Client/Stores/LoginStore.swift
 @@ -0,0 +1,635 @@
@@ -13282,7 +13438,7 @@ index 0000000..d47ae19
 +    }
 +}
 diff --git a/browser/Reynard/Client/TabManagement/TabManager.swift b/browser/Reynard/Client/TabManagement/TabManager.swift
-index 0e5c9e3..82635a3 100644
+index 8d1755a5..08ae4f08 100644
 --- a/browser/Reynard/Client/TabManagement/TabManager.swift
 +++ b/browser/Reynard/Client/TabManagement/TabManager.swift
 @@ -135,6 +135,10 @@ final class TabManager: NSObject {
@@ -13296,7 +13452,7 @@ index 0e5c9e3..82635a3 100644
      private(set) var selectedTabMode: TabMode = .regular
      
      var regularTabs: [Tab] {
-@@ -1033,7 +1037,12 @@ final class TabManager: NSObject {
+@@ -1057,7 +1061,12 @@ final class TabManager: NSObject {
      }
      
      func browse(to term: String, in tab: Tab) {
@@ -13311,7 +13467,7 @@ index 0e5c9e3..82635a3 100644
              return
          }
 diff --git a/browser/Reynard/Client/TabManagement/TabSessionHandler.swift b/browser/Reynard/Client/TabManagement/TabSessionHandler.swift
-index bb0f355..3dac24b 100644
+index bb0f3555..3dac24b6 100644
 --- a/browser/Reynard/Client/TabManagement/TabSessionHandler.swift
 +++ b/browser/Reynard/Client/TabManagement/TabSessionHandler.swift
 @@ -333,11 +333,19 @@ extension TabSessionHandler: ContentDelegate {
@@ -13339,7 +13495,7 @@ index bb0f355..3dac24b 100644
  }
  
 diff --git a/browser/Reynard/Client/Windows/BrowserWindow.swift b/browser/Reynard/Client/Windows/BrowserWindow.swift
-index 77a655e..095fd44 100644
+index 77a655e5..095fd440 100644
 --- a/browser/Reynard/Client/Windows/BrowserWindow.swift
 +++ b/browser/Reynard/Client/Windows/BrowserWindow.swift
 @@ -16,7 +16,10 @@ final class BrowserWindow {
@@ -13355,7 +13511,7 @@ index 77a655e..095fd44 100644
          
          let window = InteractionTrackingWindow(windowScene: windowScene)
 diff --git a/browser/Reynard/SceneDelegate.swift b/browser/Reynard/SceneDelegate.swift
-index 8687198..98906c3 100644
+index 8687198a..98906c3a 100644
 --- a/browser/Reynard/SceneDelegate.swift
 +++ b/browser/Reynard/SceneDelegate.swift
 @@ -11,6 +11,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -13376,15 +13532,15 @@ index 8687198..98906c3 100644
          
 diff --git a/patches/toolkit/components/pdfjs/content/PdfStreamConverter.sys.mjs.patch b/patches/toolkit/components/pdfjs/content/PdfStreamConverter.sys.mjs.patch
 deleted file mode 100644
-index f7b93a4..0000000
+index c8f809bc..00000000
 --- a/patches/toolkit/components/pdfjs/content/PdfStreamConverter.sys.mjs.patch
 +++ /dev/null
 @@ -1,32 +0,0 @@
 -diff --git a/toolkit/components/pdfjs/content/PdfStreamConverter.sys.mjs b/toolkit/components/pdfjs/content/PdfStreamConverter.sys.mjs
--index 2ff845c35866..3476eee498b2 100644
+-index 14155ac3843e..0a1b5f6ba87c 100644
 ---- a/toolkit/components/pdfjs/content/PdfStreamConverter.sys.mjs
 -+++ b/toolkit/components/pdfjs/content/PdfStreamConverter.sys.mjs
--@@ -35,6 +35,8 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
+-@@ -30,6 +30,8 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 - import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 - import { isEmbeddedPdfLoad } from "resource://gre/modules/pdfjs.sys.mjs";
 - 
@@ -13393,7 +13549,7 @@ index f7b93a4..0000000
 - // Non-pdfjs preferences to get when the viewer is created and to observe.
 - const toolbarDensityPref = "browser.uidensity";
 - const caretBrowsingModePref = "accessibility.browsewithcaret";
--@@ -102,8 +104,7 @@ function getDOMWindow(aChannel, aPrincipal) {
+-@@ -98,8 +100,7 @@ function getDOMWindow(aChannel, aPrincipal) {
 - 
 - function getActor(window) {
 -   try {
@@ -13403,7 +13559,7 @@ index f7b93a4..0000000
 -     return window.windowGlobalChild.getActor(actorName);
 -   } catch (ex) {
 -     return null;
--@@ -775,7 +776,7 @@ class ChromeActions {
+-@@ -729,7 +730,7 @@ class ChromeActions {
 -   }
 - 
 -   isMobile() {
@@ -13414,12 +13570,12 @@ index f7b93a4..0000000
 -   async getNimbusExperimentData() {
 diff --git a/patches/toolkit/components/pdfjs/jar.mn.patch b/patches/toolkit/components/pdfjs/jar.mn.patch
 deleted file mode 100644
-index 2afb90e..0000000
+index 3a0d665d..00000000
 --- a/patches/toolkit/components/pdfjs/jar.mn.patch
 +++ /dev/null
 @@ -1,13 +0,0 @@
 -diff --git a/toolkit/components/pdfjs/jar.mn b/toolkit/components/pdfjs/jar.mn
--index c084d6338866..17500da72b25 100644
+-index 523c84874696..2519d5d23991 100644
 ---- a/toolkit/components/pdfjs/jar.mn
 -+++ b/toolkit/components/pdfjs/jar.mn
 -@@ -20,7 +20,7 @@ pdfjs.jar:
@@ -13433,21 +13589,21 @@ index 2afb90e..0000000
 -  content/web/viewer.html (content/web/viewer-geckoview.html)
 diff --git a/patches/zz-edge-ui/autofill-keyboard-guard.patch b/patches/zz-edge-ui/autofill-keyboard-guard.patch
 new file mode 100644
-index 0000000..032fdfb
+index 00000000..e196bc24
 --- /dev/null
 +++ b/patches/zz-edge-ui/autofill-keyboard-guard.patch
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,26 @@
 +diff --git a/widget/uikit/GeckoEditableSupport.mm b/widget/uikit/GeckoEditableSupport.mm
-+index 7c13120..41103dc 100644
++index a639a49..4380440 100644
 +--- a/widget/uikit/GeckoEditableSupport.mm
 ++++ b/widget/uikit/GeckoEditableSupport.mm
-+@@ -4251,7 +4251,21 @@ NS_IMETHODIMP AutofillListener::OnEvent(const nsAString& aEvent,
-+       [keyboard respondsToSelector:@selector(keyboardStateManager)]
-+           ? (id<GeckoKeyboardAutofillState>)[keyboard keyboardStateManager]
-+           : (id<GeckoKeyboardAutofillState>)keyboard;
-+-  [keyboardState.autofillController.autofillGroup removeObjectsForKeys:@[
++@@ -4259,7 +4259,20 @@ NS_IMETHODIMP AutofillListener::OnEvent(const nsAString& aEvent,
++     UITextContentTypePassword : @"UITextContentTypePassword",
++     UITextContentTypeOneTimeCode : @"UITextContentTypeOneTimeCode",
++   };
++-  NSMutableDictionary* group = keyboardState.autofillController.autofillGroup;
 ++  // Edge UI: these are private UIKit classes whose shape differs between
-++  // iPadOS versions; check each remaining step instead of crashing with an
+++  // iPadOS versions; check each step instead of crashing with an
 ++  // unrecognized selector when a login field gets focus.
 ++  if (![keyboardState respondsToSelector:@selector(autofillController)]) {
 ++    return;
@@ -13456,17 +13612,16 @@ index 0000000..032fdfb
 ++  if (![autofillController respondsToSelector:@selector(autofillGroup)]) {
 ++    return;
 ++  }
-++  id autofillGroup = [autofillController autofillGroup];
-++  if (![autofillGroup respondsToSelector:@selector(removeObjectsForKeys:)]) {
+++  NSMutableDictionary* group = [autofillController autofillGroup];
+++  if (![group isKindOfClass:[NSMutableDictionary class]]) {
 ++    return;
 ++  }
-++  [autofillGroup removeObjectsForKeys:@[
-+     UITextContentTypeUsername, UITextContentTypePassword,
-+     UITextContentTypeOneTimeCode
-+   ]];
++   for (UITextContentType type in groupKeys) {
++     if (![type isEqual:field[@"textContentType"]]) {
++       [group removeObjectsForKeys:@[ type, groupKeys[type] ]];
 diff --git a/patches/zz-edge-ui/client-certificate-import.patch b/patches/zz-edge-ui/client-certificate-import.patch
 new file mode 100644
-index 0000000..d9e2eb9
+index 00000000..d9e2eb91
 --- /dev/null
 +++ b/patches/zz-edge-ui/client-certificate-import.patch
 @@ -0,0 +1,88 @@
@@ -13560,7 +13715,7 @@ index 0000000..d9e2eb9
 +         // the app goes into the foreground for the first time. This could be useful
 diff --git a/patches/zz-edge-ui/edge-ui-engine.patch b/patches/zz-edge-ui/edge-ui-engine.patch
 new file mode 100644
-index 0000000..1c99020
+index 00000000..1c990201
 --- /dev/null
 +++ b/patches/zz-edge-ui/edge-ui-engine.patch
 @@ -0,0 +1,97 @@
@@ -13663,7 +13818,7 @@ index 0000000..1c99020
 +       aCallback.onSuccess(await this.actor.sendQuery("FetchImage", aData));
 diff --git a/patches/zz-edge-ui/pdfjs-viewer.patch b/patches/zz-edge-ui/pdfjs-viewer.patch
 new file mode 100644
-index 0000000..d465c89
+index 00000000..d465c89c
 --- /dev/null
 +++ b/patches/zz-edge-ui/pdfjs-viewer.patch
 @@ -0,0 +1,109 @@
