@@ -8,14 +8,10 @@
 import UIKit
 
 final class HomepageViewController: UINavigationController {
-    weak var homepageDelegate: HomepageSectionDelegate? {
-        didSet {
-            // The classic homepage reports straight to the section delegate;
-            // the Edge start page reports through this controller
-            // (EdgeStartPageViewControllerDelegate, HomepageRootContent.swift).
-            (rootViewController as? HomepageRootViewController)?.delegate = homepageDelegate
-        }
-    }
+    /// Section actions. The classic homepage gets it at creation; the Edge
+    /// start page reports through this controller
+    /// (EdgeStartPageViewControllerDelegate, HomepageRootContent.swift).
+    private(set) weak var homepageDelegate: HomepageSectionDelegate?
     weak var addressBarDelegate: HomepageViewControllerAddressBarDelegate?
     
     private let rootViewController: HomepageRootContent
@@ -34,12 +30,22 @@ final class HomepageViewController: UINavigationController {
         return super.preferredStatusBarStyle
     }
     
-    init(style: HomepageStyle = .classic, bookmarkStore: BookmarkStore = .shared, isPrivateBrowsing: Bool = false) {
+    init(
+        style: HomepageStyle = .classic,
+        homepageDelegate: HomepageSectionDelegate?,
+        bookmarkStore: BookmarkStore = .shared,
+        isPrivateBrowsing: Bool = false
+    ) {
+        self.homepageDelegate = homepageDelegate
         self.bookmarkStore = bookmarkStore
         self.isPrivateBrowsing = isPrivateBrowsing
         switch style {
         case .classic:
-            let classic = HomepageRootViewController(bookmarkStore: bookmarkStore, isPrivateBrowsing: isPrivateBrowsing)
+            let classic = HomepageRootViewController(
+                delegate: homepageDelegate,
+                bookmarkStore: bookmarkStore,
+                isPrivateBrowsing: isPrivateBrowsing
+            )
             rootViewController = classic
             super.init(rootViewController: classic)
         case .edge:
@@ -65,7 +71,6 @@ final class HomepageViewController: UINavigationController {
             guard let viewController = viewController as? HomepageRootViewController else {
                 return
             }
-            viewController.delegate = homepageDelegate
             viewController.setVisibleContentInsets(visibleContentInsets)
         }
     }
@@ -120,12 +125,12 @@ final class HomepageViewController: UINavigationController {
     
     func showFolder(_ folder: BookmarkFolderSnapshot) {
         let viewController = HomepageRootViewController(
+            delegate: homepageDelegate,
             bookmarkStore: bookmarkStore,
             folder: folder,
             sections: [.favorites],
             isPrivateBrowsing: isPrivateBrowsing
         )
-        viewController.delegate = homepageDelegate
         viewController.setContentMode(contentMode)
         viewController.setVisibleContentInsets(visibleContentInsets)
         setNavigationBarHidden(false, animated: false)

@@ -1,9 +1,9 @@
 diff --git a/ipc/glue/NSExtensionUtils.mm b/ipc/glue/NSExtensionUtils.mm
 new file mode 100644
-index 000000000000..723d09eac3bc
+index 000000000000..182916952278
 --- /dev/null
 +++ b/ipc/glue/NSExtensionUtils.mm
-@@ -0,0 +1,479 @@
+@@ -0,0 +1,367 @@
 +/* This Source Code Form is subject to the terms of the Mozilla Public
 + * License, v. 2.0. If a copy of the MPL was not distributed with this
 + * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -13,9 +13,9 @@ index 000000000000..723d09eac3bc
 +
 +#include "NSExtensionUtils.h"
 +#include "LaunchError.h"
++#include "NSExtensionProcessPriority.h"
 +
 +#import <Foundation/Foundation.h>
-+#import <UIKit/UIKit.h>
 +#include <memory>
 +
 +#import "mozilla/widget/GeckoViewSupport.h"
@@ -31,15 +31,9 @@ index 000000000000..723d09eac3bc
 +    beginExtensionRequestWithInputItems:(NSArray<NSExtensionItem*>*)items
 +                                  error:(NSError* _Nullable*)error;
 +- (void)cancelExtensionRequestWithIdentifier:(NSUUID*)requestIdentifier;
++- (void)_dropAssertion;
 +- (void)setRequestInterruptionBlock:
 +    (void (^_Nonnull)(NSUUID* requestIdentifier))block;
-+- (void)
-+    instantiateViewControllerWithInputItems:(NSArray*)inputItems
-+                          connectionHandler:
-+                              (void (^_Nonnull)(
-+                                  NSUUID* _Nullable requestIdentifier,
-+                                  UIViewController* _Nullable viewController,
-+                                  NSError* _Nullable error))handler;
 +@end
 +
 +@interface NSXPCConnection (Private)
@@ -118,65 +112,6 @@ index 000000000000..723d09eac3bc
 +  return [[NSBundle bundleWithURL:extensionURL] bundleIdentifier];
 +}
 +
-+static UIWindow* _Nullable ForegroundWindow() {
-+  for (UIScene* scene in UIApplication.sharedApplication.connectedScenes) {
-+    if (scene.activationState != UISceneActivationStateForegroundActive ||
-+        ![scene isKindOfClass:UIWindowScene.class]) {
-+      continue;
-+    }
-+
-+    UIWindow* visibleWindow = nil;
-+    for (UIWindow* window in ((UIWindowScene*)scene).windows) {
-+      if (window.hidden || window.windowLevel != UIWindowLevelNormal) {
-+        continue;
-+      }
-+      if (window.isKeyWindow) {
-+        return window;
-+      }
-+      if (!visibleWindow) {
-+        visibleWindow = window;
-+      }
-+    }
-+
-+    if (visibleWindow) {
-+      return visibleWindow;
-+    }
-+  }
-+  return nil;
-+}
-+
-+static void MoveToForegroundWindow(UIView* view) {
-+  UIWindowScene* windowScene = view.window.windowScene;
-+  if (windowScene && !view.window.hidden &&
-+      windowScene.activationState == UISceneActivationStateForegroundActive) {
-+    return;
-+  }
-+
-+  if (UIWindow* foregroundWindow = ForegroundWindow()) {
-+    [foregroundWindow addSubview:view];
-+  }
-+}
-+
-+static void HostView(UIView* view, NSMutableArray* observers) {
-+  view.frame = CGRectMake(0, 0, 1, 1);
-+  view.userInteractionEnabled = NO;
-+  MoveToForegroundWindow(view);
-+
-+  for (NSNotificationName name in @[
-+         UISceneDidActivateNotification, UISceneDidEnterBackgroundNotification,
-+         UISceneDidDisconnectNotification, UIWindowDidBecomeHiddenNotification
-+       ]) {
-+    id observer = [NSNotificationCenter.defaultCenter
-+        addObserverForName:name
-+                    object:nil
-+                     queue:NSOperationQueue.mainQueue
-+                usingBlock:^(NSNotification* notification) {
-+                  MoveToForegroundWindow(view);
-+                }];
-+    [observers addObject:observer];
-+  }
-+}
-+
 +@interface ExtensionProcess : NSObject {
 + @private
 +  NSExtension* mExtension;
@@ -184,15 +119,12 @@ index 000000000000..723d09eac3bc
 +  ExtensionConnectionDelegate* mListenerDelegate;
 +  NSXPCConnection* mConnection;
 +  NSUUID* mRequestIdentifier;
-+  UIViewController* mRemoteViewController;
-+  NSMutableArray* mHostObservers;
 +  xpc_connection_t mLibXPCConnection;
 +  bool mInvalidated;
 +}
 +
-+- (void)startHostingView:(bool)aHostsView
-+          withCompletion:
-+              (void (^_Nonnull)(NSError* _Nullable error))aCompletion;
++- (void)startAsContent:(bool)aIsContent
++        withCompletion:(void (^_Nonnull)(NSError* _Nullable error))aCompletion;
 +- (xpc_connection_t _Nullable)copyLibXPCConnection;
 +- (void)invalidate;
 +
@@ -200,9 +132,8 @@ index 000000000000..723d09eac3bc
 +
 +@implementation ExtensionProcess
 +
-+- (void)startHostingView:(bool)aHostsView
-+          withCompletion:
-+              (void (^_Nonnull)(NSError* _Nullable error))aCompletion {
++- (void)startAsContent:(bool)aIsContent
++        withCompletion:(void (^_Nonnull)(NSError* _Nullable error))aCompletion {
 +  void (^completion)(NSError* _Nullable) = [aCompletion copy];
 +
 +  dispatch_async(ExtensionLaunchQueue(), ^{
@@ -258,6 +189,17 @@ index 000000000000..723d09eac3bc
 +            @"Failed to get libxpc connection from NSXPCConnection"));
 +        return;
 +      }
++
++      mozilla::ipc::NSExtensionProcessPriority::Register(
++          connection.processIdentifier, aIsContent);
++
++      // NSExtension holds a com.apple.extension.session assertion on the
++      // child for the whole request. RunningBoard gives it the
++      // UserInteractiveNonFocal CPU role and jetsam band 100, and it stops the
++      // child from being suspended, whatever our own assertions ask for. We
++      // drop it so only our assertions decide the child's priority. Register
++      // must run first so the child always holds one of ours.
++      [process->mExtension _dropAssertion];
 +    }];
 +
 +    [mListener setDelegate:mListenerDelegate];
@@ -286,40 +228,6 @@ index 000000000000..723d09eac3bc
 +
 +    NSExtensionItem* input = [[[NSExtensionItem alloc] init] autorelease];
 +    [input setUserInfo:@{@"ReynardXPCListenerEndpoint" : [mListener endpoint]}];
-+
-+    if (aHostsView) {
-+      [mExtension
-+          instantiateViewControllerWithInputItems:@[ input ]
-+                                connectionHandler:^(
-+                                    NSUUID* requestIdentifier,
-+                                    UIViewController* viewController,
-+                                    NSError* error) {
-+                                  if (!viewController) {
-+                                    completeOnce(ExtensionLaunchError(
-+                                        @"Failed to host NSExtension view",
-+                                        error));
-+                                    return;
-+                                  }
-+
-+                                  if (mInvalidated) {
-+                                    return;
-+                                  }
-+
-+                                  mRequestIdentifier =
-+                                      [requestIdentifier retain];
-+                                  mRemoteViewController =
-+                                      [viewController retain];
-+                                  mHostObservers =
-+                                      [[NSMutableArray alloc] init];
-+                                  NSMutableArray* hostObservers =
-+                                      mHostObservers;
-+                                  dispatch_async(dispatch_get_main_queue(), ^{
-+                                    HostView(viewController.view,
-+                                             hostObservers);
-+                                  });
-+                                }];
-+      return;
-+    }
 +
 +    NSError* requestError = nil;
 +    mRequestIdentifier =
@@ -354,6 +262,8 @@ index 000000000000..723d09eac3bc
 +  }
 +
 +  if (mConnection) {
++    mozilla::ipc::NSExtensionProcessPriority::Unregister(
++        mConnection.processIdentifier);
 +    [mConnection invalidate];
 +    [mConnection release];
 +    mConnection = nil;
@@ -370,21 +280,6 @@ index 000000000000..723d09eac3bc
 +  if (mRequestIdentifier) {
 +    [mRequestIdentifier release];
 +    mRequestIdentifier = nil;
-+  }
-+
-+  if (mRemoteViewController) {
-+    UIViewController* viewController = mRemoteViewController;
-+    NSMutableArray* hostObservers = mHostObservers;
-+    mRemoteViewController = nil;
-+    mHostObservers = nil;
-+    dispatch_async(dispatch_get_main_queue(), ^{
-+      for (id observer in hostObservers) {
-+        [NSNotificationCenter.defaultCenter removeObserver:observer];
-+      }
-+      [hostObservers release];
-+      [viewController.view removeFromSuperview];
-+      [viewController release];
-+    });
 +  }
 +
 +  if (mListener) {
@@ -413,11 +308,8 @@ index 000000000000..723d09eac3bc
 +
 +namespace mozilla::ipc {
 +
-+void BEProcessCapabilityGrantDeleter::operator()(void* _Nullable aGrant) const {
-+}
-+
 +void NSExtensionProcess::StartProcess(
-+    bool aHostsView,
++    bool aIsContent,
 +    const std::function<void(Result<NSExtensionProcess, LaunchError>&&)>&
 +        aCompletion) {
 +  auto ownedCompletion = std::make_shared<
@@ -426,17 +318,17 @@ index 000000000000..723d09eac3bc
 +
 +  ExtensionProcess* process = [[ExtensionProcess alloc] init];
 +
-+  [process startHostingView:aHostsView
-+             withCompletion:^(NSError* error) {
-+               if (error) {
-+                 [process release];
-+                 (*ownedCompletion)(
-+                     Err(LaunchError("NSExtensionProcess::StartProcess")));
-+                 return;
-+               }
++  [process startAsContent:aIsContent
++           withCompletion:^(NSError* error) {
++             if (error) {
++               [process release];
++               (*ownedCompletion)(
++                   Err(LaunchError("NSExtensionProcess::StartProcess")));
++               return;
++             }
 +
-+               (*ownedCompletion)(NSExtensionProcess(process));
-+             }];
++             (*ownedCompletion)(NSExtensionProcess(process));
++           }];
 +}
 +
 +DarwinObjectPtr<xpc_connection_t> NSExtensionProcess::MakeLibXPCConnection() {
@@ -446,10 +338,6 @@ index 000000000000..723d09eac3bc
 +
 +void NSExtensionProcess::Invalidate() {
 +  [static_cast<ExtensionProcess*>(mProcessObject) invalidate];
-+}
-+
-+UniqueBEProcessCapabilityGrant NSExtensionProcess::GrantForegroundCapability() {
-+  return UniqueBEProcessCapabilityGrant(nil);
 +}
 +
 +NSExtensionProcess::NSExtensionProcess(const NSExtensionProcess& aOther)

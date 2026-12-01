@@ -34,9 +34,19 @@ final class HomepageOverlayCoordinator {
     private unowned let contentView: ContentView
     private unowned let tabManager: TabManager
     /// Edge start page for homepage tabs; upstream homepage for the address-bar overlay.
-    private let edgeHomepageViewController: HomepageViewController
-    private let classicHomepageViewController: HomepageViewController
-    private var homepageViewController: HomepageViewController
+    private lazy var edgeHomepageViewController = makeHomepageViewController(style: .edge)
+    private lazy var classicHomepageViewController = makeHomepageViewController(style: .classic)
+    private lazy var homepageViewController: HomepageViewController = edgeHomepageViewController
+    
+    private func makeHomepageViewController(style: HomepageStyle) -> HomepageViewController {
+        let controller = HomepageViewController(
+            style: style,
+            homepageDelegate: self,
+            isPrivateBrowsing: isPrivateBrowsing
+        )
+        controller.addressBarDelegate = self
+        return controller
+    }
     private var presentationIntent: HomepagePresentationIntent = .inactive
     
     private struct HomepagePresentation: Equatable {
@@ -61,14 +71,6 @@ final class HomepageOverlayCoordinator {
         self.browserChrome = browserChrome
         self.contentView = contentView
         self.tabManager = tabManager
-        edgeHomepageViewController = HomepageViewController(style: .edge)
-        classicHomepageViewController = HomepageViewController(style: .classic)
-        homepageViewController = edgeHomepageViewController
-        for controller in [edgeHomepageViewController, classicHomepageViewController] {
-            controller.homepageDelegate = self
-            controller.addressBarDelegate = self
-            controller.setPrivateBrowsing(isPrivateBrowsing)
-        }
     }
     
     // MARK: - State

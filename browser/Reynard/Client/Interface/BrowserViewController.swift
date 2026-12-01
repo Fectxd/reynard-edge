@@ -333,10 +333,20 @@ final class BrowserViewController: UIViewController {
     
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
+        
+        guard isViewLoaded else {
+            return
+        }
+        
         if let readerSettings = presentedViewController as? ReaderSettingsViewController {
             readerSettings.dismiss(animated: false)
         }
         dismissEdgeMenuOnLayoutChange()
+        
+        coordinator.animate(alongsideTransition: { _ in
+            self.sidebarCoordinator.refreshHostVisibility()
+        })
+        
         performContentLifecycle {
             toolbarController.reset(animated: false)
             coordinator.animate { _ in
@@ -870,7 +880,7 @@ final class BrowserViewController: UIViewController {
             topInset: 0,
             interfaceIdiom: browserLayout.interfaceIdiom,
             orientation: browserLayout.orientation,
-            isTwoThirdSplitScreenOrSmaller: isSidebarOverlayLayout,
+            isSidebarOverlayLayout: BrowserLayout.isSidebarOverlayLayout(in: view),
             sidebarButtonVisible: sidebarCoordinator.showChromeSidebarButton,
             animatesChromeStateChanges: animated
         ))
@@ -928,39 +938,6 @@ final class BrowserViewController: UIViewController {
         updateNavigationButtons()
     }
     
-    var isCompactPadLayout: Bool {
-        guard let window = view.window else {
-            return UIApplication.shared.isOneThirdSplitScreenOrSmaller
-        }
-        
-        return UIApplication.shared.isOneThirdSplitScreenOrSmaller(
-            forWindowWidth: browserWindowWidth(fallback: window.bounds.width),
-            screen: window.screen
-        )
-    }
-    
-    var isSidebarOverlayLayout: Bool {
-        guard let window = view.window else {
-            return UIApplication.shared.isTwoThirdSplitScreenOrSmaller
-        }
-        
-        return UIApplication.shared.isTwoThirdSplitScreenOrSmaller(
-            forWindowWidth: browserWindowWidth(fallback: window.bounds.width),
-            screen: window.screen
-        )
-    }
-    
-    var isHalfSplitScreenOrSmaller: Bool {
-        guard let window = view.window else {
-            return UIApplication.shared.isHalfSplitScreenOrSmaller
-        }
-        
-        return UIApplication.shared.isHalfSplitScreenOrSmaller(
-            forWindowWidth: browserWindowWidth(fallback: window.bounds.width),
-            screen: window.screen
-        )
-    }
-    
     private func browserWindowWidth(fallback: CGFloat) -> CGFloat {
         if let windowWidth = view.window?.bounds.width, windowWidth > 0 {
             return windowWidth
@@ -991,7 +968,7 @@ final class BrowserViewController: UIViewController {
             orientation: orientation,
             chromeMode: .pad,
             chromePosition: .bottom,
-            tabOverviewToolbarPosition: isHalfSplitScreenOrSmaller ? .bottom : .top,
+            tabOverviewToolbarPosition: BrowserLayout.isNarrowPadLayout(in: view) ? .bottom : .top,
             overlayHost: .detached
         )
     }

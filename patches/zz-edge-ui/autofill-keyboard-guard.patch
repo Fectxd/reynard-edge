@@ -1,14 +1,14 @@
 diff --git a/widget/uikit/GeckoEditableSupport.mm b/widget/uikit/GeckoEditableSupport.mm
-index 7c13120..41103dc 100644
+index a639a49..4380440 100644
 --- a/widget/uikit/GeckoEditableSupport.mm
 +++ b/widget/uikit/GeckoEditableSupport.mm
-@@ -4251,7 +4251,21 @@ NS_IMETHODIMP AutofillListener::OnEvent(const nsAString& aEvent,
-       [keyboard respondsToSelector:@selector(keyboardStateManager)]
-           ? (id<GeckoKeyboardAutofillState>)[keyboard keyboardStateManager]
-           : (id<GeckoKeyboardAutofillState>)keyboard;
--  [keyboardState.autofillController.autofillGroup removeObjectsForKeys:@[
+@@ -4259,7 +4259,20 @@ NS_IMETHODIMP AutofillListener::OnEvent(const nsAString& aEvent,
+     UITextContentTypePassword : @"UITextContentTypePassword",
+     UITextContentTypeOneTimeCode : @"UITextContentTypeOneTimeCode",
+   };
+-  NSMutableDictionary* group = keyboardState.autofillController.autofillGroup;
 +  // Edge UI: these are private UIKit classes whose shape differs between
-+  // iPadOS versions; check each remaining step instead of crashing with an
++  // iPadOS versions; check each step instead of crashing with an
 +  // unrecognized selector when a login field gets focus.
 +  if (![keyboardState respondsToSelector:@selector(autofillController)]) {
 +    return;
@@ -17,11 +17,10 @@ index 7c13120..41103dc 100644
 +  if (![autofillController respondsToSelector:@selector(autofillGroup)]) {
 +    return;
 +  }
-+  id autofillGroup = [autofillController autofillGroup];
-+  if (![autofillGroup respondsToSelector:@selector(removeObjectsForKeys:)]) {
++  NSMutableDictionary* group = [autofillController autofillGroup];
++  if (![group isKindOfClass:[NSMutableDictionary class]]) {
 +    return;
 +  }
-+  [autofillGroup removeObjectsForKeys:@[
-     UITextContentTypeUsername, UITextContentTypePassword,
-     UITextContentTypeOneTimeCode
-   ]];
+   for (UITextContentType type in groupKeys) {
+     if (![type isEqual:field[@"textContentType"]]) {
+       [group removeObjectsForKeys:@[ type, groupKeys[type] ]];
