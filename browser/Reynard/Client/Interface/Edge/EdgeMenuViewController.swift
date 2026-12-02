@@ -42,6 +42,7 @@ final class EdgeMenuViewController: UIViewController, UICollectionViewDelegate, 
         case fontSize
         case openLocalFile
         case developerTools
+        case wifiLogin
         case exitBrowser
 
         var title: String {
@@ -86,6 +87,8 @@ final class EdgeMenuViewController: UIViewController, UICollectionViewDelegate, 
                 return "本地网页/PDF"
             case .developerTools:
                 return "开发者面板"
+            case .wifiLogin:
+                return "WiFi 认证"
             case .exitBrowser:
                 return "退出浏览器"
             }
@@ -133,6 +136,8 @@ final class EdgeMenuViewController: UIViewController, UICollectionViewDelegate, 
                 return "reynard.document"
             case .developerTools:
                 return "hammer"
+            case .wifiLogin:
+                return "wifi"
             case .exitBrowser:
                 return "reynard.xmark"
             }
@@ -533,7 +538,7 @@ final class EdgeMenuViewController: UIViewController, UICollectionViewDelegate, 
             return [
                 .home, .newInPrivateTab, .addToFavorites, .requestDesktopWebsite,
                 .appearance, .clearData, .shareExtension, .share, .translate,
-                .addToPhone, .findInPage, .fontSize, .openLocalFile, .developerTools, .exitBrowser,
+                .addToPhone, .findInPage, .fontSize, .openLocalFile, .developerTools, .wifiLogin, .exitBrowser,
             ]
         }
     }

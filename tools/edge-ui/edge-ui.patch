@@ -2541,10 +2541,10 @@ index 00000000..8d2e5bef
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift
 new file mode 100644
-index 00000000..3118343d
+index 00000000..df9adf70
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift
-@@ -0,0 +1,350 @@
+@@ -0,0 +1,360 @@
 +//
 +//  BrowserViewController+EdgeMenu.swift
 +//  Reynard
@@ -2662,6 +2662,16 @@ index 00000000..3118343d
 +            presentLocalFilePicker()
 +        case .developerTools:
 +            toggleDeveloperTools()
++        case .wifiLogin:
++            // Opens Firefox's captive-portal check page; on a Wi-Fi that needs
++            // a login the network redirects it to the sign-in page.
++            _ = tabManager.createTab(
++                selecting: true,
++                target: .end,
++                mode: .regular,
++                url: "https://detectportal.firefox.com/",
++                loadImmediately: true
++            )
 +        case .exitBrowser:
 +            exitBrowserToBackground()
 +        case .findInPage:
@@ -4043,10 +4053,10 @@ index 00000000..75d95d33
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift
 new file mode 100644
-index 00000000..8f853ec6
+index 00000000..843b1504
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift
-@@ -0,0 +1,765 @@
+@@ -0,0 +1,770 @@
 +//
 +//  EdgeMenuViewController.swift
 +//  Reynard
@@ -4091,6 +4101,7 @@ index 00000000..8f853ec6
 +        case fontSize
 +        case openLocalFile
 +        case developerTools
++        case wifiLogin
 +        case exitBrowser
 +
 +        var title: String {
@@ -4135,6 +4146,8 @@ index 00000000..8f853ec6
 +                return "本地网页/PDF"
 +            case .developerTools:
 +                return "开发者面板"
++            case .wifiLogin:
++                return "WiFi 认证"
 +            case .exitBrowser:
 +                return "退出浏览器"
 +            }
@@ -4182,6 +4195,8 @@ index 00000000..8f853ec6
 +                return "reynard.document"
 +            case .developerTools:
 +                return "hammer"
++            case .wifiLogin:
++                return "wifi"
 +            case .exitBrowser:
 +                return "reynard.xmark"
 +            }
@@ -4582,7 +4597,7 @@ index 00000000..8f853ec6
 +            return [
 +                .home, .newInPrivateTab, .addToFavorites, .requestDesktopWebsite,
 +                .appearance, .clearData, .shareExtension, .share, .translate,
-+                .addToPhone, .findInPage, .fontSize, .openLocalFile, .developerTools, .exitBrowser,
++                .addToPhone, .findInPage, .fontSize, .openLocalFile, .developerTools, .wifiLogin, .exitBrowser,
 +            ]
 +        }
 +    }

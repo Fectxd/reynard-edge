@@ -115,6 +115,16 @@ extension BrowserViewController {
             presentLocalFilePicker()
         case .developerTools:
             toggleDeveloperTools()
+        case .wifiLogin:
+            // Opens Firefox's captive-portal check page; on a Wi-Fi that needs
+            // a login the network redirects it to the sign-in page.
+            _ = tabManager.createTab(
+                selecting: true,
+                target: .end,
+                mode: .regular,
+                url: "https://detectportal.firefox.com/",
+                loadImmediately: true
+            )
         case .exitBrowser:
             exitBrowserToBackground()
         case .findInPage:
