@@ -2365,6 +2365,52 @@ index 15c97e95..1d4665b3 100644
  private final class WebShareActivityItemSource: NSObject, UIActivityItemSource {
      private let item: Any
      private let title: String
+diff --git a/browser/Reynard/Client/Interface/ContextMenu/ContextMenuCoordinator.swift b/browser/Reynard/Client/Interface/ContextMenu/ContextMenuCoordinator.swift
+index 0e35c089..5dd5ed60 100644
+--- a/browser/Reynard/Client/Interface/ContextMenu/ContextMenuCoordinator.swift
++++ b/browser/Reynard/Client/Interface/ContextMenu/ContextMenuCoordinator.swift
+@@ -263,6 +263,10 @@ extension ContextMenuCoordinator: UIContextMenuInteractionDelegate {
+             openInNewTab: { [weak self] in
+                 self?.openLinkPreview(disposition: newTabDisposition)
+             },
++            opensInBackgroundByDefault: newTabDisposition == .backgroundTab,
++            openInOtherTabMode: { [weak self] in
++                self?.openLinkPreview(disposition: newTabDisposition == .backgroundTab ? .newTab : .backgroundTab)
++            },
+             openInNewPrivateTab: { [weak self] in
+                 self?.openLinkPreview(disposition: .newPrivateTab)
+             },
+diff --git a/browser/Reynard/Client/Interface/ContextMenu/LinkPreview/LinkPreviewMenu.swift b/browser/Reynard/Client/Interface/ContextMenu/LinkPreview/LinkPreviewMenu.swift
+index 2161093f..9fa38038 100644
+--- a/browser/Reynard/Client/Interface/ContextMenu/LinkPreview/LinkPreviewMenu.swift
++++ b/browser/Reynard/Client/Interface/ContextMenu/LinkPreview/LinkPreviewMenu.swift
+@@ -16,6 +16,8 @@ struct LinkPreviewMenu {
+         sourceView: UIView,
+         onPreviewCreated: @escaping (LinkPreviewViewController) -> Void,
+         openInNewTab: @escaping () -> Void,
++        opensInBackgroundByDefault: Bool = false,
++        openInOtherTabMode: (() -> Void)? = nil,
+         openInNewPrivateTab: @escaping () -> Void,
+         shareLink: @escaping (URL, UIView, CGRect) -> Void
+     ) -> UIContextMenuConfiguration? {
+@@ -39,6 +41,17 @@ struct LinkPreviewMenu {
+                     openInNewTab()
+                 },
+             ]
++            if let openInOtherTabMode {
++                // Edge: the opposite of the "open links in background" setting.
++                linkActions.append(
++                    UIAction(
++                        title: opensInBackgroundByDefault ? "在新标签页打开并切换" : "在后台打开",
++                        image: UIImage(systemName: opensInBackgroundByDefault ? "plus.square.on.square" : "square.on.square.dashed")
++                    ) { _ in
++                        openInOtherTabMode()
++                    }
++                )
++            }
+             if !isPrivate {
+                 linkActions.append(
+                     UIAction(title: NSLocalizedString("Open Link in New Private Tab", comment: ""), image: UIImage(named: "reynard.plus.square.fill.on.square.fill")) { _ in
 diff --git a/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeLibraryPanel.swift b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeLibraryPanel.swift
 new file mode 100644
 index 00000000..8d2e5bef

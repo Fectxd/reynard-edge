@@ -263,6 +263,10 @@ extension ContextMenuCoordinator: UIContextMenuInteractionDelegate {
             openInNewTab: { [weak self] in
                 self?.openLinkPreview(disposition: newTabDisposition)
             },
+            opensInBackgroundByDefault: newTabDisposition == .backgroundTab,
+            openInOtherTabMode: { [weak self] in
+                self?.openLinkPreview(disposition: newTabDisposition == .backgroundTab ? .newTab : .backgroundTab)
+            },
             openInNewPrivateTab: { [weak self] in
                 self?.openLinkPreview(disposition: .newPrivateTab)
             },

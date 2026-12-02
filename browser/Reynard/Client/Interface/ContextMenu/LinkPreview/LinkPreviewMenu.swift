@@ -16,6 +16,8 @@ struct LinkPreviewMenu {
         sourceView: UIView,
         onPreviewCreated: @escaping (LinkPreviewViewController) -> Void,
         openInNewTab: @escaping () -> Void,
+        opensInBackgroundByDefault: Bool = false,
+        openInOtherTabMode: (() -> Void)? = nil,
         openInNewPrivateTab: @escaping () -> Void,
         shareLink: @escaping (URL, UIView, CGRect) -> Void
     ) -> UIContextMenuConfiguration? {
@@ -39,6 +41,17 @@ struct LinkPreviewMenu {
                     openInNewTab()
                 },
             ]
+            if let openInOtherTabMode {
+                // Edge: the opposite of the "open links in background" setting.
+                linkActions.append(
+                    UIAction(
+                        title: opensInBackgroundByDefault ? "在新标签页打开并切换" : "在后台打开",
+                        image: UIImage(systemName: opensInBackgroundByDefault ? "plus.square.on.square" : "square.on.square.dashed")
+                    ) { _ in
+                        openInOtherTabMode()
+                    }
+                )
+            }
             if !isPrivate {
                 linkActions.append(
                     UIAction(title: NSLocalizedString("Open Link in New Private Tab", comment: ""), image: UIImage(named: "reynard.plus.square.fill.on.square.fill")) { _ in
