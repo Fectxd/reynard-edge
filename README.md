@@ -1,3 +1,5 @@
+<img width="128" height="128" src="browser/Reynard/Resources/Assets.xcassets/AppIcon.appiconset/icon.png" alt="Reynard Edge logo" />
+
 # Reynard Edge
 
 Edge-style UI for [Reynard](https://github.com/minh-ton/reynard-browser), a Gecko (Firefox) based browser for iPadOS/iOS. TrollStore builds.
