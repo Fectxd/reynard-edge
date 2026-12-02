@@ -38,6 +38,12 @@ final class HomepageOverlayCoordinator {
     private lazy var classicHomepageViewController = makeHomepageViewController(style: .classic)
     private lazy var homepageViewController: HomepageViewController = edgeHomepageViewController
     
+    /// Settings > Homepage > 主页样式: use the original Reynard homepage for homepage tabs too.
+    static let classicHomepageDefaultsKey = "EdgeUI.usesClassicHomepage"
+    static var usesClassicHomepage: Bool {
+        UserDefaults.standard.bool(forKey: classicHomepageDefaultsKey)
+    }
+
     private func makeHomepageViewController(style: HomepageStyle) -> HomepageViewController {
         let controller = HomepageViewController(
             style: style,
@@ -132,7 +138,7 @@ final class HomepageOverlayCoordinator {
         
         // Homepage tabs show the Edge start page, so that is what their
         // thumbnails show too.
-        let controller = edgeHomepageViewController
+        let controller = Self.usesClassicHomepage ? classicHomepageViewController : edgeHomepageViewController
         controller.setPrivateBrowsing(tab.isPrivate)
         controller.setContentMode(embeddedContentMode(layout: delegate.homepageLayout))
         controller.setShowsBackground(true)
@@ -145,7 +151,9 @@ final class HomepageOverlayCoordinator {
         // Homepage tabs (which draw their own background) get the Edge start
         // page; the overlay shown while the address bar is focused keeps the
         // simpler upstream homepage.
-        let target = presentation.showsBackground ? edgeHomepageViewController : classicHomepageViewController
+        let target = presentation.showsBackground && !Self.usesClassicHomepage
+            ? edgeHomepageViewController
+            : classicHomepageViewController
         if target !== homepageViewController {
             overlayCoordinator.dismiss(.homepage, on: .embedded, animated: false)
             overlayCoordinator.dismiss(.homepage, on: .detached, animated: false)

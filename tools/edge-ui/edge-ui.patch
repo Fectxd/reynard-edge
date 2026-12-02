@@ -9532,10 +9532,10 @@ index 00000000..850a8a76
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift b/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
-index 2cfc1ada..1535d7e2 100644
+index 2cfc1ada..3aab7d70 100644
 --- a/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
-@@ -33,10 +33,20 @@ final class HomepageOverlayCoordinator {
+@@ -33,10 +33,26 @@ final class HomepageOverlayCoordinator {
      private unowned let browserChrome: BrowserChrome
      private unowned let contentView: ContentView
      private unowned let tabManager: TabManager
@@ -9548,6 +9548,12 @@ index 2cfc1ada..1535d7e2 100644
 +    private lazy var classicHomepageViewController = makeHomepageViewController(style: .classic)
 +    private lazy var homepageViewController: HomepageViewController = edgeHomepageViewController
 +    
++    /// Settings > Homepage > 主页样式: use the original Reynard homepage for homepage tabs too.
++    static let classicHomepageDefaultsKey = "EdgeUI.usesClassicHomepage"
++    static var usesClassicHomepage: Bool {
++        UserDefaults.standard.bool(forKey: classicHomepageDefaultsKey)
++    }
++
 +    private func makeHomepageViewController(style: HomepageStyle) -> HomepageViewController {
 +        let controller = HomepageViewController(
 +            style: style,
@@ -9560,7 +9566,7 @@ index 2cfc1ada..1535d7e2 100644
      private var presentationIntent: HomepagePresentationIntent = .inactive
      
      private struct HomepagePresentation: Equatable {
-@@ -120,15 +130,28 @@ final class HomepageOverlayCoordinator {
+@@ -120,15 +136,30 @@ final class HomepageOverlayCoordinator {
              return nil
          }
          
@@ -9570,7 +9576,7 @@ index 2cfc1ada..1535d7e2 100644
 -        return homepageViewController.makeThumbnail(size: geometry.size, visibleRect: geometry.visibleRect)
 +        // Homepage tabs show the Edge start page, so that is what their
 +        // thumbnails show too.
-+        let controller = edgeHomepageViewController
++        let controller = Self.usesClassicHomepage ? classicHomepageViewController : edgeHomepageViewController
 +        controller.setPrivateBrowsing(tab.isPrivate)
 +        controller.setContentMode(embeddedContentMode(layout: delegate.homepageLayout))
 +        controller.setShowsBackground(true)
@@ -9583,7 +9589,9 @@ index 2cfc1ada..1535d7e2 100644
 +        // Homepage tabs (which draw their own background) get the Edge start
 +        // page; the overlay shown while the address bar is focused keeps the
 +        // simpler upstream homepage.
-+        let target = presentation.showsBackground ? edgeHomepageViewController : classicHomepageViewController
++        let target = presentation.showsBackground && !Self.usesClassicHomepage
++            ? edgeHomepageViewController
++            : classicHomepageViewController
 +        if target !== homepageViewController {
 +            overlayCoordinator.dismiss(.homepage, on: .embedded, animated: false)
 +            overlayCoordinator.dismiss(.homepage, on: .detached, animated: false)
@@ -9593,7 +9601,7 @@ index 2cfc1ada..1535d7e2 100644
          overlayCoordinator.dismiss(.homepage, on: otherHost(from: presentation.host), animated: false)
          
          guard !overlayCoordinator.contains(.homepage, on: presentation.host),
-@@ -426,3 +449,15 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
+@@ -426,3 +457,15 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
          delegate?.updateHomepageLayout(animated: false, duration: UX.layoutAnimationDuration)
      }
  }
@@ -10350,10 +10358,27 @@ index cf392399..b0698460 100644
      
      func setIcon(named iconName: String) {
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
-index c73c69a7..eae8ea1e 100644
+index c73c69a7..06847d05 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
-@@ -44,6 +44,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+@@ -15,6 +15,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+     }
+     
+     private enum Section: CaseIterable {
++        case style
+         case openingScreen
+         case includeOnHomepage
+         case homepageBanners
+@@ -22,6 +23,8 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+         
+         var text: SettingsSectionText {
+             switch self {
++            case .style:
++                return SettingsSectionText(headerTitle: "主页样式")
+             case .openingScreen:
+                 return SettingsSectionText(headerTitle: NSLocalizedString("On Startup", comment: ""))
+             case .includeOnHomepage:
+@@ -44,6 +47,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
          case chooseWallpaper
      }
      
@@ -10361,7 +10386,12 @@ index c73c69a7..eae8ea1e 100644
      private let recommendationsSwitch = UISwitch()
      private let newUpdatesSwitch = UISwitch()
      private let showWallpaperSwitch = UISwitch()
-@@ -95,7 +96,8 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+@@ -92,10 +96,13 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+         }
+         
+         switch Section.allCases[section] {
++        case .style:
++            return 2
          case .openingScreen:
              return HomepageOpeningScreen.allCases.count
          case .includeOnHomepage:
@@ -10371,7 +10401,20 @@ index c73c69a7..eae8ea1e 100644
          case .homepageBanners:
              return HomepageBannerRow.allCases.count
          case .wallpaper:
-@@ -129,7 +131,11 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+@@ -117,6 +124,12 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+         }
+         
+         switch Section.allCases[indexPath.section] {
++        case .style:
++            let cell = SettingsTableViewCell(style: .default, reuseIdentifier: nil)
++            let classic = indexPath.row == 1
++            cell.textLabel?.text = classic ? "原版主页" : "Edge 风格主页"
++            cell.accessoryType = HomepageOverlayCoordinator.usesClassicHomepage == classic ? .checkmark : .none
++            return cell
+         case .openingScreen:
+             guard HomepageOpeningScreen.allCases.indices.contains(indexPath.row) else {
+                 return UITableViewCell()
+@@ -129,7 +142,11 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
              return cell
          case .includeOnHomepage:
              guard HomepageSectionPreferencesViewController.OverviewRow.allCases.indices.contains(indexPath.row) else {
@@ -10384,7 +10427,17 @@ index c73c69a7..eae8ea1e 100644
              }
              
              let row = HomepageSectionPreferencesViewController.OverviewRow.allCases[indexPath.row]
-@@ -215,17 +221,23 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+@@ -182,6 +199,9 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
+         }
+         
+         switch Section.allCases[indexPath.section] {
++        case .style:
++            UserDefaults.standard.set(indexPath.row == 1, forKey: HomepageOverlayCoordinator.classicHomepageDefaultsKey)
++            tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
+         case .openingScreen:
+             guard HomepageOpeningScreen.allCases.indices.contains(indexPath.row) else {
+                 return
+@@ -215,17 +235,23 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
      }
      
      private func configureSwitches() {

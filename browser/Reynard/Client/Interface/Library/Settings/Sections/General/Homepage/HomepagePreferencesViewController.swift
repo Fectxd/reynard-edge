@@ -15,6 +15,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
     }
     
     private enum Section: CaseIterable {
+        case style
         case openingScreen
         case includeOnHomepage
         case homepageBanners
@@ -22,6 +23,8 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
         
         var text: SettingsSectionText {
             switch self {
+            case .style:
+                return SettingsSectionText(headerTitle: "主页样式")
             case .openingScreen:
                 return SettingsSectionText(headerTitle: NSLocalizedString("On Startup", comment: ""))
             case .includeOnHomepage:
@@ -93,6 +96,8 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
         }
         
         switch Section.allCases[section] {
+        case .style:
+            return 2
         case .openingScreen:
             return HomepageOpeningScreen.allCases.count
         case .includeOnHomepage:
@@ -119,6 +124,12 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
         }
         
         switch Section.allCases[indexPath.section] {
+        case .style:
+            let cell = SettingsTableViewCell(style: .default, reuseIdentifier: nil)
+            let classic = indexPath.row == 1
+            cell.textLabel?.text = classic ? "原版主页" : "Edge 风格主页"
+            cell.accessoryType = HomepageOverlayCoordinator.usesClassicHomepage == classic ? .checkmark : .none
+            return cell
         case .openingScreen:
             guard HomepageOpeningScreen.allCases.indices.contains(indexPath.row) else {
                 return UITableViewCell()
@@ -188,6 +199,9 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
         }
         
         switch Section.allCases[indexPath.section] {
+        case .style:
+            UserDefaults.standard.set(indexPath.row == 1, forKey: HomepageOverlayCoordinator.classicHomepageDefaultsKey)
+            tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
         case .openingScreen:
             guard HomepageOpeningScreen.allCases.indices.contains(indexPath.row) else {
                 return
