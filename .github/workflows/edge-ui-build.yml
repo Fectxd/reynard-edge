@@ -243,6 +243,27 @@ jobs:
             edgeui-buildcache-gecko-obj-${{ matrix.variant }}-${{ runner.arch }}-${{ hashFiles('engine/release.txt') }}-${{ hashFiles('patches/**/*.patch') }}-
             edgeui-buildcache-gecko-obj-${{ matrix.variant }}-${{ runner.arch }}-${{ hashFiles('engine/release.txt') }}-
 
+      # The object tree links (dist/include, dist/bin) to absolute paths in
+      # the checkout. A cache saved under another checkout path (e.g. before
+      # the repository was renamed) would leave them dangling: repoint them.
+      - name: Repoint cached engine symlinks to this checkout
+        run: |
+          obj=engine/firefox/obj-aarch64-apple-ios
+          [ -d "$obj" ] || exit 0
+          fixed=0
+          while IFS= read -r link; do
+            target=$(readlink "$link")
+            case "$target" in
+              "$GITHUB_WORKSPACE"/*) continue ;;
+              /Users/runner/work/*/*/*)
+                rest=$(printf '%s' "$target" | sed -E 's#^/Users/runner/work/[^/]+/[^/]+/##')
+                ln -sfn "$GITHUB_WORKSPACE/$rest" "$link"
+                fixed=$((fixed + 1))
+                ;;
+            esac
+          done < <(find "$obj" -type l)
+          echo "Repointed $fixed symlinks to $GITHUB_WORKSPACE"
+
       # Skip the engine when the restored object tree is a *finished* build of
       # exactly this engine source (same Firefox release + same engine
       # patches; marker written after a successful build), or when the run
