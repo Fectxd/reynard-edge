@@ -263,6 +263,16 @@ jobs:
             esac
           done < <(find "$obj" -type l)
           echo "Repointed $fixed symlinks to $GITHUB_WORKSPACE"
+          # Build files (Makefiles, backend.mk, .deps, config.status, ...)
+          # also record the checkout path; rewrite the old one in text files.
+          old=$(grep -m1 -oE '/Users/runner/work/[^/"]+/[^/"]+' "$obj/config.status" 2>/dev/null || true)
+          if [ -n "$old" ] && [ "$old" != "$GITHUB_WORKSPACE" ]; then
+            count=$(grep -rlIF --exclude-dir=.mozbuild "$old" "$obj" | wc -l | tr -d ' ')
+            grep -rlIF --exclude-dir=.mozbuild "$old" "$obj" | while IFS= read -r file; do
+              sed -i '' "s#$old#$GITHUB_WORKSPACE#g" "$file"
+            done
+            echo "Rewrote $old -> $GITHUB_WORKSPACE in $count build files"
+          fi
 
       # Skip the engine when the restored object tree is a *finished* build of
       # exactly this engine source (same Firefox release + same engine
