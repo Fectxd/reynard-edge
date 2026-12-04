@@ -124,6 +124,21 @@ public class GeckoRuntime {
         return (response as? Bool) ?? ((response as? NSNumber)?.boolValue ?? false)
     }
     
+    /// Exports all the user's client certificates (with private keys) to one
+    /// PKCS#12 file protected by `password`. `result` is the nsIX509CertDB
+    /// code (0 = success); `count` is the number of certificates written
+    /// (0 = nothing to export, no file written).
+    public static func exportClientCertificates(path: String, password: String) async throws -> (result: Int, count: Int) {
+        let response = try await GeckoEventDispatcherWrapper.runtimeInstance.query(
+            type: "GeckoView:Edge:ExportClientCertificates",
+            message: ["path": path, "password": password]
+        )
+        let dictionary = response as? [String: Any] ?? [:]
+        let result = (dictionary["result"] as? NSNumber)?.intValue ?? 1
+        let count = (dictionary["count"] as? NSNumber)?.intValue ?? 0
+        return (result, count)
+    }
+    
     public static func dispatchEvent(type: String, message: [String: Any?]? = nil) {
         GeckoEventDispatcherWrapper.runtimeInstance.dispatch(
             type: type,

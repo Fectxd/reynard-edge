@@ -48,6 +48,22 @@ struct ImportDataSummary {
             if report.partiallyRestoredAddonCount > 0 {
                 hasUnrestoredAddonSettings = true
             }
+        case .passwords(_, let imported, let skipped):
+            if imported > 0 {
+                hasImportedData = true
+            }
+            counts[.passwords, default: Counts()].imported += imported
+            counts[.passwords, default: Counts()].skipped += skipped
+        case .certificates(_, let imported):
+            if imported > 0 {
+                hasImportedData = true
+            }
+            counts[.certificates, default: Counts()].imported += imported
+        case .settings(_, let imported):
+            if imported > 0 {
+                hasImportedData = true
+            }
+            counts[.settings, default: Counts()].imported += imported
         case .skipped:
             break
         case .failed(let fileName, let dataType, let message):

@@ -11,7 +11,8 @@ import ZIPFoundation
 
 enum UserDataExporter {
     static func exportData(
-        to fileURL: URL, types: Set<UserDataType> = Set(UserDataType.allCases)
+        to fileURL: URL, types: Set<UserDataType> = Set(UserDataType.allCases),
+        certificatePassword: String? = nil
     ) async throws -> UserDataExportReport {
         guard fileURL.isFileURL else {
             throw CocoaError(.fileWriteUnsupportedScheme)
@@ -62,6 +63,7 @@ enum UserDataExporter {
         }
         
         var report = UserDataExportReport(fileURL: destinationURL)
+        var archivedTypes: [UserDataType] = []
         for type in selectedTypes {
             try Task.checkCancellation()
             let destination = isArchive ? directory.appendingPathComponent(type.fileName) : destinationURL
@@ -73,12 +75,27 @@ enum UserDataExporter {
                 count = try await SafariHistoryExporter.exportHistory(to: destination)
             case .extensions:
                 count = try await AddonExporter.exportAddons(to: destination)
+            case .passwords:
+                count = try PasswordCSVExporter.exportPasswords(to: destination)
+            case .settings:
+                count = try BrowserSettingsTransfer.exportSettings(to: destination)
+            case .certificates:
+                guard let certificatePassword else {
+                    continue
+                }
+                count = try await ClientCertificateTransfer.exportCertificates(
+                    to: destination, password: certificatePassword
+                )
+                guard count > 0 else {
+                    continue
+                }
             }
             report.recordCounts[type] = count
+            archivedTypes.append(type)
         }
         
         if isArchive {
-            try await writeArchive(from: directory, types: selectedTypes, to: destinationURL)
+            try await writeArchive(from: directory, types: archivedTypes, to: destinationURL)
         }
         
         return report

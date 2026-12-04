@@ -11,7 +11,8 @@ import ZIPFoundation
 
 enum UserDataImporter {
     static func importData(
-        from fileURL: URL, onTypeDetected: ((UserDataType) async -> Void)? = nil
+        from fileURL: URL, onTypeDetected: ((UserDataType) async -> Void)? = nil,
+        requestCertificatePassword: (() async -> String?)? = nil
     ) async throws -> UserDataImportReport {
         guard fileURL.isFileURL else {
             throw CocoaError(.fileReadUnsupportedScheme)
@@ -22,7 +23,7 @@ enum UserDataImporter {
         }
         
         let fileExtension = fileURL.pathExtension.lowercased()
-        guard ["html", "json", "zip"].contains(fileExtension) else {
+        guard ["html", "json", "zip"].contains(fileExtension) || edgeFileExtensions.contains(fileExtension) else {
             throw UserDataError.unsupportedFile
         }
         
@@ -83,7 +84,7 @@ enum UserDataImporter {
                     }
                     
                     switch error {
-                    case UserDataError.unsupportedFile, HistoryDataError.invalidJSON, BookmarkDataError.unrecognizedFormat:
+                    case UserDataError.unsupportedFile, UserDataError.invalidPasswordsFile, UserDataError.invalidSettingsFile, HistoryDataError.invalidJSON, BookmarkDataError.unrecognizedFormat:
                         continue
                     default:
                         throw error
@@ -107,6 +108,18 @@ enum UserDataImporter {
                 case .extensions:
                     let result = try await AddonImporter.importAddons(from: source.url)
                     report.results.append(.extensions(fileName: source.name, report: result))
+                case .passwords:
+                    let result = try PasswordCSVImporter.importPasswords(from: source.url)
+                    report.results.append(.passwords(fileName: source.name, imported: result.imported, skipped: result.skipped))
+                case .settings:
+                    let count = try BrowserSettingsTransfer.importSettings(from: source.url)
+                    report.results.append(.settings(fileName: source.name, imported: count))
+                case .certificates:
+                    guard let password = await requestCertificatePassword?() else {
+                        throw UserDataError.certificatePasswordRequired
+                    }
+                    let count = try await ClientCertificateTransfer.importCertificates(from: source.url, password: password)
+                    report.results.append(.certificates(fileName: source.name, imported: count))
                 case .safariExtensions:
                     report.results.append(.skipped(
                         fileName: source.name,
@@ -126,6 +139,9 @@ enum UserDataImporter {
         return report
     }
     
+    /// Edge UI: passwords (.csv), certificates (.p12 / .pfx), settings (.plist).
+    nonisolated private static let edgeFileExtensions = ["csv", "p12", "pfx", "plist"]
+    
     nonisolated private struct Source: Sendable {
         let url: URL
         let name: String
@@ -137,6 +153,9 @@ enum UserDataImporter {
         case chromeHistory
         case extensions
         case safariExtensions
+        case passwords
+        case certificates
+        case settings
         
         var dataType: UserDataType {
             switch self {
@@ -146,12 +165,31 @@ enum UserDataImporter {
                 return .history
             case .extensions, .safariExtensions:
                 return .extensions
+            case .passwords:
+                return .passwords
+            case .certificates:
+                return .certificates
+            case .settings:
+                return .settings
             }
         }
     }
     
     nonisolated private static func format(of url: URL, requiresExportMetadata: Bool) throws -> Format {
         try Task.checkCancellation()
+        switch url.pathExtension.lowercased() {
+        case "csv":
+            return .passwords
+        case "p12", "pfx":
+            return .certificates
+        case "plist":
+            guard BrowserSettingsTransfer.isSettingsFile(url) else {
+                throw UserDataError.invalidSettingsFile
+            }
+            return .settings
+        default:
+            break
+        }
         if url.pathExtension.lowercased() == "html" {
             let document = try BookmarkHTMLParser.parse(fileURL: url, requiresExportMetadata: requiresExportMetadata)
             return .bookmarks(document)
@@ -189,7 +227,7 @@ enum UserDataImporter {
             let fileExtension = (path as NSString).pathExtension
             guard entry.type == .file,
                   !path.split(separator: "/").contains("__MACOSX"),
-                  ["html", "json"].contains(fileExtension.lowercased()) else {
+                  (["html", "json"] + edgeFileExtensions).contains(fileExtension.lowercased()) else {
                 continue
             }
             

@@ -58,6 +58,15 @@ final class ExportPreferencesViewController: SettingsTableViewController {
         }
     }
     
+    override func sectionText(for section: Int) -> SettingsSectionText {
+        guard Section(rawValue: section) == .data else {
+            return SettingsSectionText()
+        }
+        return SettingsSectionText(
+            footerTitle: "导出文件里的密码没有加密，请妥善保管。证书会另外用你设置的密码加密，导入时需要输入这个密码。"
+        )
+    }
+    
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard Section.allCases.indices.contains(indexPath.section) else {
             return UITableViewCell()
@@ -69,7 +78,7 @@ final class ExportPreferencesViewController: SettingsTableViewController {
             cell.configure(
                 iconName: "reynard.iphone.and.arrow.right.outward",
                 title: NSLocalizedString("Export Browsing Data", comment: ""),
-                description: NSLocalizedString("Export your bookmarks, history, and other browser data to a file that can be imported into other browsers.", comment: "")
+                description: "导出书签、历史记录、扩展、密码、证书和设置，可以在其他设备上的本浏览器导入；书签、历史和密码也能导入其他浏览器。"
             )
             return cell
         case .action:
@@ -94,7 +103,7 @@ final class ExportPreferencesViewController: SettingsTableViewController {
             cell.detailTextLabel?.text = counts[type].map { ImportExportViewUtils.countDescription($0, for: type) }
             ?? countErrors[type] ?? NSLocalizedString("Loading…", comment: "")
             cell.detailTextLabel?.numberOfLines = 0
-            cell.imageView?.image = UIImage(named: ImportExportViewUtils.iconName(for: type))
+            cell.imageView?.image = ImportExportViewUtils.icon(for: type)
             cell.imageView?.tintColor = view.tintColor
             cell.isUserInteractionEnabled = !isExporting
             if selectedTypes.contains(type) {
@@ -158,6 +167,12 @@ final class ExportPreferencesViewController: SettingsTableViewController {
                         self.counts[type] = await HistoryStore.shared.siteCount()
                     case .extensions:
                         self.counts[type] = try await AddonRuntime.shared.list().filter { !$0.isBuiltIn }.count
+                    case .passwords:
+                        self.counts[type] = LoginStore.shared.count()
+                    case .certificates:
+                        self.counts[type] = await ClientCertificateTransfer.count()
+                    case .settings:
+                        self.counts[type] = BrowserSettingsTransfer.count()
                     }
                 } catch {
                     self.counts[type] = nil
@@ -187,6 +202,64 @@ final class ExportPreferencesViewController: SettingsTableViewController {
             return
         }
         
+        // Certificates are exported with their private keys, so they are
+        // protected by a password the user chooses here.
+        if selectedTypes.contains(.certificates), (counts[.certificates] ?? 1) > 0 {
+            askCertificatePassword { [weak self] password in
+                guard let password else {
+                    return
+                }
+                self?.exportData(to: directoryURL, certificatePassword: password)
+            }
+            return
+        }
+        exportData(to: directoryURL, certificatePassword: nil)
+    }
+    
+    private func askCertificatePassword(completion: @escaping (String?) -> Void) {
+        let alert = UIAlertController(
+            title: "设置证书密码",
+            message: "证书会和私钥一起导出，请设置一个密码保护它。导入时需要输入这个密码。",
+            preferredStyle: .alert
+        )
+        alert.addTextField { field in
+            field.isSecureTextEntry = true
+            field.placeholder = "密码"
+            field.textContentType = .newPassword
+        }
+        alert.addTextField { field in
+            field.isSecureTextEntry = true
+            field.placeholder = "再次输入密码"
+            field.textContentType = .newPassword
+        }
+        alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
+            completion(nil)
+        })
+        alert.addAction(UIAlertAction(title: NSLocalizedString("Export…", comment: ""), style: .default) { [weak self, weak alert] _ in
+            let password = alert?.textFields?.first?.text ?? ""
+            let confirmation = alert?.textFields?.last?.text ?? ""
+            guard !password.isEmpty, password == confirmation else {
+                let retry = UIAlertController(
+                    title: "密码不一致",
+                    message: password.isEmpty ? "密码不能为空。" : "两次输入的密码不一样，请重新输入。",
+                    preferredStyle: .alert
+                )
+                retry.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { _ in
+                    self?.askCertificatePassword(completion: completion)
+                })
+                self?.present(retry, animated: true)
+                return
+            }
+            completion(password)
+        })
+        present(alert, animated: true)
+    }
+    
+    private func exportData(to directoryURL: URL, certificatePassword: String?) {
+        guard !isExporting, !selectedTypes.isEmpty else {
+            return
+        }
+        
         let types = selectedTypes
         isExporting = true
         tableView.reloadSections(IndexSet([Section.data.rawValue, Section.action.rawValue]), with: .none)
@@ -207,7 +280,9 @@ final class ExportPreferencesViewController: SettingsTableViewController {
                     message: NSLocalizedString("Exporting in progress…", comment: "")
                 ) {
                     let fileURL = directoryURL.appendingPathComponent(UserDataExporter.archiveFileName)
-                    return try await UserDataExporter.exportData(to: fileURL, types: types)
+                    return try await UserDataExporter.exportData(
+                        to: fileURL, types: types, certificatePassword: certificatePassword
+                    )
                 }
                 AlertPresenter.show(
                     title: NSLocalizedString("Export Complete", comment: ""),

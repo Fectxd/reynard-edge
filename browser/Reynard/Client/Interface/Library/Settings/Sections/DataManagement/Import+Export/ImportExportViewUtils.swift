@@ -7,6 +7,7 @@
 
 import Darwin
 import Foundation
+import UIKit
 import ZIPFoundation
 
 enum ImportExportViewUtils {
@@ -18,6 +19,12 @@ enum ImportExportViewUtils {
             return NSLocalizedString("History", comment: "")
         case .extensions:
             return NSLocalizedString("Add-ons", comment: "")
+        case .passwords:
+            return NSLocalizedString("Passwords", comment: "")
+        case .certificates:
+            return "证书"
+        case .settings:
+            return NSLocalizedString("Settings", comment: "")
         }
     }
     
@@ -29,7 +36,19 @@ enum ImportExportViewUtils {
             return "reynard.clock"
         case .extensions:
             return "reynard.puzzlepiece.extension"
+        case .passwords:
+            return "key"
+        case .certificates:
+            return "person.text.rectangle"
+        case .settings:
+            return "gearshape"
         }
+    }
+    
+    /// Asset icon, or the SF Symbol of the same name (Edge UI categories).
+    static func icon(for type: UserDataType) -> UIImage? {
+        let name = iconName(for: type)
+        return UIImage(named: name) ?? UIImage(systemName: name)
     }
     
     static func countDescription(_ count: Int, for type: UserDataType) -> String {
@@ -40,6 +59,12 @@ enum ImportExportViewUtils {
             return String.localizedStringWithFormat(NSLocalizedString("%d websites", comment: "Website count"), count)
         case .extensions:
             return String.localizedStringWithFormat(NSLocalizedString("%d add-ons", comment: "Add-on count"), count)
+        case .passwords:
+            return "\(count) 个密码"
+        case .certificates:
+            return "\(count) 个证书"
+        case .settings:
+            return "\(count) 项设置"
         }
     }
     
@@ -74,6 +99,8 @@ enum ImportExportViewUtils {
             return NSLocalizedString("Your history couldn’t be exported. Try again.", comment: "")
         case is AddonDataError:
             return NSLocalizedString("Your add-ons couldn’t be exported. Try again.", comment: "")
+        case UserDataError.certificateExportFailed:
+            return error.localizedDescription
         case is Archive.ArchiveError:
             return NSLocalizedString("The export archive couldn’t be created. Try again or choose another location.", comment: "")
         default:

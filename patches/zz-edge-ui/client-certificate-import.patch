@@ -2,17 +2,18 @@ diff --git a/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs b/mobil
 index dbf551b..b8906fc 100644
 --- a/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs
 +++ b/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs
-@@ -396,6 +396,9 @@ export class GeckoViewStartup {
+@@ -396,6 +396,10 @@ export class GeckoViewStartup {
            "GeckoView:SetDefaultPrefs",
            "GeckoView:SetLocale",
            "GeckoView:InitialForeground",
 +          "GeckoView:Edge:ImportClientCertificate",
 +          "GeckoView:Edge:ListClientCertificates",
 +          "GeckoView:Edge:DeleteClientCertificate",
++          "GeckoView:Edge:ExportClientCertificates",
          ]);
  
          Services.obs.addObserver(this, "browser-idle-startup-tasks-finished");
-@@ -444,10 +447,72 @@ export class GeckoViewStartup {
+@@ -444,10 +448,103 @@ export class GeckoViewStartup {
      }
    }
  
@@ -60,6 +61,37 @@ index dbf551b..b8906fc 100644
 +        } catch (e) {
 +          aCallback?.onError(`Cannot delete the certificate: ${e}`);
 +        }
++        break;
++      }
++      case "GeckoView:Edge:ExportClientCertificates": {
++        // Edge UI import/export: writes all the user's certificates (with
++        // their keys) to one password-protected PKCS#12 file. Replies
++        // { result: nsIX509CertDB code (0 = success), count }.
++        const certdb = Cc["@mozilla.org/security/x509certdb;1"].getService(
++          Ci.nsIX509CertDB
++        );
++        certdb
++          .getCerts()
++          .then(certs => {
++            const mine = certs.filter(
++              cert => cert.certType & Ci.nsIX509Cert.USER_CERT
++            );
++            if (!mine.length) {
++              aCallback?.onSuccess({ result: 0, count: 0 });
++              return;
++            }
++            const file = Cc["@mozilla.org/file/local;1"].createInstance(
++              Ci.nsIFile
++            );
++            file.initWithPath(aData.path);
++            const result = certdb.exportPKCS12File(
++              file,
++              mine,
++              aData.password ?? ""
++            );
++            aCallback?.onSuccess({ result, count: mine.length });
++          })
++          .catch(e => aCallback?.onError(`Cannot export certificates: ${e}`));
 +        break;
 +      }
 +      case "GeckoView:Edge:ImportClientCertificate": {

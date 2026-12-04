@@ -130,10 +130,10 @@ index 30e447ab..5c8ddee3 100644
 +    }
  }
 diff --git a/browser/GeckoView/Runtime/GeckoRuntime.swift b/browser/GeckoView/Runtime/GeckoRuntime.swift
-index b8b6c409..e46ac926 100644
+index b8b6c409..5c5c17ce 100644
 --- a/browser/GeckoView/Runtime/GeckoRuntime.swift
 +++ b/browser/GeckoView/Runtime/GeckoRuntime.swift
-@@ -92,6 +92,38 @@ public class GeckoRuntime {
+@@ -92,6 +92,53 @@ public class GeckoRuntime {
          )
      }
      
@@ -167,6 +167,21 @@ index b8b6c409..e46ac926 100644
 +            message: ["dbKey": dbKey]
 +        )
 +        return (response as? Bool) ?? ((response as? NSNumber)?.boolValue ?? false)
++    }
++    
++    /// Exports all the user's client certificates (with private keys) to one
++    /// PKCS#12 file protected by `password`. `result` is the nsIX509CertDB
++    /// code (0 = success); `count` is the number of certificates written
++    /// (0 = nothing to export, no file written).
++    public static func exportClientCertificates(path: String, password: String) async throws -> (result: Int, count: Int) {
++        let response = try await GeckoEventDispatcherWrapper.runtimeInstance.query(
++            type: "GeckoView:Edge:ExportClientCertificates",
++            message: ["path": path, "password": password]
++        )
++        let dictionary = response as? [String: Any] ?? [:]
++        let result = (dictionary["result"] as? NSNumber)?.intValue ?? 1
++        let count = (dictionary["count"] as? NSNumber)?.intValue ?? 0
++        return (result, count)
 +    }
 +    
      public static func dispatchEvent(type: String, message: [String: Any?]? = nil) {
@@ -10372,6 +10387,323 @@ index cf392399..b0698460 100644
      // MARK: - Updates
      
      func setIcon(named iconName: String) {
+diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ExportPreferencesViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ExportPreferencesViewController.swift
+index 7b0ccd2a..dd23c7f0 100644
+--- a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ExportPreferencesViewController.swift
++++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ExportPreferencesViewController.swift
+@@ -58,6 +58,15 @@ final class ExportPreferencesViewController: SettingsTableViewController {
+         }
+     }
+     
++    override func sectionText(for section: Int) -> SettingsSectionText {
++        guard Section(rawValue: section) == .data else {
++            return SettingsSectionText()
++        }
++        return SettingsSectionText(
++            footerTitle: "导出文件里的密码没有加密，请妥善保管。证书会另外用你设置的密码加密，导入时需要输入这个密码。"
++        )
++    }
++    
+     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+         guard Section.allCases.indices.contains(indexPath.section) else {
+             return UITableViewCell()
+@@ -69,7 +78,7 @@ final class ExportPreferencesViewController: SettingsTableViewController {
+             cell.configure(
+                 iconName: "reynard.iphone.and.arrow.right.outward",
+                 title: NSLocalizedString("Export Browsing Data", comment: ""),
+-                description: NSLocalizedString("Export your bookmarks, history, and other browser data to a file that can be imported into other browsers.", comment: "")
++                description: "导出书签、历史记录、扩展、密码、证书和设置，可以在其他设备上的本浏览器导入；书签、历史和密码也能导入其他浏览器。"
+             )
+             return cell
+         case .action:
+@@ -94,7 +103,7 @@ final class ExportPreferencesViewController: SettingsTableViewController {
+             cell.detailTextLabel?.text = counts[type].map { ImportExportViewUtils.countDescription($0, for: type) }
+             ?? countErrors[type] ?? NSLocalizedString("Loading…", comment: "")
+             cell.detailTextLabel?.numberOfLines = 0
+-            cell.imageView?.image = UIImage(named: ImportExportViewUtils.iconName(for: type))
++            cell.imageView?.image = ImportExportViewUtils.icon(for: type)
+             cell.imageView?.tintColor = view.tintColor
+             cell.isUserInteractionEnabled = !isExporting
+             if selectedTypes.contains(type) {
+@@ -158,6 +167,12 @@ final class ExportPreferencesViewController: SettingsTableViewController {
+                         self.counts[type] = await HistoryStore.shared.siteCount()
+                     case .extensions:
+                         self.counts[type] = try await AddonRuntime.shared.list().filter { !$0.isBuiltIn }.count
++                    case .passwords:
++                        self.counts[type] = LoginStore.shared.count()
++                    case .certificates:
++                        self.counts[type] = await ClientCertificateTransfer.count()
++                    case .settings:
++                        self.counts[type] = BrowserSettingsTransfer.count()
+                     }
+                 } catch {
+                     self.counts[type] = nil
+@@ -187,6 +202,64 @@ final class ExportPreferencesViewController: SettingsTableViewController {
+             return
+         }
+         
++        // Certificates are exported with their private keys, so they are
++        // protected by a password the user chooses here.
++        if selectedTypes.contains(.certificates), (counts[.certificates] ?? 1) > 0 {
++            askCertificatePassword { [weak self] password in
++                guard let password else {
++                    return
++                }
++                self?.exportData(to: directoryURL, certificatePassword: password)
++            }
++            return
++        }
++        exportData(to: directoryURL, certificatePassword: nil)
++    }
++    
++    private func askCertificatePassword(completion: @escaping (String?) -> Void) {
++        let alert = UIAlertController(
++            title: "设置证书密码",
++            message: "证书会和私钥一起导出，请设置一个密码保护它。导入时需要输入这个密码。",
++            preferredStyle: .alert
++        )
++        alert.addTextField { field in
++            field.isSecureTextEntry = true
++            field.placeholder = "密码"
++            field.textContentType = .newPassword
++        }
++        alert.addTextField { field in
++            field.isSecureTextEntry = true
++            field.placeholder = "再次输入密码"
++            field.textContentType = .newPassword
++        }
++        alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
++            completion(nil)
++        })
++        alert.addAction(UIAlertAction(title: NSLocalizedString("Export…", comment: ""), style: .default) { [weak self, weak alert] _ in
++            let password = alert?.textFields?.first?.text ?? ""
++            let confirmation = alert?.textFields?.last?.text ?? ""
++            guard !password.isEmpty, password == confirmation else {
++                let retry = UIAlertController(
++                    title: "密码不一致",
++                    message: password.isEmpty ? "密码不能为空。" : "两次输入的密码不一样，请重新输入。",
++                    preferredStyle: .alert
++                )
++                retry.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { _ in
++                    self?.askCertificatePassword(completion: completion)
++                })
++                self?.present(retry, animated: true)
++                return
++            }
++            completion(password)
++        })
++        present(alert, animated: true)
++    }
++    
++    private func exportData(to directoryURL: URL, certificatePassword: String?) {
++        guard !isExporting, !selectedTypes.isEmpty else {
++            return
++        }
++        
+         let types = selectedTypes
+         isExporting = true
+         tableView.reloadSections(IndexSet([Section.data.rawValue, Section.action.rawValue]), with: .none)
+@@ -207,7 +280,9 @@ final class ExportPreferencesViewController: SettingsTableViewController {
+                     message: NSLocalizedString("Exporting in progress…", comment: "")
+                 ) {
+                     let fileURL = directoryURL.appendingPathComponent(UserDataExporter.archiveFileName)
+-                    return try await UserDataExporter.exportData(to: fileURL, types: types)
++                    return try await UserDataExporter.exportData(
++                        to: fileURL, types: types, certificatePassword: certificatePassword
++                    )
+                 }
+                 AlertPresenter.show(
+                     title: NSLocalizedString("Export Complete", comment: ""),
+diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportDataSummary.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportDataSummary.swift
+index 138d5105..622a451b 100644
+--- a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportDataSummary.swift
++++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportDataSummary.swift
+@@ -48,6 +48,22 @@ struct ImportDataSummary {
+             if report.partiallyRestoredAddonCount > 0 {
+                 hasUnrestoredAddonSettings = true
+             }
++        case .passwords(_, let imported, let skipped):
++            if imported > 0 {
++                hasImportedData = true
++            }
++            counts[.passwords, default: Counts()].imported += imported
++            counts[.passwords, default: Counts()].skipped += skipped
++        case .certificates(_, let imported):
++            if imported > 0 {
++                hasImportedData = true
++            }
++            counts[.certificates, default: Counts()].imported += imported
++        case .settings(_, let imported):
++            if imported > 0 {
++                hasImportedData = true
++            }
++            counts[.settings, default: Counts()].imported += imported
+         case .skipped:
+             break
+         case .failed(let fileName, let dataType, let message):
+diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportExportViewUtils.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportExportViewUtils.swift
+index c5480d6b..7cb07c34 100644
+--- a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportExportViewUtils.swift
++++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportExportViewUtils.swift
+@@ -7,6 +7,7 @@
+ 
+ import Darwin
+ import Foundation
++import UIKit
+ import ZIPFoundation
+ 
+ enum ImportExportViewUtils {
+@@ -18,6 +19,12 @@ enum ImportExportViewUtils {
+             return NSLocalizedString("History", comment: "")
+         case .extensions:
+             return NSLocalizedString("Add-ons", comment: "")
++        case .passwords:
++            return NSLocalizedString("Passwords", comment: "")
++        case .certificates:
++            return "证书"
++        case .settings:
++            return NSLocalizedString("Settings", comment: "")
+         }
+     }
+     
+@@ -29,9 +36,21 @@ enum ImportExportViewUtils {
+             return "reynard.clock"
+         case .extensions:
+             return "reynard.puzzlepiece.extension"
++        case .passwords:
++            return "key"
++        case .certificates:
++            return "person.text.rectangle"
++        case .settings:
++            return "gearshape"
+         }
+     }
+     
++    /// Asset icon, or the SF Symbol of the same name (Edge UI categories).
++    static func icon(for type: UserDataType) -> UIImage? {
++        let name = iconName(for: type)
++        return UIImage(named: name) ?? UIImage(systemName: name)
++    }
++    
+     static func countDescription(_ count: Int, for type: UserDataType) -> String {
+         switch type {
+         case .bookmarks:
+@@ -40,6 +59,12 @@ enum ImportExportViewUtils {
+             return String.localizedStringWithFormat(NSLocalizedString("%d websites", comment: "Website count"), count)
+         case .extensions:
+             return String.localizedStringWithFormat(NSLocalizedString("%d add-ons", comment: "Add-on count"), count)
++        case .passwords:
++            return "\(count) 个密码"
++        case .certificates:
++            return "\(count) 个证书"
++        case .settings:
++            return "\(count) 项设置"
+         }
+     }
+     
+@@ -74,6 +99,8 @@ enum ImportExportViewUtils {
+             return NSLocalizedString("Your history couldn’t be exported. Try again.", comment: "")
+         case is AddonDataError:
+             return NSLocalizedString("Your add-ons couldn’t be exported. Try again.", comment: "")
++        case UserDataError.certificateExportFailed:
++            return error.localizedDescription
+         case is Archive.ArchiveError:
+             return NSLocalizedString("The export archive couldn’t be created. Try again or choose another location.", comment: "")
+         default:
+diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportPreferencesViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportPreferencesViewController.swift
+index 7b15bead..542ebad7 100644
+--- a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportPreferencesViewController.swift
++++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportPreferencesViewController.swift
+@@ -86,7 +86,7 @@ final class ImportPreferencesViewController: SettingsTableViewController {
+             cell.configure(
+                 iconName: "reynard.iphone.and.arrow.right.inward",
+                 title: NSLocalizedString("Import Browsing Data", comment: ""),
+-                description: NSLocalizedString("Import your bookmarks, history, and other browser data into Reynard.", comment: "")
++                description: "导入书签、历史记录、扩展、密码（Firefox / Chrome 导出的 CSV）、证书（.p12 / .pfx）和设置。"
+             )
+             return cell
+         case .file:
+@@ -104,7 +104,7 @@ final class ImportPreferencesViewController: SettingsTableViewController {
+             let cell = SettingsTableViewCell(style: .subtitle, reuseIdentifier: nil)
+             cell.textLabel?.text = ImportExportViewUtils.title(for: type)
+             cell.detailTextLabel?.numberOfLines = 0
+-            cell.imageView?.image = UIImage(named: ImportExportViewUtils.iconName(for: type))
++            cell.imageView?.image = ImportExportViewUtils.icon(for: type)
+             cell.imageView?.tintColor = view.tintColor
+             cell.selectionStyle = .none
+             if isImporting {
+@@ -221,9 +221,15 @@ final class ImportPreferencesViewController: SettingsTableViewController {
+                 await self.updateSections {
+                     self.hasStartedImport = true
+                 }
+-                return try await UserDataImporter.importData(from: fileURL) { type in
+-                    await self.showImportType(type)
+-                }
++                return try await UserDataImporter.importData(
++                    from: fileURL,
++                    onTypeDetected: { type in
++                        await self.showImportType(type)
++                    },
++                    requestCertificatePassword: {
++                        await self.askCertificatePassword()
++                    }
++                )
+             }
+             for result in report.results {
+                 summary.record(result)
+@@ -253,13 +259,50 @@ final class ImportPreferencesViewController: SettingsTableViewController {
+         }
+     }
+     
++    /// Asks for the password protecting the certificates in the import file.
++    private func askCertificatePassword() async -> String? {
++        await withCheckedContinuation { continuation in
++            let alert = UIAlertController(
++                title: "证书密码",
++                message: "输入导出证书时设置的密码。",
++                preferredStyle: .alert
++            )
++            alert.addTextField { field in
++                field.isSecureTextEntry = true
++                field.placeholder = "密码"
++                field.textContentType = .password
++            }
++            alert.addAction(UIAlertAction(title: "跳过证书", style: .cancel) { _ in
++                continuation.resume(returning: nil)
++            })
++            alert.addAction(UIAlertAction(title: NSLocalizedString("Import", comment: ""), style: .default) { [weak alert] _ in
++                continuation.resume(returning: alert?.textFields?.first?.text ?? "")
++            })
++            // Shown above the progress alert of the import.
++            var presenter: UIViewController = self
++            while let presented = presenter.presentedViewController {
++                presenter = presented
++            }
++            presenter.present(alert, animated: true)
++        }
++    }
++    
+     private func chooseFile() {
+         let picker: UIDocumentPickerViewController
+         if #available(iOS 14.0, *) {
+-            picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .html, .zip], asCopy: true)
++            let edgeTypes: [UTType] = [
++                .commaSeparatedText, .propertyList,
++                UTType("com.rsa.pkcs-12"),
++                UTType(filenameExtension: "p12"),
++                UTType(filenameExtension: "pfx"),
++            ].compactMap { $0 }
++            picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .html, .zip] + edgeTypes, asCopy: true)
+         } else {
+             picker = UIDocumentPickerViewController(
+-                documentTypes: [kUTTypeJSON as String, kUTTypeHTML as String, kUTTypeZipArchive as String],
++                documentTypes: [
++                    kUTTypeJSON as String, kUTTypeHTML as String, kUTTypeZipArchive as String,
++                    kUTTypeCommaSeparatedText as String, kUTTypePropertyList as String, "com.rsa.pkcs-12",
++                ],
+                 in: .import
+             )
+         }
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
 index c73c69a7..06847d05 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
@@ -13608,6 +13940,521 @@ index bb0f3555..3dac24b6 100644
      }
  }
  
+diff --git a/browser/Reynard/Client/UserData/EdgeUserData.swift b/browser/Reynard/Client/UserData/EdgeUserData.swift
+new file mode 100644
+index 00000000..fe0922e1
+--- /dev/null
++++ b/browser/Reynard/Client/UserData/EdgeUserData.swift
+@@ -0,0 +1,270 @@
++//
++//  EdgeUserData.swift
++//  Reynard
++//
++//  Created by Edge UI instrumentation.
++//
++//  Import / export of the Edge UI data categories:
++//  - Passwords: Firefox-format CSV (also reads Chrome's CSV export).
++//  - Certificates: the user's client certificates with their private keys,
++//    as one password-protected PKCS#12 file (written / read by Gecko).
++//  - Settings: the browser's preferences as a property list.
++//
++
++import Foundation
++import GeckoView
++
++// MARK: - Passwords
++
++enum PasswordCSVExporter {
++    private static let header = [
++        "url", "username", "password", "httpRealm", "formActionOrigin",
++        "guid", "timeCreated", "timeLastUsed", "timePasswordChanged",
++    ]
++
++    static func exportPasswords(to fileURL: URL) throws -> Int {
++        let logins = LoginStore.shared.allLogins()
++        var lines = [header.map(quoted).joined(separator: ",")]
++        for login in logins {
++            let created = String(Int64(login.createdAt.timeIntervalSince1970 * 1000))
++            let lastUsed = login.lastUsedAt.map { String(Int64($0.timeIntervalSince1970 * 1000)) } ?? created
++            let fields = [
++                login.origin,
++                login.username,
++                login.password,
++                login.httpRealm ?? "",
++                login.kind == .form ? (login.formActionOrigin ?? "") : "",
++                login.guid,
++                created,
++                lastUsed,
++                created,
++            ]
++            lines.append(fields.map(quoted).joined(separator: ","))
++        }
++        try (lines.joined(separator: "\r\n") + "\r\n").write(to: fileURL, atomically: true, encoding: .utf8)
++        return logins.count
++    }
++
++    private static func quoted(_ value: String) -> String {
++        "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
++    }
++}
++
++enum PasswordCSVImporter {
++    /// Imports a Firefox (url, username, password, httpRealm,
++    /// formActionOrigin, guid, ...) or Chrome (name, url, username, password,
++    /// note) password CSV. Logins that already exist with the same password
++    /// count as skipped.
++    static func importPasswords(from fileURL: URL) throws -> (imported: Int, skipped: Int) {
++        let data = try Data(contentsOf: fileURL)
++        guard var text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16) else {
++            throw UserDataError.invalidPasswordsFile
++        }
++        if text.hasPrefix("\u{FEFF}") {
++            text.removeFirst()
++        }
++        let rows = parse(text)
++        guard let headerRow = rows.first else {
++            throw UserDataError.invalidPasswordsFile
++        }
++        let columns = headerRow.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
++        func index(_ names: String...) -> Int? {
++            names.lazy.compactMap { columns.firstIndex(of: $0.lowercased()) }.first
++        }
++        guard let urlIndex = index("url", "origin", "hostname", "website"),
++              let passwordIndex = index("password") else {
++            throw UserDataError.invalidPasswordsFile
++        }
++        let usernameIndex = index("username", "login", "user")
++        let realmIndex = index("httpRealm")
++        let formActionIndex = index("formActionOrigin", "formSubmitURL")
++        let guidIndex = index("guid")
++
++        var imported = 0
++        var skipped = 0
++        for row in rows.dropFirst() {
++            func field(_ index: Int?) -> String {
++                guard let index, row.indices.contains(index) else {
++                    return ""
++                }
++                return row[index]
++            }
++            let url = field(urlIndex).trimmingCharacters(in: .whitespacesAndNewlines)
++            let password = field(passwordIndex)
++            guard !url.isEmpty, !password.isEmpty, let origin = origin(from: url) else {
++                skipped += row.allSatisfy { $0.isEmpty } ? 0 : 1
++                continue
++            }
++            let username = field(usernameIndex)
++            let realm = field(realmIndex).trimmingCharacters(in: .whitespacesAndNewlines)
++            let kind: LoginKind = realm.isEmpty ? .form : .http
++            let existing = LoginStore.shared.logins(forOrigin: origin, kind: kind).first {
++                $0.username == username && $0.password == password && ($0.httpRealm ?? "") == realm
++            }
++            if existing != nil {
++                skipped += 1
++                continue
++            }
++            let formAction = field(formActionIndex).trimmingCharacters(in: .whitespacesAndNewlines)
++            let guid = field(guidIndex).trimmingCharacters(in: CharacterSet(charactersIn: "{} "))
++            let saved = LoginStore.shared.save(
++                origin: origin,
++                formActionOrigin: kind == .form && !formAction.isEmpty ? formAction : nil,
++                httpRealm: kind == .http ? realm : nil,
++                kind: kind,
++                username: username,
++                password: password,
++                guid: guid.isEmpty ? nil : guid
++            )
++            if saved != nil {
++                imported += 1
++            } else {
++                skipped += 1
++            }
++        }
++        if imported > 0 {
++            NotificationCenter.default.post(name: LoginStore.didChangeNotification, object: nil)
++        }
++        return (imported, skipped)
++    }
++
++    /// "https://example.com/login?x" -> "https://example.com".
++    private static func origin(from value: String) -> String? {
++        let candidate = value.contains("://") ? value : "https://\(value)"
++        guard let components = URLComponents(string: candidate),
++              let scheme = components.scheme?.lowercased(),
++              let host = components.host, !host.isEmpty else {
++            return nil
++        }
++        var origin = "\(scheme)://\(host)"
++        if let port = components.port {
++            origin += ":\(port)"
++        }
++        return origin
++    }
++
++    /// RFC 4180 CSV: quoted fields, doubled quotes, newlines inside quotes.
++    static func parse(_ text: String) -> [[String]] {
++        var rows: [[String]] = []
++        var row: [String] = []
++        var field = ""
++        var inQuotes = false
++        var iterator = Array(text).makeIterator()
++        var pending: Character? = iterator.next()
++        while let character = pending {
++            pending = iterator.next()
++            if inQuotes {
++                if character == "\"" {
++                    if pending == "\"" {
++                        field.append("\"")
++                        pending = iterator.next()
++                    } else {
++                        inQuotes = false
++                    }
++                } else {
++                    field.append(character)
++                }
++                continue
++            }
++            switch character {
++            case "\"":
++                inQuotes = true
++            case ",":
++                row.append(field)
++                field = ""
++            case "\n", "\r\n", "\r":
++                row.append(field)
++                rows.append(row)
++                row = []
++                field = ""
++            default:
++                field.append(character)
++            }
++        }
++        if !field.isEmpty || !row.isEmpty {
++            row.append(field)
++            rows.append(row)
++        }
++        return rows.filter { !($0.count == 1 && $0[0].isEmpty) }
++    }
++}
++
++// MARK: - Certificates
++
++enum ClientCertificateTransfer {
++    static func count() async -> Int {
++        ((try? await GeckoRuntime.listClientCertificates()) ?? []).count
++    }
++
++    /// Returns the number of certificates written; 0 means there was nothing
++    /// to export (and no file was written).
++    static func exportCertificates(to fileURL: URL, password: String) async throws -> Int {
++        let (result, count) = try await GeckoRuntime.exportClientCertificates(path: fileURL.path, password: password)
++        guard result == 0 else {
++            throw UserDataError.certificateExportFailed(result)
++        }
++        return count
++    }
++
++    static func importCertificates(from fileURL: URL, password: String) async throws -> Int {
++        let before = await count()
++        let result = try await GeckoRuntime.importClientCertificate(path: fileURL.path, password: password)
++        guard result == 0 else {
++            throw UserDataError.certificateImportFailed(result)
++        }
++        return max(await count() - before, 1)
++    }
++}
++
++// MARK: - Settings
++
++enum BrowserSettingsTransfer {
++    nonisolated private static let formatKey = "ReynardSettings"
++    private static let valuesKey = "values"
++
++    /// Keys holding the browser's own settings: the preference profile
++    /// ("default.<Section>.<name>") and Edge UI options ("EdgeUI.*").
++    private static var keyPrefixes: [String] {
++        ["\(BrowserPreferences.shared.profile).", "EdgeUI."]
++    }
++
++    private static func settingsValues() -> [String: Any] {
++        let all = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]
++        return all.filter { key, _ in keyPrefixes.contains { key.hasPrefix($0) } }
++    }
++
++    static func count() -> Int {
++        settingsValues().count
++    }
++
++    static func exportSettings(to fileURL: URL) throws -> Int {
++        let values = settingsValues()
++        let root: [String: Any] = [formatKey: 1, valuesKey: values]
++        let data = try PropertyListSerialization.data(fromPropertyList: root, format: .binary, options: 0)
++        try data.write(to: fileURL, options: .atomic)
++        return values.count
++    }
++
++    nonisolated static func isSettingsFile(_ fileURL: URL) -> Bool {
++        guard let data = try? Data(contentsOf: fileURL),
++              let root = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
++            return false
++        }
++        return root[formatKey] != nil
++    }
++
++    static func importSettings(from fileURL: URL) throws -> Int {
++        let data = try Data(contentsOf: fileURL)
++        guard let root = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
++              root[formatKey] != nil,
++              let values = root[valuesKey] as? [String: Any] else {
++            throw UserDataError.invalidSettingsFile
++        }
++        var imported = 0
++        for (key, value) in values where keyPrefixes.contains(where: { key.hasPrefix($0) }) {
++            UserDefaults.standard.set(value, forKey: key)
++            imported += 1
++        }
++        return imported
++    }
++}
+diff --git a/browser/Reynard/Client/UserData/UserDataExporter.swift b/browser/Reynard/Client/UserData/UserDataExporter.swift
+index 95e67f7c..96a2d650 100644
+--- a/browser/Reynard/Client/UserData/UserDataExporter.swift
++++ b/browser/Reynard/Client/UserData/UserDataExporter.swift
+@@ -11,7 +11,8 @@ import ZIPFoundation
+ 
+ enum UserDataExporter {
+     static func exportData(
+-        to fileURL: URL, types: Set<UserDataType> = Set(UserDataType.allCases)
++        to fileURL: URL, types: Set<UserDataType> = Set(UserDataType.allCases),
++        certificatePassword: String? = nil
+     ) async throws -> UserDataExportReport {
+         guard fileURL.isFileURL else {
+             throw CocoaError(.fileWriteUnsupportedScheme)
+@@ -62,6 +63,7 @@ enum UserDataExporter {
+         }
+         
+         var report = UserDataExportReport(fileURL: destinationURL)
++        var archivedTypes: [UserDataType] = []
+         for type in selectedTypes {
+             try Task.checkCancellation()
+             let destination = isArchive ? directory.appendingPathComponent(type.fileName) : destinationURL
+@@ -73,12 +75,27 @@ enum UserDataExporter {
+                 count = try await SafariHistoryExporter.exportHistory(to: destination)
+             case .extensions:
+                 count = try await AddonExporter.exportAddons(to: destination)
++            case .passwords:
++                count = try PasswordCSVExporter.exportPasswords(to: destination)
++            case .settings:
++                count = try BrowserSettingsTransfer.exportSettings(to: destination)
++            case .certificates:
++                guard let certificatePassword else {
++                    continue
++                }
++                count = try await ClientCertificateTransfer.exportCertificates(
++                    to: destination, password: certificatePassword
++                )
++                guard count > 0 else {
++                    continue
++                }
+             }
+             report.recordCounts[type] = count
++            archivedTypes.append(type)
+         }
+         
+         if isArchive {
+-            try await writeArchive(from: directory, types: selectedTypes, to: destinationURL)
++            try await writeArchive(from: directory, types: archivedTypes, to: destinationURL)
+         }
+         
+         return report
+diff --git a/browser/Reynard/Client/UserData/UserDataImporter.swift b/browser/Reynard/Client/UserData/UserDataImporter.swift
+index 81a14416..a1b6ac10 100644
+--- a/browser/Reynard/Client/UserData/UserDataImporter.swift
++++ b/browser/Reynard/Client/UserData/UserDataImporter.swift
+@@ -11,7 +11,8 @@ import ZIPFoundation
+ 
+ enum UserDataImporter {
+     static func importData(
+-        from fileURL: URL, onTypeDetected: ((UserDataType) async -> Void)? = nil
++        from fileURL: URL, onTypeDetected: ((UserDataType) async -> Void)? = nil,
++        requestCertificatePassword: (() async -> String?)? = nil
+     ) async throws -> UserDataImportReport {
+         guard fileURL.isFileURL else {
+             throw CocoaError(.fileReadUnsupportedScheme)
+@@ -22,7 +23,7 @@ enum UserDataImporter {
+         }
+         
+         let fileExtension = fileURL.pathExtension.lowercased()
+-        guard ["html", "json", "zip"].contains(fileExtension) else {
++        guard ["html", "json", "zip"].contains(fileExtension) || edgeFileExtensions.contains(fileExtension) else {
+             throw UserDataError.unsupportedFile
+         }
+         
+@@ -83,7 +84,7 @@ enum UserDataImporter {
+                     }
+                     
+                     switch error {
+-                    case UserDataError.unsupportedFile, HistoryDataError.invalidJSON, BookmarkDataError.unrecognizedFormat:
++                    case UserDataError.unsupportedFile, UserDataError.invalidPasswordsFile, UserDataError.invalidSettingsFile, HistoryDataError.invalidJSON, BookmarkDataError.unrecognizedFormat:
+                         continue
+                     default:
+                         throw error
+@@ -107,6 +108,18 @@ enum UserDataImporter {
+                 case .extensions:
+                     let result = try await AddonImporter.importAddons(from: source.url)
+                     report.results.append(.extensions(fileName: source.name, report: result))
++                case .passwords:
++                    let result = try PasswordCSVImporter.importPasswords(from: source.url)
++                    report.results.append(.passwords(fileName: source.name, imported: result.imported, skipped: result.skipped))
++                case .settings:
++                    let count = try BrowserSettingsTransfer.importSettings(from: source.url)
++                    report.results.append(.settings(fileName: source.name, imported: count))
++                case .certificates:
++                    guard let password = await requestCertificatePassword?() else {
++                        throw UserDataError.certificatePasswordRequired
++                    }
++                    let count = try await ClientCertificateTransfer.importCertificates(from: source.url, password: password)
++                    report.results.append(.certificates(fileName: source.name, imported: count))
+                 case .safariExtensions:
+                     report.results.append(.skipped(
+                         fileName: source.name,
+@@ -126,6 +139,9 @@ enum UserDataImporter {
+         return report
+     }
+     
++    /// Edge UI: passwords (.csv), certificates (.p12 / .pfx), settings (.plist).
++    nonisolated private static let edgeFileExtensions = ["csv", "p12", "pfx", "plist"]
++    
+     nonisolated private struct Source: Sendable {
+         let url: URL
+         let name: String
+@@ -137,6 +153,9 @@ enum UserDataImporter {
+         case chromeHistory
+         case extensions
+         case safariExtensions
++        case passwords
++        case certificates
++        case settings
+         
+         var dataType: UserDataType {
+             switch self {
+@@ -146,12 +165,31 @@ enum UserDataImporter {
+                 return .history
+             case .extensions, .safariExtensions:
+                 return .extensions
++            case .passwords:
++                return .passwords
++            case .certificates:
++                return .certificates
++            case .settings:
++                return .settings
+             }
+         }
+     }
+     
+     nonisolated private static func format(of url: URL, requiresExportMetadata: Bool) throws -> Format {
+         try Task.checkCancellation()
++        switch url.pathExtension.lowercased() {
++        case "csv":
++            return .passwords
++        case "p12", "pfx":
++            return .certificates
++        case "plist":
++            guard BrowserSettingsTransfer.isSettingsFile(url) else {
++                throw UserDataError.invalidSettingsFile
++            }
++            return .settings
++        default:
++            break
++        }
+         if url.pathExtension.lowercased() == "html" {
+             let document = try BookmarkHTMLParser.parse(fileURL: url, requiresExportMetadata: requiresExportMetadata)
+             return .bookmarks(document)
+@@ -189,7 +227,7 @@ enum UserDataImporter {
+             let fileExtension = (path as NSString).pathExtension
+             guard entry.type == .file,
+                   !path.split(separator: "/").contains("__MACOSX"),
+-                  ["html", "json"].contains(fileExtension.lowercased()) else {
++                  (["html", "json"] + edgeFileExtensions).contains(fileExtension.lowercased()) else {
+                 continue
+             }
+             
+diff --git a/browser/Reynard/Client/UserData/UserDataModels.swift b/browser/Reynard/Client/UserData/UserDataModels.swift
+index 81a42122..facec4da 100644
+--- a/browser/Reynard/Client/UserData/UserDataModels.swift
++++ b/browser/Reynard/Client/UserData/UserDataModels.swift
+@@ -11,6 +11,10 @@ nonisolated enum UserDataType: String, CaseIterable, Sendable {
+     case bookmarks
+     case history
+     case extensions
++    // Edge UI: saved passwords, client certificates and browser settings.
++    case passwords
++    case certificates
++    case settings
+     
+     var fileName: String {
+         switch self {
+@@ -20,6 +24,12 @@ nonisolated enum UserDataType: String, CaseIterable, Sendable {
+             return "History.json"
+         case .extensions:
+             return "Extensions.json"
++        case .passwords:
++            return "Passwords.csv"
++        case .certificates:
++            return "Certificates.p12"
++        case .settings:
++            return "Settings.plist"
+         }
+     }
+ }
+@@ -28,6 +38,9 @@ nonisolated enum UserDataImportResult: Sendable {
+     case bookmarks(fileName: String, report: BookmarkImportReport)
+     case history(fileName: String, report: HistoryImportReport)
+     case extensions(fileName: String, report: AddonImportReport)
++    case passwords(fileName: String, imported: Int, skipped: Int)
++    case certificates(fileName: String, imported: Int)
++    case settings(fileName: String, imported: Int)
+     case skipped(fileName: String, reason: String)
+     case failed(fileName: String, dataType: UserDataType?, message: String)
+ }
+@@ -48,6 +61,11 @@ nonisolated enum UserDataError: LocalizedError {
+     case invalidArchiveEntry(String)
+     case unsupportedSafariExtensions
+     case invalidExportSelection
++    case certificatePasswordRequired
++    case certificateImportFailed(Int)
++    case certificateExportFailed(Int)
++    case invalidPasswordsFile
++    case invalidSettingsFile
+     
+     var errorDescription: String? {
+         switch self {
+@@ -63,6 +81,25 @@ nonisolated enum UserDataError: LocalizedError {
+             return "Safari extension information cannot be used to reinstall Firefox add-ons."
+         case .invalidExportSelection:
+             return "Choose bookmarks for HTML, history or add-ons for JSON, or a ZIP for multiple categories."
++        case .certificatePasswordRequired:
++            return "未输入证书文件的密码，已跳过证书。"
++        case .certificateImportFailed(let code):
++            switch code {
++            case 6:
++                return "证书密码不正确。"
++            case 7:
++                return "无法读取证书文件（需要包含私钥的 .p12 / .pfx）。"
++            case 5, 8:
++                return "这些证书已经导入过了。"
++            default:
++                return "证书导入失败（错误代码 \(code)）。"
++            }
++        case .certificateExportFailed(let code):
++            return "证书导出失败（错误代码 \(code)）。"
++        case .invalidPasswordsFile:
++            return "无法识别密码文件，需要 Firefox 或 Chrome 导出的 CSV。"
++        case .invalidSettingsFile:
++            return "无法识别设置文件。"
+         }
+     }
+ }
 diff --git a/browser/Reynard/Client/Windows/BrowserWindow.swift b/browser/Reynard/Client/Windows/BrowserWindow.swift
 index 77a655e5..095fd440 100644
 --- a/browser/Reynard/Client/Windows/BrowserWindow.swift
@@ -13735,25 +14582,26 @@ index 00000000..e196bc24
 +       [group removeObjectsForKeys:@[ type, groupKeys[type] ]];
 diff --git a/patches/zz-edge-ui/client-certificate-import.patch b/patches/zz-edge-ui/client-certificate-import.patch
 new file mode 100644
-index 00000000..d9e2eb91
+index 00000000..ea084c8b
 --- /dev/null
 +++ b/patches/zz-edge-ui/client-certificate-import.patch
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,120 @@
 +diff --git a/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs b/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs
 +index dbf551b..b8906fc 100644
 +--- a/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs
 ++++ b/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs
-+@@ -396,6 +396,9 @@ export class GeckoViewStartup {
++@@ -396,6 +396,10 @@ export class GeckoViewStartup {
 +           "GeckoView:SetDefaultPrefs",
 +           "GeckoView:SetLocale",
 +           "GeckoView:InitialForeground",
 ++          "GeckoView:Edge:ImportClientCertificate",
 ++          "GeckoView:Edge:ListClientCertificates",
 ++          "GeckoView:Edge:DeleteClientCertificate",
+++          "GeckoView:Edge:ExportClientCertificates",
 +         ]);
 + 
 +         Services.obs.addObserver(this, "browser-idle-startup-tasks-finished");
-+@@ -444,10 +447,72 @@ export class GeckoViewStartup {
++@@ -444,10 +448,103 @@ export class GeckoViewStartup {
 +     }
 +   }
 + 
@@ -13801,6 +14649,37 @@ index 00000000..d9e2eb91
 ++        } catch (e) {
 ++          aCallback?.onError(`Cannot delete the certificate: ${e}`);
 ++        }
+++        break;
+++      }
+++      case "GeckoView:Edge:ExportClientCertificates": {
+++        // Edge UI import/export: writes all the user's certificates (with
+++        // their keys) to one password-protected PKCS#12 file. Replies
+++        // { result: nsIX509CertDB code (0 = success), count }.
+++        const certdb = Cc["@mozilla.org/security/x509certdb;1"].getService(
+++          Ci.nsIX509CertDB
+++        );
+++        certdb
+++          .getCerts()
+++          .then(certs => {
+++            const mine = certs.filter(
+++              cert => cert.certType & Ci.nsIX509Cert.USER_CERT
+++            );
+++            if (!mine.length) {
+++              aCallback?.onSuccess({ result: 0, count: 0 });
+++              return;
+++            }
+++            const file = Cc["@mozilla.org/file/local;1"].createInstance(
+++              Ci.nsIFile
+++            );
+++            file.initWithPath(aData.path);
+++            const result = certdb.exportPKCS12File(
+++              file,
+++              mine,
+++              aData.password ?? ""
+++            );
+++            aCallback?.onSuccess({ result, count: mine.length });
+++          })
+++          .catch(e => aCallback?.onError(`Cannot export certificates: ${e}`));
 ++        break;
 ++      }
 ++      case "GeckoView:Edge:ImportClientCertificate": {

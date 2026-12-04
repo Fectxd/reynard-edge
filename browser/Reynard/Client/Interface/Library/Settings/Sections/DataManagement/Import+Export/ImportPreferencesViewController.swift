@@ -86,7 +86,7 @@ final class ImportPreferencesViewController: SettingsTableViewController {
             cell.configure(
                 iconName: "reynard.iphone.and.arrow.right.inward",
                 title: NSLocalizedString("Import Browsing Data", comment: ""),
-                description: NSLocalizedString("Import your bookmarks, history, and other browser data into Reynard.", comment: "")
+                description: "导入书签、历史记录、扩展、密码（Firefox / Chrome 导出的 CSV）、证书（.p12 / .pfx）和设置。"
             )
             return cell
         case .file:
@@ -104,7 +104,7 @@ final class ImportPreferencesViewController: SettingsTableViewController {
             let cell = SettingsTableViewCell(style: .subtitle, reuseIdentifier: nil)
             cell.textLabel?.text = ImportExportViewUtils.title(for: type)
             cell.detailTextLabel?.numberOfLines = 0
-            cell.imageView?.image = UIImage(named: ImportExportViewUtils.iconName(for: type))
+            cell.imageView?.image = ImportExportViewUtils.icon(for: type)
             cell.imageView?.tintColor = view.tintColor
             cell.selectionStyle = .none
             if isImporting {
@@ -221,9 +221,15 @@ final class ImportPreferencesViewController: SettingsTableViewController {
                 await self.updateSections {
                     self.hasStartedImport = true
                 }
-                return try await UserDataImporter.importData(from: fileURL) { type in
-                    await self.showImportType(type)
-                }
+                return try await UserDataImporter.importData(
+                    from: fileURL,
+                    onTypeDetected: { type in
+                        await self.showImportType(type)
+                    },
+                    requestCertificatePassword: {
+                        await self.askCertificatePassword()
+                    }
+                )
             }
             for result in report.results {
                 summary.record(result)
@@ -253,13 +259,50 @@ final class ImportPreferencesViewController: SettingsTableViewController {
         }
     }
     
+    /// Asks for the password protecting the certificates in the import file.
+    private func askCertificatePassword() async -> String? {
+        await withCheckedContinuation { continuation in
+            let alert = UIAlertController(
+                title: "证书密码",
+                message: "输入导出证书时设置的密码。",
+                preferredStyle: .alert
+            )
+            alert.addTextField { field in
+                field.isSecureTextEntry = true
+                field.placeholder = "密码"
+                field.textContentType = .password
+            }
+            alert.addAction(UIAlertAction(title: "跳过证书", style: .cancel) { _ in
+                continuation.resume(returning: nil)
+            })
+            alert.addAction(UIAlertAction(title: NSLocalizedString("Import", comment: ""), style: .default) { [weak alert] _ in
+                continuation.resume(returning: alert?.textFields?.first?.text ?? "")
+            })
+            // Shown above the progress alert of the import.
+            var presenter: UIViewController = self
+            while let presented = presenter.presentedViewController {
+                presenter = presented
+            }
+            presenter.present(alert, animated: true)
+        }
+    }
+    
     private func chooseFile() {
         let picker: UIDocumentPickerViewController
         if #available(iOS 14.0, *) {
-            picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .html, .zip], asCopy: true)
+            let edgeTypes: [UTType] = [
+                .commaSeparatedText, .propertyList,
+                UTType("com.rsa.pkcs-12"),
+                UTType(filenameExtension: "p12"),
+                UTType(filenameExtension: "pfx"),
+            ].compactMap { $0 }
+            picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json, .html, .zip] + edgeTypes, asCopy: true)
         } else {
             picker = UIDocumentPickerViewController(
-                documentTypes: [kUTTypeJSON as String, kUTTypeHTML as String, kUTTypeZipArchive as String],
+                documentTypes: [
+                    kUTTypeJSON as String, kUTTypeHTML as String, kUTTypeZipArchive as String,
+                    kUTTypeCommaSeparatedText as String, kUTTypePropertyList as String, "com.rsa.pkcs-12",
+                ],
                 in: .import
             )
         }
