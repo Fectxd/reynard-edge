@@ -68,7 +68,7 @@ final class EdgeFontSizeViewController: UIViewController {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "字体大小"
+        label.text = NSLocalizedString("edge.font-size", comment: "")
         label.font = .systemFont(ofSize: UX.headerFontSize, weight: .semibold)
         label.textColor = .label
         return label
@@ -84,7 +84,7 @@ final class EdgeFontSizeViewController: UIViewController {
     private let sectionLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "网页字体大小"
+        label.text = NSLocalizedString("edge.page-font-size", comment: "")
         label.font = .systemFont(ofSize: UX.sectionFontSize, weight: .regular)
         label.textColor = .label
         return label
@@ -138,7 +138,7 @@ final class EdgeFontSizeViewController: UIViewController {
     private let noteLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "此字号仅适用于此域中的网站。"
+        label.text = NSLocalizedString("edge.this-size-only-applies-to-sites-on-this-domain", comment: "")
         label.font = .systemFont(ofSize: UX.noteFontSize, weight: .regular)
         label.textColor = .secondaryLabel
         label.textAlignment = .center

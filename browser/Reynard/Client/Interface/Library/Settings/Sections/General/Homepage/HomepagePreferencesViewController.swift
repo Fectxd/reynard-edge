@@ -24,7 +24,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
         var text: SettingsSectionText {
             switch self {
             case .style:
-                return SettingsSectionText(headerTitle: "主页样式")
+                return SettingsSectionText(headerTitle: NSLocalizedString("edge.homepage-style", comment: ""))
             case .openingScreen:
                 return SettingsSectionText(headerTitle: NSLocalizedString("On Startup", comment: ""))
             case .includeOnHomepage:
@@ -127,7 +127,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
         case .style:
             let cell = SettingsTableViewCell(style: .default, reuseIdentifier: nil)
             let classic = indexPath.row == 1
-            cell.textLabel?.text = classic ? "原版主页" : "Edge 风格主页"
+            cell.textLabel?.text = classic ? NSLocalizedString("edge.original-homepage", comment: "") : NSLocalizedString("edge.edge-style-homepage", comment: "")
             cell.accessoryType = HomepageOverlayCoordinator.usesClassicHomepage == classic ? .checkmark : .none
             return cell
         case .openingScreen:

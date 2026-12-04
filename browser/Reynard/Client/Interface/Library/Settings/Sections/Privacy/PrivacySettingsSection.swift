@@ -33,7 +33,7 @@ struct PrivacySettingsSection {
         case .passwords:
             return SettingsViewUtils.disclosureCell(title: NSLocalizedString("Passwords", comment: ""))
         case .clientCertificate:
-            return SettingsViewUtils.disclosureCell(title: "证书管理器")
+            return SettingsViewUtils.disclosureCell(title: NSLocalizedString("edge.certificate-manager", comment: ""))
         case .clearBrowsingData:
             return SettingsViewUtils.disclosureCell(title: NSLocalizedString("Clear Browsing Data", comment: ""))
         case .httpsOnlyMode:

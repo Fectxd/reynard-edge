@@ -36,22 +36,22 @@ enum PdfSaveCoordinator {
 
         // A plain alert, not a popover: it is modal only while it is up and
         // always has 取消, so it can never be left covering the pdf.js viewer.
-        let sheet = UIAlertController(title: fileName, message: "保存带标注的 PDF", preferredStyle: .alert)
+        let sheet = UIAlertController(title: fileName, message: NSLocalizedString("edge.save-the-pdf-with-your-annotations", comment: ""), preferredStyle: .alert)
         if let localFile {
-            sheet.addAction(UIAlertAction(title: "保存", style: .default) { _ in
+            sheet.addAction(UIAlertAction(title: NSLocalizedString("edge.save", comment: ""), style: .default) { _ in
                 if writeInPlace(data, to: localFile) {
-                    showResult("已保存", in: presenter)
+                    showResult(NSLocalizedString("edge.saved", comment: ""), in: presenter)
                 } else {
                     // The location refused the write (read-only provider…):
                     // offer Save As instead of losing the edits.
-                    presentSaveAs(data: data, fileName: fileName, from: presenter, message: "无法写回原文件，请选择保存位置")
+                    presentSaveAs(data: data, fileName: fileName, from: presenter, message: NSLocalizedString("edge.couldn-t-save-over-the-original-file-choose-where-to-save-it", comment: ""))
                 }
             })
         }
-        sheet.addAction(UIAlertAction(title: "另存为…", style: .default) { _ in
+        sheet.addAction(UIAlertAction(title: NSLocalizedString("edge.save-as", comment: ""), style: .default) { _ in
             presentSaveAs(data: data, fileName: fileName, from: presenter, message: nil)
         })
-        sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
+        sheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
         presenter.present(sheet, animated: true)
         return true
     }
@@ -94,7 +94,7 @@ enum PdfSaveCoordinator {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try data.write(to: tempURL, options: .atomic)
         } catch {
-            showResult("保存失败", in: presenter)
+            showResult(NSLocalizedString("edge.couldn-t-save", comment: ""), in: presenter)
             return
         }
 
@@ -107,7 +107,7 @@ enum PdfSaveCoordinator {
         // The temporary copy only lives until the picker is done with it.
         let cleaner = TemporaryFileCleaner(folder: folder) { exported in
             if exported {
-                showResult("已保存", in: presenter)
+                showResult(NSLocalizedString("edge.saved", comment: ""), in: presenter)
             }
         }
         picker.delegate = cleaner

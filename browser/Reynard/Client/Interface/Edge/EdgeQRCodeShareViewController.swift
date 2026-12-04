@@ -57,7 +57,7 @@ final class EdgeQRCodeShareViewController: UIViewController {
     private let shareButton: UIButton = {
         let button = UIButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
-        button.setTitle("分享", for: .normal)
+        button.setTitle(NSLocalizedString("edge.share", comment: ""), for: .normal)
         button.titleLabel?.font = .systemFont(ofSize: UX.buttonFontSize, weight: .semibold)
         button.setTitleColor(.white, for: .normal)
         button.backgroundColor = UX.blueTint
@@ -78,17 +78,17 @@ final class EdgeQRCodeShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        title = "二维码分享"
+        title = NSLocalizedString("edge.share-via-qr-code", comment: "")
 
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.text = "扫描二维码，分享此内容"
+        titleLabel.text = NSLocalizedString("edge.scan-the-qr-code-to-share-this", comment: "")
         titleLabel.font = .systemFont(ofSize: UX.titleFontSize, weight: .semibold)
         titleLabel.textColor = .label
 
         let hintLabel = UILabel()
         hintLabel.translatesAutoresizingMaskIntoConstraints = false
-        hintLabel.text = "或粘贴你自己的文本，生成二维码分享。"
+        hintLabel.text = NSLocalizedString("edge.or-paste-your-own-text-to-make-a-qr-code", comment: "")
         hintLabel.font = .systemFont(ofSize: 13)
         hintLabel.textColor = .secondaryLabel
 

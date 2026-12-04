@@ -72,7 +72,7 @@ final class TabOverviewCollection: NSObject {
     private func makeOpenNewTabButton() -> UIButton {
         let button = UIButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
-        button.setTitle("打开新标签页", for: .normal)
+        button.setTitle(NSLocalizedString("edge.open-new-tab", comment: ""), for: .normal)
         button.setImage(UIImage(systemName: "plus"), for: .normal)
         button.titleLabel?.font = .preferredFont(forTextStyle: .headline)
         button.titleLabel?.adjustsFontForContentSizeCategory = true

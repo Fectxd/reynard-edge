@@ -36,7 +36,7 @@ final class EdgeAppearanceViewController: UIViewController {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "深色/浅色模式"
+        label.text = NSLocalizedString("edge.dark-light-mode", comment: "")
         label.font = .systemFont(ofSize: UX.headerFontSize, weight: .semibold)
         label.textColor = .label
         return label
@@ -45,7 +45,7 @@ final class EdgeAppearanceViewController: UIViewController {
     private let subtitleLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "选择外观"
+        label.text = NSLocalizedString("edge.choose-appearance", comment: "")
         label.font = .systemFont(ofSize: 13)
         label.textColor = .secondaryLabel
         return label

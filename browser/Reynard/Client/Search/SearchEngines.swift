@@ -23,7 +23,7 @@ enum SearchEngine: String, CaseIterable {
         case .google:
             return "Google"
         case .baidu:
-            return "百度"
+            return NSLocalizedString("edge.baidu", comment: "")
         case .yahoo:
             return "Yahoo"
         case .bing:

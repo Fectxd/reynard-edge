@@ -228,13 +228,13 @@ private extension LibrarySection {
     var panelTitle: String {
         switch self {
         case .bookmarks:
-            return "收藏夹"
+            return NSLocalizedString("edge.favorites", comment: "")
         case .history:
-            return "历史记录"
+            return NSLocalizedString("History", comment: "")
         case .downloads:
-            return "下载"
+            return NSLocalizedString("edge.downloads", comment: "")
         case .settings:
-            return "设置"
+            return NSLocalizedString("Settings", comment: "")
         }
     }
 }

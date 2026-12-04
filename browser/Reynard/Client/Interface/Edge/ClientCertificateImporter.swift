@@ -55,19 +55,19 @@ enum ClientCertificateImporter {
 
     private static func askPassword(for fileURL: URL, from presenter: UIViewController) {
         let alert = UIAlertController(
-            title: "证书密码",
-            message: "输入导出该证书（\(fileURL.lastPathComponent)）时设置的密码。",
+            title: NSLocalizedString("edge.certificate-password", comment: ""),
+            message: String(format: NSLocalizedString("edge.certificate-password-message-format", comment: ""), fileURL.lastPathComponent),
             preferredStyle: .alert
         )
         alert.addTextField { field in
             field.isSecureTextEntry = true
-            field.placeholder = "密码"
+            field.placeholder = NSLocalizedString("Password", comment: "")
             field.textContentType = .password
         }
         alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
             try? FileManager.default.removeItem(at: fileURL)
         })
-        alert.addAction(UIAlertAction(title: "导入", style: .default) { [weak alert, weak presenter] _ in
+        alert.addAction(UIAlertAction(title: NSLocalizedString("edge.import", comment: ""), style: .default) { [weak alert, weak presenter] _ in
             let password = alert?.textFields?.first?.text ?? ""
             Task { @MainActor in
                 await importCertificate(at: fileURL, password: password, from: presenter)
@@ -89,15 +89,15 @@ enum ClientCertificateImporter {
         let message: String
         switch result {
         case 0:
-            message = "证书已导入。需要证书登录的网站会自动使用它；如果网页已经打开，请刷新一下。"
+            message = NSLocalizedString("edge.the-certificate-has-been-imported-sites-that-need-it-will-us", comment: "")
         case 6:
-            message = "密码不正确，请重新导入。"
+            message = NSLocalizedString("edge.the-password-is-incorrect-try-importing-again", comment: "")
         case 7:
-            message = "无法读取这个文件，请确认它是 .p12 或 .pfx 格式的证书（包含私钥）。"
+            message = NSLocalizedString("edge.this-file-can-t-be-read-make-sure-it-s-a-p12-or-pfx-certific", comment: "")
         case 5, 8:
-            message = "这个证书已经导入过了。"
+            message = NSLocalizedString("edge.this-certificate-has-already-been-imported", comment: "")
         default:
-            message = "导入失败（错误代码 \(result)）。"
+            message = String(format: NSLocalizedString("edge.import-failed-code-format", comment: ""), result)
         }
         if result == 0 {
             onImported?()
@@ -105,7 +105,7 @@ enum ClientCertificateImporter {
         guard let presenter else {
             return
         }
-        let alert = UIAlertController(title: result == 0 ? "导入成功" : "无法导入证书", message: message, preferredStyle: .alert)
+        let alert = UIAlertController(title: result == 0 ? NSLocalizedString("edge.import-complete", comment: "") : NSLocalizedString("edge.couldn-t-import-certificate", comment: ""), message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
         presenter.present(alert, animated: true)
     }

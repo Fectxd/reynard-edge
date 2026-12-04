@@ -1830,7 +1830,7 @@ index 1af670eb..f6ecbe16 100644
      
      private func configureAppearance() {
 diff --git a/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolbarItem.swift b/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolbarItem.swift
-index 7de10856..7aac7ce5 100644
+index 7de10856..8bebb466 100644
 --- a/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolbarItem.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/Toolbar/ToolbarItem.swift
 @@ -17,6 +17,8 @@ enum ToolbarItem: String, CaseIterable, Codable {
@@ -1846,7 +1846,7 @@ index 7de10856..7aac7ce5 100644
          case .history: return NSLocalizedString("History", comment: "")
          case .bookmarks: return NSLocalizedString("Bookmarks", comment: "")
          case .addBookmark: return NSLocalizedString("Add Bookmark", comment: "")
-+        case .favorite: return "添加到收藏夹"
++        case .favorite: return NSLocalizedString("edge.add-to-favorites", comment: "")
          case .downloads: return NSLocalizedString("Downloads", comment: "")
          case .settings: return NSLocalizedString("Settings", comment: "")
          case .reader: return NSLocalizedString("Show Reader", comment: "")
@@ -2396,7 +2396,7 @@ index 0e35c089..5dd5ed60 100644
                  self?.openLinkPreview(disposition: .newPrivateTab)
              },
 diff --git a/browser/Reynard/Client/Interface/ContextMenu/LinkPreview/LinkPreviewMenu.swift b/browser/Reynard/Client/Interface/ContextMenu/LinkPreview/LinkPreviewMenu.swift
-index 2161093f..9fa38038 100644
+index 2161093f..001afc22 100644
 --- a/browser/Reynard/Client/Interface/ContextMenu/LinkPreview/LinkPreviewMenu.swift
 +++ b/browser/Reynard/Client/Interface/ContextMenu/LinkPreview/LinkPreviewMenu.swift
 @@ -16,6 +16,8 @@ struct LinkPreviewMenu {
@@ -2416,7 +2416,7 @@ index 2161093f..9fa38038 100644
 +                // Edge: the opposite of the "open links in background" setting.
 +                linkActions.append(
 +                    UIAction(
-+                        title: opensInBackgroundByDefault ? "在新标签页打开并切换" : "在后台打开",
++                        title: opensInBackgroundByDefault ? NSLocalizedString("edge.open-in-new-tab-and-switch", comment: "") : NSLocalizedString("edge.open-in-background", comment: ""),
 +                        image: UIImage(systemName: opensInBackgroundByDefault ? "plus.square.on.square" : "square.on.square.dashed")
 +                    ) { _ in
 +                        openInOtherTabMode()
@@ -2556,7 +2556,7 @@ index 00000000..8d2e5bef
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift
 new file mode 100644
-index 00000000..df9adf70
+index 00000000..2766202a
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/BrowserViewController+EdgeMenu.swift
 @@ -0,0 +1,360 @@
@@ -2600,7 +2600,7 @@ index 00000000..df9adf70
 +        } ?? false
 +        menu.titleOverride = { item in
 +            guard item == .requestDesktopWebsite else { return nil }
-+            return isDesktop ? "查看移动版网页" : "查看桌面网页"
++            return isDesktop ? NSLocalizedString("edge.view-mobile-site", comment: "") : NSLocalizedString("edge.view-desktop-site", comment: "")
 +        }
 +        menu.symbolOverride = { item in
 +            guard item == .requestDesktopWebsite else { return nil }
@@ -2740,13 +2740,13 @@ index 00000000..df9adf70
 +
 +    private func presentClearBrowsingData() {
 +        let controller = ClearBrowsingDataViewController()
-+        controller.title = NSLocalizedString("删除数据", comment: "Edge menu")
++        controller.title = NSLocalizedString("edge.clear-data", comment: "Edge menu")
 +        presentContentModal(controller)
 +    }
 +
 +    private func presentExtensions() {
 +        let controller = AddonsPreferencesViewController()
-+        controller.title = "拓展"
++        controller.title = NSLocalizedString("edge.extensions", comment: "")
 +        presentContentModal(controller)
 +    }
 +
@@ -2778,8 +2778,8 @@ index 00000000..df9adf70
 +        }
 +
 +        let sheet = UIAlertController(
-+            title: "翻译",
-+            message: "选择目标语言，在新标签页中打开当前页面的翻译。",
++            title: NSLocalizedString("edge.translate", comment: ""),
++            message: NSLocalizedString("edge.choose-a-language-the-translated-page-opens-in-a-new-tab", comment: ""),
 +            preferredStyle: .actionSheet
 +        )
 +        let languages: [(String, String)] = [
@@ -2797,7 +2797,7 @@ index 00000000..df9adf70
 +                self?.openTranslatedPage(url, to: code)
 +            })
 +        }
-+        sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
++        sheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
 +        if let popover = sheet.popoverPresentationController {
 +            popover.sourceView = browserChrome
 +            popover.sourceRect = browserChrome.menuButtonAnchorRect()
@@ -3002,7 +3002,7 @@ index 00000000..aa0f2c88
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/CertificateManagerViewController.swift b/browser/Reynard/Client/Interface/Edge/CertificateManagerViewController.swift
 new file mode 100644
-index 00000000..7063ffe0
+index 00000000..ecc8026f
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/CertificateManagerViewController.swift
 @@ -0,0 +1,211 @@
@@ -3047,7 +3047,7 @@ index 00000000..7063ffe0
 +
 +    init() {
 +        super.init(style: .insetGrouped)
-+        title = "证书管理器"
++        title = NSLocalizedString("edge.certificate-manager", comment: "")
 +    }
 +
 +    required init?(coder: NSCoder) {
@@ -3072,7 +3072,7 @@ index 00000000..7063ffe0
 +                let notAfter = (entry["notAfter"] as? NSNumber).map {
 +                    Date(timeIntervalSince1970: $0.doubleValue / 1000)
 +                }
-+                let name = (entry["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "未命名证书"
++                let name = (entry["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? NSLocalizedString("edge.unnamed-certificate", comment: "")
 +                return Certificate(
 +                    dbKey: dbKey,
 +                    name: name,
@@ -3107,11 +3107,11 @@ index 00000000..7063ffe0
 +        switch Section(rawValue: section) {
 +        case .certificates:
 +            return SettingsSectionText(
-+                headerTitle: "你的证书",
-+                footerTitle: "网站要求证书登录时，会自动使用与之匹配的证书。删除证书会同时删除它的私钥。"
++                headerTitle: NSLocalizedString("edge.your-certificates", comment: ""),
++                footerTitle: NSLocalizedString("edge.when-a-site-asks-for-a-certificate-to-sign-in-a-matching-one", comment: "")
 +            )
 +        case .actions:
-+            return SettingsSectionText(footerTitle: "支持 .p12 / .pfx 格式（需包含私钥），导入时需要输入导出证书时设置的密码。")
++            return SettingsSectionText(footerTitle: NSLocalizedString("edge.supports-p12-pfx-files-that-include-the-private-key-you-ll-n", comment: ""))
 +        case .none:
 +            return SettingsSectionText()
 +        }
@@ -3122,7 +3122,7 @@ index 00000000..7063ffe0
 +        case .certificates:
 +            guard certificates.indices.contains(indexPath.row) else {
 +                let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
-+                cell.textLabel?.text = isLoading ? "正在读取…" : "还没有导入证书"
++                cell.textLabel?.text = isLoading ? NSLocalizedString("edge.loading", comment: "") : NSLocalizedString("edge.no-certificates-imported-yet", comment: "")
 +                cell.textLabel?.textColor = .secondaryLabel
 +                cell.selectionStyle = .none
 +                return cell
@@ -3133,11 +3133,11 @@ index 00000000..7063ffe0
 +            cell.textLabel?.numberOfLines = 2
 +            var details: [String] = []
 +            if !certificate.issuer.isEmpty {
-+                details.append("颁发者：\(certificate.issuer)")
++                details.append(String(format: NSLocalizedString("edge.issuer-format", comment: ""), certificate.issuer))
 +            }
 +            if let notAfter = certificate.notAfter {
 +                let expired = notAfter < Date()
-+                details.append((expired ? "已过期：" : "有效期至：") + Self.dateFormatter.string(from: notAfter))
++                details.append((expired ? NSLocalizedString("edge.expired", comment: "") : NSLocalizedString("edge.valid-until", comment: "")) + Self.dateFormatter.string(from: notAfter))
 +            }
 +            cell.detailTextLabel?.text = details.joined(separator: "\n")
 +            cell.detailTextLabel?.numberOfLines = 0
@@ -3147,7 +3147,7 @@ index 00000000..7063ffe0
 +            return cell
 +        case .actions:
 +            let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
-+            cell.textLabel?.text = "导入证书…"
++            cell.textLabel?.text = NSLocalizedString("edge.import-certificate", comment: "")
 +            cell.textLabel?.textColor = view.tintColor
 +            return cell
 +        case .none:
@@ -3193,10 +3193,10 @@ index 00000000..7063ffe0
 +    private func confirmDelete(_ certificate: Certificate, sourceView: UIView?) {
 +        let sheet = UIAlertController(
 +            title: certificate.name,
-+            message: "删除后，需要这个证书登录的网站将无法登录，除非重新导入。",
++            message: NSLocalizedString("edge.sites-that-need-this-certificate-to-sign-in-won-t-work-until", comment: ""),
 +            preferredStyle: .actionSheet
 +        )
-+        sheet.addAction(UIAlertAction(title: "删除证书", style: .destructive) { [weak self] _ in
++        sheet.addAction(UIAlertAction(title: NSLocalizedString("edge.delete-certificate", comment: ""), style: .destructive) { [weak self] _ in
 +            self?.delete(certificate)
 +        })
 +        sheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
@@ -3219,7 +3219,7 @@ index 00000000..7063ffe0
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/ClientCertificateImporter.swift b/browser/Reynard/Client/Interface/Edge/ClientCertificateImporter.swift
 new file mode 100644
-index 00000000..602ce65a
+index 00000000..1460ded3
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/ClientCertificateImporter.swift
 @@ -0,0 +1,128 @@
@@ -3280,19 +3280,19 @@ index 00000000..602ce65a
 +
 +    private static func askPassword(for fileURL: URL, from presenter: UIViewController) {
 +        let alert = UIAlertController(
-+            title: "证书密码",
-+            message: "输入导出该证书（\(fileURL.lastPathComponent)）时设置的密码。",
++            title: NSLocalizedString("edge.certificate-password", comment: ""),
++            message: String(format: NSLocalizedString("edge.certificate-password-message-format", comment: ""), fileURL.lastPathComponent),
 +            preferredStyle: .alert
 +        )
 +        alert.addTextField { field in
 +            field.isSecureTextEntry = true
-+            field.placeholder = "密码"
++            field.placeholder = NSLocalizedString("Password", comment: "")
 +            field.textContentType = .password
 +        }
 +        alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
 +            try? FileManager.default.removeItem(at: fileURL)
 +        })
-+        alert.addAction(UIAlertAction(title: "导入", style: .default) { [weak alert, weak presenter] _ in
++        alert.addAction(UIAlertAction(title: NSLocalizedString("edge.import", comment: ""), style: .default) { [weak alert, weak presenter] _ in
 +            let password = alert?.textFields?.first?.text ?? ""
 +            Task { @MainActor in
 +                await importCertificate(at: fileURL, password: password, from: presenter)
@@ -3314,15 +3314,15 @@ index 00000000..602ce65a
 +        let message: String
 +        switch result {
 +        case 0:
-+            message = "证书已导入。需要证书登录的网站会自动使用它；如果网页已经打开，请刷新一下。"
++            message = NSLocalizedString("edge.the-certificate-has-been-imported-sites-that-need-it-will-us", comment: "")
 +        case 6:
-+            message = "密码不正确，请重新导入。"
++            message = NSLocalizedString("edge.the-password-is-incorrect-try-importing-again", comment: "")
 +        case 7:
-+            message = "无法读取这个文件，请确认它是 .p12 或 .pfx 格式的证书（包含私钥）。"
++            message = NSLocalizedString("edge.this-file-can-t-be-read-make-sure-it-s-a-p12-or-pfx-certific", comment: "")
 +        case 5, 8:
-+            message = "这个证书已经导入过了。"
++            message = NSLocalizedString("edge.this-certificate-has-already-been-imported", comment: "")
 +        default:
-+            message = "导入失败（错误代码 \(result)）。"
++            message = String(format: NSLocalizedString("edge.import-failed-code-format", comment: ""), result)
 +        }
 +        if result == 0 {
 +            onImported?()
@@ -3330,7 +3330,7 @@ index 00000000..602ce65a
 +        guard let presenter else {
 +            return
 +        }
-+        let alert = UIAlertController(title: result == 0 ? "导入成功" : "无法导入证书", message: message, preferredStyle: .alert)
++        let alert = UIAlertController(title: result == 0 ? NSLocalizedString("edge.import-complete", comment: "") : NSLocalizedString("edge.couldn-t-import-certificate", comment: ""), message: message, preferredStyle: .alert)
 +        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
 +        presenter.present(alert, animated: true)
 +    }
@@ -3353,7 +3353,7 @@ index 00000000..602ce65a
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeAppearanceViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeAppearanceViewController.swift
 new file mode 100644
-index 00000000..5053c440
+index 00000000..87447d4f
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeAppearanceViewController.swift
 @@ -0,0 +1,178 @@
@@ -3395,7 +3395,7 @@ index 00000000..5053c440
 +    private let titleLabel: UILabel = {
 +        let label = UILabel()
 +        label.translatesAutoresizingMaskIntoConstraints = false
-+        label.text = "深色/浅色模式"
++        label.text = NSLocalizedString("edge.dark-light-mode", comment: "")
 +        label.font = .systemFont(ofSize: UX.headerFontSize, weight: .semibold)
 +        label.textColor = .label
 +        return label
@@ -3404,7 +3404,7 @@ index 00000000..5053c440
 +    private let subtitleLabel: UILabel = {
 +        let label = UILabel()
 +        label.translatesAutoresizingMaskIntoConstraints = false
-+        label.text = "选择外观"
++        label.text = NSLocalizedString("edge.choose-appearance", comment: "")
 +        label.font = .systemFont(ofSize: 13)
 +        label.textColor = .secondaryLabel
 +        return label
@@ -3537,7 +3537,7 @@ index 00000000..5053c440
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeFontSizeViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeFontSizeViewController.swift
 new file mode 100644
-index 00000000..83ca492e
+index 00000000..aefe69c7
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeFontSizeViewController.swift
 @@ -0,0 +1,279 @@
@@ -3611,7 +3611,7 @@ index 00000000..83ca492e
 +    private let titleLabel: UILabel = {
 +        let label = UILabel()
 +        label.translatesAutoresizingMaskIntoConstraints = false
-+        label.text = "字体大小"
++        label.text = NSLocalizedString("edge.font-size", comment: "")
 +        label.font = .systemFont(ofSize: UX.headerFontSize, weight: .semibold)
 +        label.textColor = .label
 +        return label
@@ -3627,7 +3627,7 @@ index 00000000..83ca492e
 +    private let sectionLabel: UILabel = {
 +        let label = UILabel()
 +        label.translatesAutoresizingMaskIntoConstraints = false
-+        label.text = "网页字体大小"
++        label.text = NSLocalizedString("edge.page-font-size", comment: "")
 +        label.font = .systemFont(ofSize: UX.sectionFontSize, weight: .regular)
 +        label.textColor = .label
 +        return label
@@ -3681,7 +3681,7 @@ index 00000000..83ca492e
 +    private let noteLabel: UILabel = {
 +        let label = UILabel()
 +        label.translatesAutoresizingMaskIntoConstraints = false
-+        label.text = "此字号仅适用于此域中的网站。"
++        label.text = NSLocalizedString("edge.this-size-only-applies-to-sites-on-this-domain", comment: "")
 +        label.font = .systemFont(ofSize: UX.noteFontSize, weight: .regular)
 +        label.textColor = .secondaryLabel
 +        label.textAlignment = .center
@@ -3822,7 +3822,7 @@ index 00000000..83ca492e
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeLibrarySidePanelController.swift b/browser/Reynard/Client/Interface/Edge/EdgeLibrarySidePanelController.swift
 new file mode 100644
-index 00000000..75d95d33
+index 00000000..69031db2
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeLibrarySidePanelController.swift
 @@ -0,0 +1,240 @@
@@ -4056,19 +4056,19 @@ index 00000000..75d95d33
 +    var panelTitle: String {
 +        switch self {
 +        case .bookmarks:
-+            return "收藏夹"
++            return NSLocalizedString("edge.favorites", comment: "")
 +        case .history:
-+            return "历史记录"
++            return NSLocalizedString("History", comment: "")
 +        case .downloads:
-+            return "下载"
++            return NSLocalizedString("edge.downloads", comment: "")
 +        case .settings:
-+            return "设置"
++            return NSLocalizedString("Settings", comment: "")
 +        }
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift
 new file mode 100644
-index 00000000..843b1504
+index 00000000..a8275605
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeMenuViewController.swift
 @@ -0,0 +1,770 @@
@@ -4122,49 +4122,49 @@ index 00000000..843b1504
 +        var title: String {
 +            switch self {
 +            case .favorites:
-+                return "收藏夹"
++                return NSLocalizedString("edge.favorites", comment: "")
 +            case .history:
-+                return "历史记录"
++                return NSLocalizedString("History", comment: "")
 +            case .downloads:
-+                return "下载"
++                return NSLocalizedString("edge.downloads", comment: "")
 +            case .settings:
-+                return "设置"
++                return NSLocalizedString("Settings", comment: "")
 +            case .home:
-+                return "主页"
++                return NSLocalizedString("edge.home", comment: "")
 +            case .newInPrivateTab:
-+                return "新建无痕标签页"
++                return NSLocalizedString("New Private Tab", comment: "")
 +            case .addToFavorites:
-+                return "添加到收藏夹"
++                return NSLocalizedString("edge.add-to-favorites", comment: "")
 +            case .requestDesktopWebsite:
-+                return "查看桌面网页"
++                return NSLocalizedString("edge.view-desktop-site", comment: "")
 +            case .appearance:
-+                return "深色/浅色模式"
++                return NSLocalizedString("edge.dark-light-mode", comment: "")
 +            case .clearData:
-+                return "删除数据"
++                return NSLocalizedString("edge.clear-data", comment: "")
 +            case .shareExtension:
-+                return "拓展"
++                return NSLocalizedString("edge.extensions", comment: "")
 +            case .share:
-+                return "分享"
++                return NSLocalizedString("edge.share", comment: "")
 +            case .sendToDevice:
-+                return "发送到设备"
++                return NSLocalizedString("edge.send-to-device", comment: "")
 +            case .translate:
-+                return "翻译"
++                return NSLocalizedString("edge.translate", comment: "")
 +            case .addToPhone:
-+                return "二维码分享"
++                return NSLocalizedString("edge.share-via-qr-code", comment: "")
 +            case .downloadPage:
-+                return "下载此页面"
++                return NSLocalizedString("edge.download-page", comment: "")
 +            case .findInPage:
-+                return "在页面上查找"
++                return NSLocalizedString("edge.find-in-page", comment: "")
 +            case .fontSize:
-+                return "字体大小"
++                return NSLocalizedString("edge.font-size", comment: "")
 +            case .openLocalFile:
-+                return "本地网页/PDF"
++                return NSLocalizedString("edge.local-web-page-pdf", comment: "")
 +            case .developerTools:
-+                return "开发者面板"
++                return NSLocalizedString("edge.developer-tools", comment: "")
 +            case .wifiLogin:
-+                return "WiFi 认证"
++                return NSLocalizedString("edge.wi-fi-login", comment: "")
 +            case .exitBrowser:
-+                return "退出浏览器"
++                return NSLocalizedString("edge.quit-browser", comment: "")
 +            }
 +        }
 +
@@ -4844,7 +4844,7 @@ index 00000000..843b1504
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/EdgeQRCodeShareViewController.swift b/browser/Reynard/Client/Interface/Edge/EdgeQRCodeShareViewController.swift
 new file mode 100644
-index 00000000..6fe87612
+index 00000000..0fe8d5f1
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/EdgeQRCodeShareViewController.swift
 @@ -0,0 +1,178 @@
@@ -4907,7 +4907,7 @@ index 00000000..6fe87612
 +    private let shareButton: UIButton = {
 +        let button = UIButton(type: .system)
 +        button.translatesAutoresizingMaskIntoConstraints = false
-+        button.setTitle("分享", for: .normal)
++        button.setTitle(NSLocalizedString("edge.share", comment: ""), for: .normal)
 +        button.titleLabel?.font = .systemFont(ofSize: UX.buttonFontSize, weight: .semibold)
 +        button.setTitleColor(.white, for: .normal)
 +        button.backgroundColor = UX.blueTint
@@ -4928,17 +4928,17 @@ index 00000000..6fe87612
 +    override func viewDidLoad() {
 +        super.viewDidLoad()
 +        view.backgroundColor = .systemBackground
-+        title = "二维码分享"
++        title = NSLocalizedString("edge.share-via-qr-code", comment: "")
 +
 +        let titleLabel = UILabel()
 +        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-+        titleLabel.text = "扫描二维码，分享此内容"
++        titleLabel.text = NSLocalizedString("edge.scan-the-qr-code-to-share-this", comment: "")
 +        titleLabel.font = .systemFont(ofSize: UX.titleFontSize, weight: .semibold)
 +        titleLabel.textColor = .label
 +
 +        let hintLabel = UILabel()
 +        hintLabel.translatesAutoresizingMaskIntoConstraints = false
-+        hintLabel.text = "或粘贴你自己的文本，生成二维码分享。"
++        hintLabel.text = NSLocalizedString("edge.or-paste-your-own-text-to-make-a-qr-code", comment: "")
 +        hintLabel.font = .systemFont(ofSize: 13)
 +        hintLabel.textColor = .secondaryLabel
 +
@@ -5246,7 +5246,7 @@ index 00000000..798f7487
 +}
 diff --git a/browser/Reynard/Client/Interface/Edge/PdfSaveCoordinator.swift b/browser/Reynard/Client/Interface/Edge/PdfSaveCoordinator.swift
 new file mode 100644
-index 00000000..5e31eb6e
+index 00000000..9dad46c9
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Edge/PdfSaveCoordinator.swift
 @@ -0,0 +1,153 @@
@@ -5288,22 +5288,22 @@ index 00000000..5e31eb6e
 +
 +        // A plain alert, not a popover: it is modal only while it is up and
 +        // always has 取消, so it can never be left covering the pdf.js viewer.
-+        let sheet = UIAlertController(title: fileName, message: "保存带标注的 PDF", preferredStyle: .alert)
++        let sheet = UIAlertController(title: fileName, message: NSLocalizedString("edge.save-the-pdf-with-your-annotations", comment: ""), preferredStyle: .alert)
 +        if let localFile {
-+            sheet.addAction(UIAlertAction(title: "保存", style: .default) { _ in
++            sheet.addAction(UIAlertAction(title: NSLocalizedString("edge.save", comment: ""), style: .default) { _ in
 +                if writeInPlace(data, to: localFile) {
-+                    showResult("已保存", in: presenter)
++                    showResult(NSLocalizedString("edge.saved", comment: ""), in: presenter)
 +                } else {
 +                    // The location refused the write (read-only provider…):
 +                    // offer Save As instead of losing the edits.
-+                    presentSaveAs(data: data, fileName: fileName, from: presenter, message: "无法写回原文件，请选择保存位置")
++                    presentSaveAs(data: data, fileName: fileName, from: presenter, message: NSLocalizedString("edge.couldn-t-save-over-the-original-file-choose-where-to-save-it", comment: ""))
 +                }
 +            })
 +        }
-+        sheet.addAction(UIAlertAction(title: "另存为…", style: .default) { _ in
++        sheet.addAction(UIAlertAction(title: NSLocalizedString("edge.save-as", comment: ""), style: .default) { _ in
 +            presentSaveAs(data: data, fileName: fileName, from: presenter, message: nil)
 +        })
-+        sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
++        sheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
 +        presenter.present(sheet, animated: true)
 +        return true
 +    }
@@ -5346,7 +5346,7 @@ index 00000000..5e31eb6e
 +            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 +            try data.write(to: tempURL, options: .atomic)
 +        } catch {
-+            showResult("保存失败", in: presenter)
++            showResult(NSLocalizedString("edge.couldn-t-save", comment: ""), in: presenter)
 +            return
 +        }
 +
@@ -5359,7 +5359,7 @@ index 00000000..5e31eb6e
 +        // The temporary copy only lives until the picker is done with it.
 +        let cleaner = TemporaryFileCleaner(folder: folder) { exported in
 +            if exported {
-+                showResult("已保存", in: presenter)
++                showResult(NSLocalizedString("edge.saved", comment: ""), in: presenter)
 +            }
 +        }
 +        picker.delegate = cleaner
@@ -8131,7 +8131,7 @@ index 00000000..8e1c367b
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherDetailViewController.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherDetailViewController.swift
 new file mode 100644
-index 00000000..59c74395
+index 00000000..1e455ce7
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherDetailViewController.swift
 @@ -0,0 +1,827 @@
@@ -8280,7 +8280,7 @@ index 00000000..59c74395
 +                withAttributes: temperatureAttributes
 +            )
 +            
-+            let aqiText = "\(EdgeHomepagePalette.aqiLevel(for: hour.aqi))级"
++            let aqiText = String(format: NSLocalizedString("edge.aqi-level-format", comment: ""), EdgeHomepagePalette.aqiLevel(for: hour.aqi))
 +            let aqiSize = aqiText.size(withAttributes: secondaryAttributes)
 +            aqiText.draw(
 +                at: CGPoint(x: centerX - aqiSize.width / 2, y: UX.chartTop + UX.chartHeight),
@@ -10242,7 +10242,7 @@ index 7f723fd2..0ca560eb 100644
          if navigationController?.presentingViewController is BrowserViewController {
              navigationController?.dismiss(animated: true)
 diff --git a/browser/Reynard/Client/Interface/Library/Downloads/DownloadsViewController.swift b/browser/Reynard/Client/Interface/Library/Downloads/DownloadsViewController.swift
-index b51b684e..51eb481b 100644
+index b51b684e..28ff3c3f 100644
 --- a/browser/Reynard/Client/Interface/Library/Downloads/DownloadsViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Downloads/DownloadsViewController.swift
 @@ -147,11 +147,23 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
@@ -10277,7 +10277,7 @@ index b51b684e..51eb481b 100644
              }
              
 +            if item.state == .failed || item.state == .cancelled {
-+                let retryAction = UIContextualAction(style: .normal, title: "重试") { _, _, completion in
++                let retryAction = UIContextualAction(style: .normal, title: NSLocalizedString("edge.retry", comment: "")) { _, _, completion in
 +                    DownloadStore.shared.retry(id: item.id)
 +                    completion(true)
 +                }
@@ -10309,11 +10309,11 @@ index b51b684e..51eb481b 100644
      
 +    private func confirmRetryDownload(_ item: DownloadItemSnapshot, from indexPath: IndexPath) {
 +        let alert = UIAlertController(
-+            title: item.state == .failed ? "下载失败" : "下载已取消",
++            title: item.state == .failed ? NSLocalizedString("Download Failed", comment: "") : NSLocalizedString("edge.download-canceled", comment: ""),
 +            message: item.fileName,
 +            preferredStyle: .actionSheet
 +        )
-+        alert.addAction(UIAlertAction(title: "重试", style: .default) { _ in
++        alert.addAction(UIAlertAction(title: NSLocalizedString("edge.retry", comment: ""), style: .default) { _ in
 +            DownloadStore.shared.retry(id: item.id)
 +        })
 +        alert.addAction(UIAlertAction(title: NSLocalizedString("Delete", comment: ""), style: .destructive) { _ in
@@ -10388,7 +10388,7 @@ index cf392399..b0698460 100644
      
      func setIcon(named iconName: String) {
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ExportPreferencesViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ExportPreferencesViewController.swift
-index 7b0ccd2a..dd23c7f0 100644
+index 7b0ccd2a..334720e2 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ExportPreferencesViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ExportPreferencesViewController.swift
 @@ -58,6 +58,15 @@ final class ExportPreferencesViewController: SettingsTableViewController {
@@ -10400,7 +10400,7 @@ index 7b0ccd2a..dd23c7f0 100644
 +            return SettingsSectionText()
 +        }
 +        return SettingsSectionText(
-+            footerTitle: "导出文件里的密码没有加密，请妥善保管。证书会另外用你设置的密码加密，导入时需要输入这个密码。"
++            footerTitle: NSLocalizedString("edge.passwords-in-the-export-file-are-not-encrypted-so-keep-it-sa", comment: "")
 +        )
 +    }
 +    
@@ -10412,7 +10412,7 @@ index 7b0ccd2a..dd23c7f0 100644
                  iconName: "reynard.iphone.and.arrow.right.outward",
                  title: NSLocalizedString("Export Browsing Data", comment: ""),
 -                description: NSLocalizedString("Export your bookmarks, history, and other browser data to a file that can be imported into other browsers.", comment: "")
-+                description: "导出书签、历史记录、扩展、密码、证书和设置，可以在其他设备上的本浏览器导入；书签、历史和密码也能导入其他浏览器。"
++                description: NSLocalizedString("edge.export-your-bookmarks-history-add-ons-passwords-certificates", comment: "")
              )
              return cell
          case .action:
@@ -10458,18 +10458,18 @@ index 7b0ccd2a..dd23c7f0 100644
 +    
 +    private func askCertificatePassword(completion: @escaping (String?) -> Void) {
 +        let alert = UIAlertController(
-+            title: "设置证书密码",
-+            message: "证书会和私钥一起导出，请设置一个密码保护它。导入时需要输入这个密码。",
++            title: NSLocalizedString("edge.set-a-certificate-password", comment: ""),
++            message: NSLocalizedString("edge.certificates-are-exported-with-their-private-keys-set-a-pass", comment: ""),
 +            preferredStyle: .alert
 +        )
 +        alert.addTextField { field in
 +            field.isSecureTextEntry = true
-+            field.placeholder = "密码"
++            field.placeholder = NSLocalizedString("Password", comment: "")
 +            field.textContentType = .newPassword
 +        }
 +        alert.addTextField { field in
 +            field.isSecureTextEntry = true
-+            field.placeholder = "再次输入密码"
++            field.placeholder = NSLocalizedString("edge.confirm-password", comment: "")
 +            field.textContentType = .newPassword
 +        }
 +        alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
@@ -10480,8 +10480,8 @@ index 7b0ccd2a..dd23c7f0 100644
 +            let confirmation = alert?.textFields?.last?.text ?? ""
 +            guard !password.isEmpty, password == confirmation else {
 +                let retry = UIAlertController(
-+                    title: "密码不一致",
-+                    message: password.isEmpty ? "密码不能为空。" : "两次输入的密码不一样，请重新输入。",
++                    title: NSLocalizedString("edge.passwords-don-t-match", comment: ""),
++                    message: password.isEmpty ? NSLocalizedString("edge.the-password-can-t-be-empty", comment: "") : NSLocalizedString("edge.the-two-passwords-are-different-try-again", comment: ""),
 +                    preferredStyle: .alert
 +                )
 +                retry.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { _ in
@@ -10542,7 +10542,7 @@ index 138d5105..622a451b 100644
              break
          case .failed(let fileName, let dataType, let message):
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportExportViewUtils.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportExportViewUtils.swift
-index c5480d6b..7cb07c34 100644
+index c5480d6b..21c52360 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportExportViewUtils.swift
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportExportViewUtils.swift
 @@ -7,6 +7,7 @@
@@ -10560,7 +10560,7 @@ index c5480d6b..7cb07c34 100644
 +        case .passwords:
 +            return NSLocalizedString("Passwords", comment: "")
 +        case .certificates:
-+            return "证书"
++            return NSLocalizedString("edge.certificates", comment: "")
 +        case .settings:
 +            return NSLocalizedString("Settings", comment: "")
          }
@@ -10593,11 +10593,11 @@ index c5480d6b..7cb07c34 100644
          case .extensions:
              return String.localizedStringWithFormat(NSLocalizedString("%d add-ons", comment: "Add-on count"), count)
 +        case .passwords:
-+            return "\(count) 个密码"
++            return String(format: NSLocalizedString("edge.count-passwords-format", comment: ""), count)
 +        case .certificates:
-+            return "\(count) 个证书"
++            return String(format: NSLocalizedString("edge.count-certificates-format", comment: ""), count)
 +        case .settings:
-+            return "\(count) 项设置"
++            return String(format: NSLocalizedString("edge.count-settings-format", comment: ""), count)
          }
      }
      
@@ -10611,7 +10611,7 @@ index c5480d6b..7cb07c34 100644
              return NSLocalizedString("The export archive couldn’t be created. Try again or choose another location.", comment: "")
          default:
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportPreferencesViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportPreferencesViewController.swift
-index 7b15bead..542ebad7 100644
+index 7b15bead..4aa192db 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportPreferencesViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/DataManagement/Import+Export/ImportPreferencesViewController.swift
 @@ -86,7 +86,7 @@ final class ImportPreferencesViewController: SettingsTableViewController {
@@ -10619,7 +10619,7 @@ index 7b15bead..542ebad7 100644
                  iconName: "reynard.iphone.and.arrow.right.inward",
                  title: NSLocalizedString("Import Browsing Data", comment: ""),
 -                description: NSLocalizedString("Import your bookmarks, history, and other browser data into Reynard.", comment: "")
-+                description: "导入书签、历史记录、扩展、密码（Firefox / Chrome 导出的 CSV）、证书（.p12 / .pfx）和设置。"
++                description: NSLocalizedString("edge.import-bookmarks-history-add-ons-passwords-csv-from-firefox", comment: "")
              )
              return cell
          case .file:
@@ -10659,16 +10659,16 @@ index 7b15bead..542ebad7 100644
 +    private func askCertificatePassword() async -> String? {
 +        await withCheckedContinuation { continuation in
 +            let alert = UIAlertController(
-+                title: "证书密码",
-+                message: "输入导出证书时设置的密码。",
++                title: NSLocalizedString("edge.certificate-password", comment: ""),
++                message: NSLocalizedString("edge.enter-the-password-that-was-set-when-the-certificates-were-e", comment: ""),
 +                preferredStyle: .alert
 +            )
 +            alert.addTextField { field in
 +                field.isSecureTextEntry = true
-+                field.placeholder = "密码"
++                field.placeholder = NSLocalizedString("Password", comment: "")
 +                field.textContentType = .password
 +            }
-+            alert.addAction(UIAlertAction(title: "跳过证书", style: .cancel) { _ in
++            alert.addAction(UIAlertAction(title: NSLocalizedString("edge.skip-certificates", comment: ""), style: .cancel) { _ in
 +                continuation.resume(returning: nil)
 +            })
 +            alert.addAction(UIAlertAction(title: NSLocalizedString("Import", comment: ""), style: .default) { [weak alert] _ in
@@ -10705,7 +10705,7 @@ index 7b15bead..542ebad7 100644
              )
          }
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
-index c73c69a7..06847d05 100644
+index c73c69a7..25095bb8 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/General/Homepage/HomepagePreferencesViewController.swift
 @@ -15,6 +15,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
@@ -10721,7 +10721,7 @@ index c73c69a7..06847d05 100644
          var text: SettingsSectionText {
              switch self {
 +            case .style:
-+                return SettingsSectionText(headerTitle: "主页样式")
++                return SettingsSectionText(headerTitle: NSLocalizedString("edge.homepage-style", comment: ""))
              case .openingScreen:
                  return SettingsSectionText(headerTitle: NSLocalizedString("On Startup", comment: ""))
              case .includeOnHomepage:
@@ -10755,7 +10755,7 @@ index c73c69a7..06847d05 100644
 +        case .style:
 +            let cell = SettingsTableViewCell(style: .default, reuseIdentifier: nil)
 +            let classic = indexPath.row == 1
-+            cell.textLabel?.text = classic ? "原版主页" : "Edge 风格主页"
++            cell.textLabel?.text = classic ? NSLocalizedString("edge.original-homepage", comment: "") : NSLocalizedString("edge.edge-style-homepage", comment: "")
 +            cell.accessoryType = HomepageOverlayCoordinator.usesClassicHomepage == classic ? .checkmark : .none
 +            return cell
          case .openingScreen:
@@ -11310,7 +11310,7 @@ index 00000000..67e57f46
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/PrivacySettingsSection.swift b/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/PrivacySettingsSection.swift
-index d7d7b962..96fd6c61 100644
+index d7d7b962..9bd112a7 100644
 --- a/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/PrivacySettingsSection.swift
 +++ b/browser/Reynard/Client/Interface/Library/Settings/Sections/Privacy/PrivacySettingsSection.swift
 @@ -10,6 +10,9 @@ import UIKit
@@ -11330,7 +11330,7 @@ index d7d7b962..96fd6c61 100644
 +        case .passwords:
 +            return SettingsViewUtils.disclosureCell(title: NSLocalizedString("Passwords", comment: ""))
 +        case .clientCertificate:
-+            return SettingsViewUtils.disclosureCell(title: "证书管理器")
++            return SettingsViewUtils.disclosureCell(title: NSLocalizedString("edge.certificate-manager", comment: ""))
 +        case .clearBrowsingData:
 +            return SettingsViewUtils.disclosureCell(title: NSLocalizedString("Clear Browsing Data", comment: ""))
          case .httpsOnlyMode:
@@ -12254,7 +12254,7 @@ index fc151d7e..28409640 100644
          tabContentView.layer.borderColor = UIColor.separator.withAlphaComponent(0.2).cgColor
      }
 diff --git a/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift b/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
-index 910ae183..051c0079 100644
+index 910ae183..531f9c65 100644
 --- a/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
 +++ b/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
 @@ -32,7 +32,7 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
@@ -12618,7 +12618,7 @@ index 910ae183..051c0079 100644
 +    
 +    private func makeTabMenu(index: Int, tabCount: Int, mode: TabMode) -> UIMenu {
 +        let duplicate = UIAction(
-+            title: "复制标签页",
++            title: NSLocalizedString("edge.duplicate-tab", comment: ""),
 +            image: UIImage(named: "reynard.document.on.document")
 +        ) { [weak self] _ in
 +            self?.tabBar?.dataSource?.duplicateTab(at: index, mode: mode)
@@ -12627,7 +12627,7 @@ index 910ae183..051c0079 100644
 +        var closeActions: [UIMenuElement] = []
 +        if tabCount > 1 {
 +            closeActions.append(UIAction(
-+                title: "关闭其他标签页",
++                title: NSLocalizedString("Close Other Tabs", comment: ""),
 +                image: UIImage(named: "reynard.xmark"),
 +                attributes: .destructive
 +            ) { [weak self] _ in
@@ -12636,7 +12636,7 @@ index 910ae183..051c0079 100644
 +        }
 +        if index > 0 {
 +            closeActions.append(UIAction(
-+                title: "关闭左侧标签页",
++                title: NSLocalizedString("edge.close-tabs-to-the-left", comment: ""),
 +                image: UIImage(named: "reynard.xmark"),
 +                attributes: .destructive
 +            ) { [weak self] _ in
@@ -12645,7 +12645,7 @@ index 910ae183..051c0079 100644
 +        }
 +        if index < tabCount - 1 {
 +            closeActions.append(UIAction(
-+                title: "关闭右侧标签页",
++                title: NSLocalizedString("edge.close-tabs-to-the-right", comment: ""),
 +                image: UIImage(named: "reynard.xmark"),
 +                attributes: .destructive
 +            ) { [weak self] _ in
@@ -12806,7 +12806,7 @@ index 910ae183..051c0079 100644
      }
  }
 diff --git a/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift b/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift
-index 34337927..83427e78 100644
+index 34337927..8225376a 100644
 --- a/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift
 +++ b/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift
 @@ -45,7 +45,60 @@ final class TabOverviewCollection: NSObject {
@@ -12841,7 +12841,7 @@ index 34337927..83427e78 100644
 +    private func makeOpenNewTabButton() -> UIButton {
 +        let button = UIButton(type: .system)
 +        button.translatesAutoresizingMaskIntoConstraints = false
-+        button.setTitle("打开新标签页", for: .normal)
++        button.setTitle(NSLocalizedString("edge.open-new-tab", comment: ""), for: .normal)
 +        button.setImage(UIImage(systemName: "plus"), for: .normal)
 +        button.titleLabel?.font = .preferredFont(forTextStyle: .headline)
 +        button.titleLabel?.adjustsFontForContentSizeCategory = true
@@ -13019,7 +13019,7 @@ index 4ac91d75..3d912261 100644
          HTTPSOnlyModePolicyController.applyHTTPSOnlyMode()
          
 diff --git a/browser/Reynard/Client/Search/SearchCompletion.swift b/browser/Reynard/Client/Search/SearchCompletion.swift
-index 854b6715..1f912b2f 100644
+index 854b6715..3a0d0f8c 100644
 --- a/browser/Reynard/Client/Search/SearchCompletion.swift
 +++ b/browser/Reynard/Client/Search/SearchCompletion.swift
 @@ -10,6 +10,7 @@ import Foundation
@@ -13034,7 +13034,7 @@ index 854b6715..1f912b2f 100644
      var name: String {
          switch self {
          case .google: return "Google"
-+        case .baidu: return "百度"
++        case .baidu: return NSLocalizedString("edge.baidu", comment: "")
          case .yahoo: return "Yahoo"
          case .bing: return "Bing"
          case .duckduckgo: return "DuckDuckGo"
@@ -13085,7 +13085,7 @@ index 854b6715..1f912b2f 100644
      }
  }
 diff --git a/browser/Reynard/Client/Search/SearchEngines.swift b/browser/Reynard/Client/Search/SearchEngines.swift
-index b169af83..bc591f5e 100644
+index b169af83..5cbe78b8 100644
 --- a/browser/Reynard/Client/Search/SearchEngines.swift
 +++ b/browser/Reynard/Client/Search/SearchEngines.swift
 @@ -9,6 +9,7 @@ import Foundation
@@ -13101,7 +13101,7 @@ index b169af83..bc591f5e 100644
          case .google:
              return "Google"
 +        case .baidu:
-+            return "百度"
++            return NSLocalizedString("edge.baidu", comment: "")
          case .yahoo:
              return "Yahoo"
          case .bing:
@@ -14380,7 +14380,7 @@ index 81a14416..a1b6ac10 100644
              }
              
 diff --git a/browser/Reynard/Client/UserData/UserDataModels.swift b/browser/Reynard/Client/UserData/UserDataModels.swift
-index 81a42122..facec4da 100644
+index 81a42122..719dbfb4 100644
 --- a/browser/Reynard/Client/UserData/UserDataModels.swift
 +++ b/browser/Reynard/Client/UserData/UserDataModels.swift
 @@ -11,6 +11,10 @@ nonisolated enum UserDataType: String, CaseIterable, Sendable {
@@ -14434,24 +14434,24 @@ index 81a42122..facec4da 100644
          case .invalidExportSelection:
              return "Choose bookmarks for HTML, history or add-ons for JSON, or a ZIP for multiple categories."
 +        case .certificatePasswordRequired:
-+            return "未输入证书文件的密码，已跳过证书。"
++            return NSLocalizedString("edge.no-certificate-password-was-entered-so-the-certificates-were", comment: "")
 +        case .certificateImportFailed(let code):
 +            switch code {
 +            case 6:
-+                return "证书密码不正确。"
++                return NSLocalizedString("edge.the-certificate-password-is-incorrect", comment: "")
 +            case 7:
-+                return "无法读取证书文件（需要包含私钥的 .p12 / .pfx）。"
++                return NSLocalizedString("edge.the-certificate-file-can-t-be-read-a-p12-pfx-with-the-privat", comment: "")
 +            case 5, 8:
-+                return "这些证书已经导入过了。"
++                return NSLocalizedString("edge.these-certificates-have-already-been-imported", comment: "")
 +            default:
-+                return "证书导入失败（错误代码 \(code)）。"
++                return String(format: NSLocalizedString("edge.certificate-import-failed-code-format", comment: ""), code)
 +            }
 +        case .certificateExportFailed(let code):
-+            return "证书导出失败（错误代码 \(code)）。"
++            return String(format: NSLocalizedString("edge.certificate-export-failed-code-format", comment: ""), code)
 +        case .invalidPasswordsFile:
-+            return "无法识别密码文件，需要 Firefox 或 Chrome 导出的 CSV。"
++            return NSLocalizedString("edge.the-passwords-file-isn-t-recognized-use-a-csv-exported-from", comment: "")
 +        case .invalidSettingsFile:
-+            return "无法识别设置文件。"
++            return NSLocalizedString("edge.the-settings-file-isn-t-recognized", comment: "")
          }
      }
  }

@@ -63,7 +63,7 @@ final class ExportPreferencesViewController: SettingsTableViewController {
             return SettingsSectionText()
         }
         return SettingsSectionText(
-            footerTitle: "导出文件里的密码没有加密，请妥善保管。证书会另外用你设置的密码加密，导入时需要输入这个密码。"
+            footerTitle: NSLocalizedString("edge.passwords-in-the-export-file-are-not-encrypted-so-keep-it-sa", comment: "")
         )
     }
     
@@ -78,7 +78,7 @@ final class ExportPreferencesViewController: SettingsTableViewController {
             cell.configure(
                 iconName: "reynard.iphone.and.arrow.right.outward",
                 title: NSLocalizedString("Export Browsing Data", comment: ""),
-                description: "导出书签、历史记录、扩展、密码、证书和设置，可以在其他设备上的本浏览器导入；书签、历史和密码也能导入其他浏览器。"
+                description: NSLocalizedString("edge.export-your-bookmarks-history-add-ons-passwords-certificates", comment: "")
             )
             return cell
         case .action:
@@ -218,18 +218,18 @@ final class ExportPreferencesViewController: SettingsTableViewController {
     
     private func askCertificatePassword(completion: @escaping (String?) -> Void) {
         let alert = UIAlertController(
-            title: "设置证书密码",
-            message: "证书会和私钥一起导出，请设置一个密码保护它。导入时需要输入这个密码。",
+            title: NSLocalizedString("edge.set-a-certificate-password", comment: ""),
+            message: NSLocalizedString("edge.certificates-are-exported-with-their-private-keys-set-a-pass", comment: ""),
             preferredStyle: .alert
         )
         alert.addTextField { field in
             field.isSecureTextEntry = true
-            field.placeholder = "密码"
+            field.placeholder = NSLocalizedString("Password", comment: "")
             field.textContentType = .newPassword
         }
         alert.addTextField { field in
             field.isSecureTextEntry = true
-            field.placeholder = "再次输入密码"
+            field.placeholder = NSLocalizedString("edge.confirm-password", comment: "")
             field.textContentType = .newPassword
         }
         alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
@@ -240,8 +240,8 @@ final class ExportPreferencesViewController: SettingsTableViewController {
             let confirmation = alert?.textFields?.last?.text ?? ""
             guard !password.isEmpty, password == confirmation else {
                 let retry = UIAlertController(
-                    title: "密码不一致",
-                    message: password.isEmpty ? "密码不能为空。" : "两次输入的密码不一样，请重新输入。",
+                    title: NSLocalizedString("edge.passwords-don-t-match", comment: ""),
+                    message: password.isEmpty ? NSLocalizedString("edge.the-password-can-t-be-empty", comment: "") : NSLocalizedString("edge.the-two-passwords-are-different-try-again", comment: ""),
                     preferredStyle: .alert
                 )
                 retry.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { _ in

@@ -86,7 +86,7 @@ final class ImportPreferencesViewController: SettingsTableViewController {
             cell.configure(
                 iconName: "reynard.iphone.and.arrow.right.inward",
                 title: NSLocalizedString("Import Browsing Data", comment: ""),
-                description: "导入书签、历史记录、扩展、密码（Firefox / Chrome 导出的 CSV）、证书（.p12 / .pfx）和设置。"
+                description: NSLocalizedString("edge.import-bookmarks-history-add-ons-passwords-csv-from-firefox", comment: "")
             )
             return cell
         case .file:
@@ -263,16 +263,16 @@ final class ImportPreferencesViewController: SettingsTableViewController {
     private func askCertificatePassword() async -> String? {
         await withCheckedContinuation { continuation in
             let alert = UIAlertController(
-                title: "证书密码",
-                message: "输入导出证书时设置的密码。",
+                title: NSLocalizedString("edge.certificate-password", comment: ""),
+                message: NSLocalizedString("edge.enter-the-password-that-was-set-when-the-certificates-were-e", comment: ""),
                 preferredStyle: .alert
             )
             alert.addTextField { field in
                 field.isSecureTextEntry = true
-                field.placeholder = "密码"
+                field.placeholder = NSLocalizedString("Password", comment: "")
                 field.textContentType = .password
             }
-            alert.addAction(UIAlertAction(title: "跳过证书", style: .cancel) { _ in
+            alert.addAction(UIAlertAction(title: NSLocalizedString("edge.skip-certificates", comment: ""), style: .cancel) { _ in
                 continuation.resume(returning: nil)
             })
             alert.addAction(UIAlertAction(title: NSLocalizedString("Import", comment: ""), style: .default) { [weak alert] _ in

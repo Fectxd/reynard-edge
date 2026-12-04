@@ -48,49 +48,49 @@ final class EdgeMenuViewController: UIViewController, UICollectionViewDelegate, 
         var title: String {
             switch self {
             case .favorites:
-                return "收藏夹"
+                return NSLocalizedString("edge.favorites", comment: "")
             case .history:
-                return "历史记录"
+                return NSLocalizedString("History", comment: "")
             case .downloads:
-                return "下载"
+                return NSLocalizedString("edge.downloads", comment: "")
             case .settings:
-                return "设置"
+                return NSLocalizedString("Settings", comment: "")
             case .home:
-                return "主页"
+                return NSLocalizedString("edge.home", comment: "")
             case .newInPrivateTab:
-                return "新建无痕标签页"
+                return NSLocalizedString("New Private Tab", comment: "")
             case .addToFavorites:
-                return "添加到收藏夹"
+                return NSLocalizedString("edge.add-to-favorites", comment: "")
             case .requestDesktopWebsite:
-                return "查看桌面网页"
+                return NSLocalizedString("edge.view-desktop-site", comment: "")
             case .appearance:
-                return "深色/浅色模式"
+                return NSLocalizedString("edge.dark-light-mode", comment: "")
             case .clearData:
-                return "删除数据"
+                return NSLocalizedString("edge.clear-data", comment: "")
             case .shareExtension:
-                return "拓展"
+                return NSLocalizedString("edge.extensions", comment: "")
             case .share:
-                return "分享"
+                return NSLocalizedString("edge.share", comment: "")
             case .sendToDevice:
-                return "发送到设备"
+                return NSLocalizedString("edge.send-to-device", comment: "")
             case .translate:
-                return "翻译"
+                return NSLocalizedString("edge.translate", comment: "")
             case .addToPhone:
-                return "二维码分享"
+                return NSLocalizedString("edge.share-via-qr-code", comment: "")
             case .downloadPage:
-                return "下载此页面"
+                return NSLocalizedString("edge.download-page", comment: "")
             case .findInPage:
-                return "在页面上查找"
+                return NSLocalizedString("edge.find-in-page", comment: "")
             case .fontSize:
-                return "字体大小"
+                return NSLocalizedString("edge.font-size", comment: "")
             case .openLocalFile:
-                return "本地网页/PDF"
+                return NSLocalizedString("edge.local-web-page-pdf", comment: "")
             case .developerTools:
-                return "开发者面板"
+                return NSLocalizedString("edge.developer-tools", comment: "")
             case .wifiLogin:
-                return "WiFi 认证"
+                return NSLocalizedString("edge.wi-fi-login", comment: "")
             case .exitBrowser:
-                return "退出浏览器"
+                return NSLocalizedString("edge.quit-browser", comment: "")
             }
         }
 

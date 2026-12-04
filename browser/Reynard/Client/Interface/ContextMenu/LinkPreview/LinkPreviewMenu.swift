@@ -45,7 +45,7 @@ struct LinkPreviewMenu {
                 // Edge: the opposite of the "open links in background" setting.
                 linkActions.append(
                     UIAction(
-                        title: opensInBackgroundByDefault ? "在新标签页打开并切换" : "在后台打开",
+                        title: opensInBackgroundByDefault ? NSLocalizedString("edge.open-in-new-tab-and-switch", comment: "") : NSLocalizedString("edge.open-in-background", comment: ""),
                         image: UIImage(systemName: opensInBackgroundByDefault ? "plus.square.on.square" : "square.on.square.dashed")
                     ) { _ in
                         openInOtherTabMode()

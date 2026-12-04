@@ -505,7 +505,7 @@ extension TabBarCollection: UICollectionViewDelegate {
     
     private func makeTabMenu(index: Int, tabCount: Int, mode: TabMode) -> UIMenu {
         let duplicate = UIAction(
-            title: "复制标签页",
+            title: NSLocalizedString("edge.duplicate-tab", comment: ""),
             image: UIImage(named: "reynard.document.on.document")
         ) { [weak self] _ in
             self?.tabBar?.dataSource?.duplicateTab(at: index, mode: mode)
@@ -514,7 +514,7 @@ extension TabBarCollection: UICollectionViewDelegate {
         var closeActions: [UIMenuElement] = []
         if tabCount > 1 {
             closeActions.append(UIAction(
-                title: "关闭其他标签页",
+                title: NSLocalizedString("Close Other Tabs", comment: ""),
                 image: UIImage(named: "reynard.xmark"),
                 attributes: .destructive
             ) { [weak self] _ in
@@ -523,7 +523,7 @@ extension TabBarCollection: UICollectionViewDelegate {
         }
         if index > 0 {
             closeActions.append(UIAction(
-                title: "关闭左侧标签页",
+                title: NSLocalizedString("edge.close-tabs-to-the-left", comment: ""),
                 image: UIImage(named: "reynard.xmark"),
                 attributes: .destructive
             ) { [weak self] _ in
@@ -532,7 +532,7 @@ extension TabBarCollection: UICollectionViewDelegate {
         }
         if index < tabCount - 1 {
             closeActions.append(UIAction(
-                title: "关闭右侧标签页",
+                title: NSLocalizedString("edge.close-tabs-to-the-right", comment: ""),
                 image: UIImage(named: "reynard.xmark"),
                 attributes: .destructive
             ) { [weak self] _ in

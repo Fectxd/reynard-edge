@@ -53,7 +53,7 @@ extension SearchCompletion.Provider {
     var name: String {
         switch self {
         case .google: return "Google"
-        case .baidu: return "百度"
+        case .baidu: return NSLocalizedString("edge.baidu", comment: "")
         case .yahoo: return "Yahoo"
         case .bing: return "Bing"
         case .duckduckgo: return "DuckDuckGo"

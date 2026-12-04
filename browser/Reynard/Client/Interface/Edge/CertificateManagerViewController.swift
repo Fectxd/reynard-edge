@@ -39,7 +39,7 @@ final class CertificateManagerViewController: SettingsTableViewController {
 
     init() {
         super.init(style: .insetGrouped)
-        title = "证书管理器"
+        title = NSLocalizedString("edge.certificate-manager", comment: "")
     }
 
     required init?(coder: NSCoder) {
@@ -64,7 +64,7 @@ final class CertificateManagerViewController: SettingsTableViewController {
                 let notAfter = (entry["notAfter"] as? NSNumber).map {
                     Date(timeIntervalSince1970: $0.doubleValue / 1000)
                 }
-                let name = (entry["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "未命名证书"
+                let name = (entry["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? NSLocalizedString("edge.unnamed-certificate", comment: "")
                 return Certificate(
                     dbKey: dbKey,
                     name: name,
@@ -99,11 +99,11 @@ final class CertificateManagerViewController: SettingsTableViewController {
         switch Section(rawValue: section) {
         case .certificates:
             return SettingsSectionText(
-                headerTitle: "你的证书",
-                footerTitle: "网站要求证书登录时，会自动使用与之匹配的证书。删除证书会同时删除它的私钥。"
+                headerTitle: NSLocalizedString("edge.your-certificates", comment: ""),
+                footerTitle: NSLocalizedString("edge.when-a-site-asks-for-a-certificate-to-sign-in-a-matching-one", comment: "")
             )
         case .actions:
-            return SettingsSectionText(footerTitle: "支持 .p12 / .pfx 格式（需包含私钥），导入时需要输入导出证书时设置的密码。")
+            return SettingsSectionText(footerTitle: NSLocalizedString("edge.supports-p12-pfx-files-that-include-the-private-key-you-ll-n", comment: ""))
         case .none:
             return SettingsSectionText()
         }
@@ -114,7 +114,7 @@ final class CertificateManagerViewController: SettingsTableViewController {
         case .certificates:
             guard certificates.indices.contains(indexPath.row) else {
                 let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
-                cell.textLabel?.text = isLoading ? "正在读取…" : "还没有导入证书"
+                cell.textLabel?.text = isLoading ? NSLocalizedString("edge.loading", comment: "") : NSLocalizedString("edge.no-certificates-imported-yet", comment: "")
                 cell.textLabel?.textColor = .secondaryLabel
                 cell.selectionStyle = .none
                 return cell
@@ -125,11 +125,11 @@ final class CertificateManagerViewController: SettingsTableViewController {
             cell.textLabel?.numberOfLines = 2
             var details: [String] = []
             if !certificate.issuer.isEmpty {
-                details.append("颁发者：\(certificate.issuer)")
+                details.append(String(format: NSLocalizedString("edge.issuer-format", comment: ""), certificate.issuer))
             }
             if let notAfter = certificate.notAfter {
                 let expired = notAfter < Date()
-                details.append((expired ? "已过期：" : "有效期至：") + Self.dateFormatter.string(from: notAfter))
+                details.append((expired ? NSLocalizedString("edge.expired", comment: "") : NSLocalizedString("edge.valid-until", comment: "")) + Self.dateFormatter.string(from: notAfter))
             }
             cell.detailTextLabel?.text = details.joined(separator: "\n")
             cell.detailTextLabel?.numberOfLines = 0
@@ -139,7 +139,7 @@ final class CertificateManagerViewController: SettingsTableViewController {
             return cell
         case .actions:
             let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
-            cell.textLabel?.text = "导入证书…"
+            cell.textLabel?.text = NSLocalizedString("edge.import-certificate", comment: "")
             cell.textLabel?.textColor = view.tintColor
             return cell
         case .none:
@@ -185,10 +185,10 @@ final class CertificateManagerViewController: SettingsTableViewController {
     private func confirmDelete(_ certificate: Certificate, sourceView: UIView?) {
         let sheet = UIAlertController(
             title: certificate.name,
-            message: "删除后，需要这个证书登录的网站将无法登录，除非重新导入。",
+            message: NSLocalizedString("edge.sites-that-need-this-certificate-to-sign-in-won-t-work-until", comment: ""),
             preferredStyle: .actionSheet
         )
-        sheet.addAction(UIAlertAction(title: "删除证书", style: .destructive) { [weak self] _ in
+        sheet.addAction(UIAlertAction(title: NSLocalizedString("edge.delete-certificate", comment: ""), style: .destructive) { [weak self] _ in
             self?.delete(certificate)
         })
         sheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))

@@ -497,7 +497,7 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
             }
             
             if item.state == .failed || item.state == .cancelled {
-                let retryAction = UIContextualAction(style: .normal, title: "重试") { _, _, completion in
+                let retryAction = UIContextualAction(style: .normal, title: NSLocalizedString("edge.retry", comment: "")) { _, _, completion in
                     DownloadStore.shared.retry(id: item.id)
                     completion(true)
                 }
@@ -612,11 +612,11 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
     
     private func confirmRetryDownload(_ item: DownloadItemSnapshot, from indexPath: IndexPath) {
         let alert = UIAlertController(
-            title: item.state == .failed ? "下载失败" : "下载已取消",
+            title: item.state == .failed ? NSLocalizedString("Download Failed", comment: "") : NSLocalizedString("edge.download-canceled", comment: ""),
             message: item.fileName,
             preferredStyle: .actionSheet
         )
-        alert.addAction(UIAlertAction(title: "重试", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: NSLocalizedString("edge.retry", comment: ""), style: .default) { _ in
             DownloadStore.shared.retry(id: item.id)
         })
         alert.addAction(UIAlertAction(title: NSLocalizedString("Delete", comment: ""), style: .destructive) { _ in

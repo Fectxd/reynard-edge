@@ -143,7 +143,7 @@ final class HomepageHourlyChartCanvasView: UIView {
                 withAttributes: temperatureAttributes
             )
             
-            let aqiText = "\(EdgeHomepagePalette.aqiLevel(for: hour.aqi))级"
+            let aqiText = String(format: NSLocalizedString("edge.aqi-level-format", comment: ""), EdgeHomepagePalette.aqiLevel(for: hour.aqi))
             let aqiSize = aqiText.size(withAttributes: secondaryAttributes)
             aqiText.draw(
                 at: CGPoint(x: centerX - aqiSize.width / 2, y: UX.chartTop + UX.chartHeight),

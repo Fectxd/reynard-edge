@@ -82,24 +82,24 @@ nonisolated enum UserDataError: LocalizedError {
         case .invalidExportSelection:
             return "Choose bookmarks for HTML, history or add-ons for JSON, or a ZIP for multiple categories."
         case .certificatePasswordRequired:
-            return "未输入证书文件的密码，已跳过证书。"
+            return NSLocalizedString("edge.no-certificate-password-was-entered-so-the-certificates-were", comment: "")
         case .certificateImportFailed(let code):
             switch code {
             case 6:
-                return "证书密码不正确。"
+                return NSLocalizedString("edge.the-certificate-password-is-incorrect", comment: "")
             case 7:
-                return "无法读取证书文件（需要包含私钥的 .p12 / .pfx）。"
+                return NSLocalizedString("edge.the-certificate-file-can-t-be-read-a-p12-pfx-with-the-privat", comment: "")
             case 5, 8:
-                return "这些证书已经导入过了。"
+                return NSLocalizedString("edge.these-certificates-have-already-been-imported", comment: "")
             default:
-                return "证书导入失败（错误代码 \(code)）。"
+                return String(format: NSLocalizedString("edge.certificate-import-failed-code-format", comment: ""), code)
             }
         case .certificateExportFailed(let code):
-            return "证书导出失败（错误代码 \(code)）。"
+            return String(format: NSLocalizedString("edge.certificate-export-failed-code-format", comment: ""), code)
         case .invalidPasswordsFile:
-            return "无法识别密码文件，需要 Firefox 或 Chrome 导出的 CSV。"
+            return NSLocalizedString("edge.the-passwords-file-isn-t-recognized-use-a-csv-exported-from", comment: "")
         case .invalidSettingsFile:
-            return "无法识别设置文件。"
+            return NSLocalizedString("edge.the-settings-file-isn-t-recognized", comment: "")
         }
     }
 }

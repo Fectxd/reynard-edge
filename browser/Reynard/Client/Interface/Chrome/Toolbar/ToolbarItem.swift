@@ -37,7 +37,7 @@ enum ToolbarItem: String, CaseIterable, Codable {
         case .history: return NSLocalizedString("History", comment: "")
         case .bookmarks: return NSLocalizedString("Bookmarks", comment: "")
         case .addBookmark: return NSLocalizedString("Add Bookmark", comment: "")
-        case .favorite: return "添加到收藏夹"
+        case .favorite: return NSLocalizedString("edge.add-to-favorites", comment: "")
         case .downloads: return NSLocalizedString("Downloads", comment: "")
         case .settings: return NSLocalizedString("Settings", comment: "")
         case .reader: return NSLocalizedString("Show Reader", comment: "")

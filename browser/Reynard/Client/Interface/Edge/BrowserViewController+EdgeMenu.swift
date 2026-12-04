@@ -38,7 +38,7 @@ extension BrowserViewController {
         } ?? false
         menu.titleOverride = { item in
             guard item == .requestDesktopWebsite else { return nil }
-            return isDesktop ? "查看移动版网页" : "查看桌面网页"
+            return isDesktop ? NSLocalizedString("edge.view-mobile-site", comment: "") : NSLocalizedString("edge.view-desktop-site", comment: "")
         }
         menu.symbolOverride = { item in
             guard item == .requestDesktopWebsite else { return nil }
@@ -178,13 +178,13 @@ extension BrowserViewController {
 
     private func presentClearBrowsingData() {
         let controller = ClearBrowsingDataViewController()
-        controller.title = NSLocalizedString("删除数据", comment: "Edge menu")
+        controller.title = NSLocalizedString("edge.clear-data", comment: "Edge menu")
         presentContentModal(controller)
     }
 
     private func presentExtensions() {
         let controller = AddonsPreferencesViewController()
-        controller.title = "拓展"
+        controller.title = NSLocalizedString("edge.extensions", comment: "")
         presentContentModal(controller)
     }
 
@@ -216,8 +216,8 @@ extension BrowserViewController {
         }
 
         let sheet = UIAlertController(
-            title: "翻译",
-            message: "选择目标语言，在新标签页中打开当前页面的翻译。",
+            title: NSLocalizedString("edge.translate", comment: ""),
+            message: NSLocalizedString("edge.choose-a-language-the-translated-page-opens-in-a-new-tab", comment: ""),
             preferredStyle: .actionSheet
         )
         let languages: [(String, String)] = [
@@ -235,7 +235,7 @@ extension BrowserViewController {
                 self?.openTranslatedPage(url, to: code)
             })
         }
-        sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
+        sheet.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
         if let popover = sheet.popoverPresentationController {
             popover.sourceView = browserChrome
             popover.sourceRect = browserChrome.menuButtonAnchorRect()

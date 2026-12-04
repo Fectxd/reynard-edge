@@ -22,7 +22,7 @@ enum ImportExportViewUtils {
         case .passwords:
             return NSLocalizedString("Passwords", comment: "")
         case .certificates:
-            return "证书"
+            return NSLocalizedString("edge.certificates", comment: "")
         case .settings:
             return NSLocalizedString("Settings", comment: "")
         }
@@ -60,11 +60,11 @@ enum ImportExportViewUtils {
         case .extensions:
             return String.localizedStringWithFormat(NSLocalizedString("%d add-ons", comment: "Add-on count"), count)
         case .passwords:
-            return "\(count) 个密码"
+            return String(format: NSLocalizedString("edge.count-passwords-format", comment: ""), count)
         case .certificates:
-            return "\(count) 个证书"
+            return String(format: NSLocalizedString("edge.count-certificates-format", comment: ""), count)
         case .settings:
-            return "\(count) 项设置"
+            return String(format: NSLocalizedString("edge.count-settings-format", comment: ""), count)
         }
     }
     
