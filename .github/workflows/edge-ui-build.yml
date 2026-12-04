@@ -265,14 +265,20 @@ jobs:
           echo "Repointed $fixed symlinks to $GITHUB_WORKSPACE"
           # Build files (Makefiles, backend.mk, .deps, config.status, ...)
           # also record the checkout path; rewrite the old one in text files.
-          old=$(grep -m1 -oE '/Users/runner/work/[^/"]+/[^/"]+' "$obj/config.status" 2>/dev/null || true)
-          if [ -n "$old" ] && [ "$old" != "$GITHUB_WORKSPACE" ]; then
-            count=$(grep -rlIF --exclude-dir=.mozbuild "$old" "$obj" | wc -l | tr -d ' ')
-            grep -rlIF --exclude-dir=.mozbuild "$old" "$obj" | while IFS= read -r file; do
-              sed -i '' "s#$old#$GITHUB_WORKSPACE#g" "$file"
+          # Any checkout path other than this one, wherever it appears.
+          grep -rhoIE --exclude-dir=.mozbuild '/Users/runner/work/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+' "$obj" 2>/dev/null \
+            | sort -u | awk -F/ '$5 == $6 && $5 !~ /^_/' | grep -vxF "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/old-paths" || true
+          while IFS= read -r old; do
+            [ -n "$old" ] || continue
+            files=$(grep -rlIF --exclude-dir=.mozbuild "$old" "$obj" || true)
+            count=$(printf '%s\n' "$files" | grep -c . || true)
+            printf '%s\n' "$files" | while IFS= read -r file; do
+              if [ -n "$file" ]; then
+                sed -i '' "s#$old#$GITHUB_WORKSPACE#g" "$file"
+              fi
             done
             echo "Rewrote $old -> $GITHUB_WORKSPACE in $count build files"
-          fi
+          done < "$RUNNER_TEMP/old-paths"
 
       # Skip the engine when the restored object tree is a *finished* build of
       # exactly this engine source (same Firefox release + same engine
