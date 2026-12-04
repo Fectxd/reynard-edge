@@ -1058,6 +1058,22 @@ final class EdgeStartPageViewController: UIViewController, HomepageRootContent {
             name: .homepageSettingsDidChange,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(homepageFeedMarketDidChange),
+            name: .homepageFeedMarketDidChange,
+            object: nil
+        )
+    }
+    
+    /// Settings > Homepage > Feed: another region / language was chosen.
+    @objc private func homepageFeedMarketDidChange() {
+        guard let feedPanelViewController else {
+            hasRequestedFeed = false
+            return
+        }
+        hasRequestedFeed = true
+        feedPanelViewController.reload()
     }
     
     @objc private func homepageSettingsDidChange() {

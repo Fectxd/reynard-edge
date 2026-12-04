@@ -41887,6 +41887,74 @@
           }
         }
       }
+    },
+    "edge.feed-region-language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region & Language"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区域和语言"
+          }
+        }
+      }
+    },
+    "edge.feed-region-language-footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "News comes from MSN. Automatic uses the region MSN picks for your location."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "资讯来自 MSN。“自动”会使用 MSN 根据你所在地区选择的版本。"
+          }
+        }
+      }
+    },
+    "edge.show-feed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Feed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示资讯"
+          }
+        }
+      }
+    },
+    "edge.feed-region-automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic (by Location)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动（按所在地区）"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

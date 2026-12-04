@@ -19,7 +19,10 @@ final class HomepageFeedService {
     static let shared = HomepageFeedService()
     
     private enum Endpoint {
-        static let feed = "https://assets.msn.cn/service/news/feed/pages/weblayout"
+        // msn.cn serves the China market (reachable from mainland China);
+        // msn.com every other market.
+        static let chinaFeed = "https://assets.msn.cn/service/news/feed/pages/weblayout"
+        static let feed = "https://assets.msn.com/service/news/feed/pages/weblayout"
         static let provider = "0QfOX3Vn51YCzitbLaRkTTBadtWpgTN8NZLW0C1SEM"
         static let profile = "m-13A1CAFD74C4677709ACDC3875B96665"
         static let userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
@@ -45,14 +48,20 @@ final class HomepageFeedService {
             return
         }
         
-        guard let url = feedURL() else {
+        HomepageFeedMarket.resolve(userAgent: Endpoint.userAgent) { [weak self] market in
+            self?.fetch(market: market)
+        }
+    }
+    
+    private func fetch(market: String) {
+        guard let url = feedURL(market: market) else {
             finish(with: [])
             return
         }
         
         var request = URLRequest(url: url)
         request.setValue(Endpoint.userAgent, forHTTPHeaderField: "User-Agent")
-        request.setValue("zh-CN,zh;q=0.9", forHTTPHeaderField: "Accept-Language")
+        request.setValue(HomepageFeedMarket.acceptLanguage(for: market), forHTTPHeaderField: "Accept-Language")
         
         let task = session.dataTask(with: request) { [weak self] data, _, _ in
             let payload = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
@@ -70,14 +79,14 @@ final class HomepageFeedService {
         completions.forEach { $0(articles) }
     }
     
-    private func feedURL() -> URL? {
-        var components = URLComponents(string: Endpoint.feed)
+    private func feedURL(market: String) -> URL? {
+        var components = URLComponents(string: market == "zh-cn" ? Endpoint.chinaFeed : Endpoint.feed)
         components?.queryItems = [
             URLQueryItem(name: "User", value: Endpoint.profile),
             URLQueryItem(name: "activityId", value: UUID().uuidString),
             URLQueryItem(name: "apikey", value: Endpoint.provider),
             URLQueryItem(name: "audienceMode", value: "adult"),
-            URLQueryItem(name: "cm", value: "zh-cn"),
+            URLQueryItem(name: "cm", value: market),
             URLQueryItem(name: "it", value: "edgeid"),
             URLQueryItem(name: "ocid", value: "hponeservicefeed"),
             URLQueryItem(name: "column", value: "c2"),

@@ -142,10 +142,13 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
             return cell
         case .includeOnHomepage:
             guard HomepageSectionPreferencesViewController.OverviewRow.allCases.indices.contains(indexPath.row) else {
-                let cell = SettingsTableViewCell(style: .default, reuseIdentifier: nil)
-                cell.selectionStyle = .none
+                // Edge UI: the feed has its own page (show / region & language).
+                let cell = SettingsTableViewCell(style: .value1, reuseIdentifier: nil)
                 cell.textLabel?.text = NSLocalizedString("Feed", comment: "Homepage information panel title")
-                cell.accessoryView = feedSwitch
+                cell.detailTextLabel?.text = Prefs.HomepageSettings.showsFeed
+                    ? NSLocalizedString("On", comment: "Enabled state")
+                    : NSLocalizedString("Off", comment: "Disabled state")
+                cell.accessoryType = .disclosureIndicator
                 return cell
             }
             
@@ -211,6 +214,7 @@ final class HomepagePreferencesViewController: SettingsTableViewController {
             tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
         case .includeOnHomepage:
             guard HomepageSectionPreferencesViewController.OverviewRow.allCases.indices.contains(indexPath.row) else {
+                navigationController?.pushViewController(HomepageFeedPreferencesViewController(), animated: true)
                 return
             }
             
