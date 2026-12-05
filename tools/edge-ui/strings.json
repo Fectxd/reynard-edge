@@ -1,27 +1,5 @@
 {
   "strings": {
-    "\"%@\" can’t be downloaded because there isn’t enough storage available.": {
-      "comment": "File name",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"%@\" can’t be downloaded because there isn’t enough storage available."
-          }
-        }
-      }
-    },
-    "\"%@\" has already been downloaded.": {
-      "comment": "File name",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"%@\" has already been downloaded."
-          }
-        }
-      }
-    },
     "(No user name)": {
       "localizations": {
         "zh-Hans": {
@@ -82,26 +60,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "刪除密碼"
-          }
-        }
-      }
-    },
-    "Download Again": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Download Again"
-          }
-        }
-      }
-    },
-    "Download Again?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Download Again?"
           }
         }
       }
@@ -298,16 +256,6 @@
         }
       }
     },
-    "Not Enough Storage": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not Enough Storage"
-          }
-        }
-      }
-    },
     "Now": {
       "localizations": {
         "en": {
@@ -400,16 +348,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索或输入网址"
-          }
-        }
-      }
-    },
-    "Show in Files": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show in Files"
           }
         }
       }
@@ -554,17 +492,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "明天"
-          }
-        }
-      }
-    },
-    "Try Again": {
-      "comment": "Download action",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try Again"
           }
         }
       }
