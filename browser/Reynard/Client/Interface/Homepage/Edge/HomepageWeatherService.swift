@@ -58,8 +58,16 @@ final class HomepageWeatherService {
     static let shared = HomepageWeatherService()
     
     private enum Endpoint {
-        static let feed = "https://assets.msn.cn/service/news/feed/pages/weblayout"
-        static let hourly = "https://www.msn.cn/zh-cn/weather/hourlyforecast/in-"
+        // Edge UI: same region & language as the news feed (Settings >
+        // Homepage > Feed); msn.cn for the China market, msn.com otherwise.
+        static func feed(market: String) -> String {
+            let host = market == "zh-cn" ? "assets.msn.cn" : "assets.msn.com"
+            return "https://\(host)/service/news/feed/pages/weblayout"
+        }
+        static func hourly(market: String) -> String {
+            let host = market == "zh-cn" ? "www.msn.cn" : "www.msn.com"
+            return "https://\(host)/\(market)/weather/hourlyforecast/in-"
+        }
         static let provider = "0QfOX3Vn51YCzitbLaRkTTBadtWpgTN8NZLW0C1SEM"
         static let profile = "m-13A1CAFD74C4677709ACDC3875B96665"
         static let userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
@@ -67,6 +75,7 @@ final class HomepageWeatherService {
     
     private let session: URLSession
     private var isFetching = false
+    private var market = "zh-cn"
     
     init() {
         let configuration = URLSessionConfiguration.ephemeral
@@ -88,6 +97,15 @@ final class HomepageWeatherService {
         }
         
         isFetching = true
+        DispatchQueue.main.async { [weak self] in
+            HomepageFeedMarket.resolve(userAgent: Endpoint.userAgent) { market in
+                self?.market = market
+                self?.loadWeather(completion: completion)
+            }
+        }
+    }
+    
+    private func loadWeather(completion: @escaping (HomepageWeatherSnapshot?) -> Void) {
         requestFeed { [weak self] result in
             guard let self = self else {
                 return
@@ -134,14 +152,14 @@ final class HomepageWeatherService {
     }
     
     private func requestFeed(completion: @escaping (FeedResult?) -> Void) {
-        guard let url = feedURL() else {
+        guard let url = feedURL(market: market) else {
             completion(nil)
             return
         }
         
         var request = URLRequest(url: url)
         request.setValue(Endpoint.userAgent, forHTTPHeaderField: "User-Agent")
-        request.setValue("zh-CN", forHTTPHeaderField: "Accept-Language")
+        request.setValue(HomepageFeedMarket.acceptLanguage(for: market), forHTTPHeaderField: "Accept-Language")
         request.setValue("no-cache, no-store", forHTTPHeaderField: "Cache-Control")
         
         let task = session.dataTask(with: request) { data, _, _ in
@@ -156,14 +174,14 @@ final class HomepageWeatherService {
         task.resume()
     }
     
-    private func feedURL() -> URL? {
-        var components = URLComponents(string: Endpoint.feed)
+    private func feedURL(market: String) -> URL? {
+        var components = URLComponents(string: Endpoint.feed(market: market))
         components?.queryItems = [
             URLQueryItem(name: "User", value: Endpoint.profile),
             URLQueryItem(name: "activityId", value: UUID().uuidString),
             URLQueryItem(name: "apikey", value: Endpoint.provider),
             URLQueryItem(name: "audienceMode", value: "adult"),
-            URLQueryItem(name: "cm", value: "zh-cn"),
+            URLQueryItem(name: "cm", value: market),
             URLQueryItem(name: "it", value: "edgeid"),
             URLQueryItem(name: "ocid", value: "hponeservicefeed"),
             URLQueryItem(name: "column", value: "c2"),
@@ -286,14 +304,14 @@ final class HomepageWeatherService {
     
     private func requestHours(latitude: Double, longitude: Double, completion: @escaping ([HomepageWeatherSnapshot.Hour]) -> Void) {
         let coordinateText = String(format: "%.4f,%.4f", latitude, longitude)
-        guard let url = URL(string: Endpoint.hourly + coordinateText) else {
+        guard let url = URL(string: Endpoint.hourly(market: market) + coordinateText) else {
             completion([])
             return
         }
         
         var request = URLRequest(url: url)
         request.setValue(Endpoint.userAgent, forHTTPHeaderField: "User-Agent")
-        request.setValue("zh-CN", forHTTPHeaderField: "Accept-Language")
+        request.setValue(HomepageFeedMarket.acceptLanguage(for: market), forHTTPHeaderField: "Accept-Language")
         
         let task = session.dataTask(with: request) { data, _, _ in
             guard let data = data,
