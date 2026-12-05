@@ -7520,10 +7520,10 @@ index 00000000..0d71ea91
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedMarket.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedMarket.swift
 new file mode 100644
-index 00000000..ec33c873
+index 00000000..07e225ad
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageFeedMarket.swift
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,173 @@
 +//
 +//  HomepageFeedMarket.swift
 +//  Reynard
@@ -7664,6 +7664,10 @@ index 00000000..ec33c873
 +    }
 +
 +    /// Device language + region matched against MSN's markets.
++    static func systemMarket() -> String {
++        fallbackMarket()
++    }
++
 +    private static func fallbackMarket() -> String {
 +        let language = Locale.preferredLanguages.first?.lowercased() ?? "en-us"
 +        let region = Locale.current.regionCode?.lowercased() ?? ""
@@ -9164,10 +9168,10 @@ index 00000000..1e455ce7
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherService.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherService.swift
 new file mode 100644
-index 00000000..accbe181
+index 00000000..87994cba
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherService.swift
-@@ -0,0 +1,480 @@
+@@ -0,0 +1,478 @@
 +//
 +//  HomepageWeatherService.swift
 +//  Reynard
@@ -9228,8 +9232,8 @@ index 00000000..accbe181
 +    static let shared = HomepageWeatherService()
 +    
 +    private enum Endpoint {
-+        // Edge UI: same region & language as the news feed (Settings >
-+        // Homepage > Feed); msn.cn for the China market, msn.com otherwise.
++        // Edge UI: market from the system language; msn.cn for the China
++        // market, msn.com otherwise.
 +        static func feed(market: String) -> String {
 +            let host = market == "zh-cn" ? "assets.msn.cn" : "assets.msn.com"
 +            return "https://\(host)/service/news/feed/pages/weblayout"
@@ -9267,12 +9271,10 @@ index 00000000..accbe181
 +        }
 +        
 +        isFetching = true
-+        DispatchQueue.main.async { [weak self] in
-+            HomepageFeedMarket.resolve(userAgent: Endpoint.userAgent) { market in
-+                self?.market = market
-+                self?.loadWeather(completion: completion)
-+            }
-+        }
++        // Edge UI: weather text follows the system language (nearest MSN
++        // market); the location comes from the request, not the market.
++        market = HomepageFeedMarket.systemMarket()
++        loadWeather(completion: completion)
 +    }
 +    
 +    private func loadWeather(completion: @escaping (HomepageWeatherSnapshot?) -> Void) {
@@ -9650,10 +9652,10 @@ index 00000000..accbe181
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherStyle.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherStyle.swift
 new file mode 100644
-index 00000000..850a8a76
+index 00000000..f314e1f1
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherStyle.swift
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,149 @@
 +//
 +//  HomepageWeatherStyle.swift
 +//  Reynard
@@ -9693,7 +9695,7 @@ index 00000000..850a8a76
 +        if original.contains("风") || text.contains("wind") {
 +            return "wind"
 +        }
-+        if original.contains("阴") || text.contains("cloudy") || text.contains("overcast") {
++        if original.contains("阴") || original.contains("曇") || text.contains("cloudy") || text.contains("overcast") {
 +            return "cloud.fill"
 +        }
 +        if original.contains("多云") || original.contains("局部") || original.contains("少云")
@@ -9703,8 +9705,32 @@ index 00000000..850a8a76
 +        if original.contains("晴") || original.contains("阳光") || text.contains("sun") || text.contains("clear") {
 +            return isNight ? "moon.stars.fill" : "sun.max.fill"
 +        }
++        if let name = imageName(symbol: symbol, isNight: isNight) {
++            return name
++        }
 +        
 +        return isNight ? "cloud.moon.fill" : "cloud.sun.fill"
++    }
++    
++    /// Language-independent fallback from MSN's weather code ("d2000",
++    /// "n310", ...): the first digit is the cloud cover (0 clear ... 4
++    /// overcast), the second the precipitation (0 none).
++    private static func imageName(symbol: String, isNight: Bool) -> String? {
++        let digits = symbol.drop { !$0.isNumber }.compactMap { $0.wholeNumberValue }
++        guard digits.count >= 2 else {
++            return nil
++        }
++        if digits[1] != 0 {
++            return "cloud.rain.fill"
++        }
++        switch digits[0] {
++        case 0, 1:
++            return isNight ? "moon.stars.fill" : "sun.max.fill"
++        case 2, 3:
++            return isNight ? "cloud.moon.fill" : "cloud.sun.fill"
++        default:
++            return "cloud.fill"
++        }
 +    }
 +    
 +    static func dayLabel(for date: Date?, index: Int) -> String {

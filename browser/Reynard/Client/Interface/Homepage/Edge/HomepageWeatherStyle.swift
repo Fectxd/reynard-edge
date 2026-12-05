@@ -37,7 +37,7 @@ enum HomepageWeatherStyle {
         if original.contains("风") || text.contains("wind") {
             return "wind"
         }
-        if original.contains("阴") || text.contains("cloudy") || text.contains("overcast") {
+        if original.contains("阴") || original.contains("曇") || text.contains("cloudy") || text.contains("overcast") {
             return "cloud.fill"
         }
         if original.contains("多云") || original.contains("局部") || original.contains("少云")
@@ -47,8 +47,32 @@ enum HomepageWeatherStyle {
         if original.contains("晴") || original.contains("阳光") || text.contains("sun") || text.contains("clear") {
             return isNight ? "moon.stars.fill" : "sun.max.fill"
         }
+        if let name = imageName(symbol: symbol, isNight: isNight) {
+            return name
+        }
         
         return isNight ? "cloud.moon.fill" : "cloud.sun.fill"
+    }
+    
+    /// Language-independent fallback from MSN's weather code ("d2000",
+    /// "n310", ...): the first digit is the cloud cover (0 clear ... 4
+    /// overcast), the second the precipitation (0 none).
+    private static func imageName(symbol: String, isNight: Bool) -> String? {
+        let digits = symbol.drop { !$0.isNumber }.compactMap { $0.wholeNumberValue }
+        guard digits.count >= 2 else {
+            return nil
+        }
+        if digits[1] != 0 {
+            return "cloud.rain.fill"
+        }
+        switch digits[0] {
+        case 0, 1:
+            return isNight ? "moon.stars.fill" : "sun.max.fill"
+        case 2, 3:
+            return isNight ? "cloud.moon.fill" : "cloud.sun.fill"
+        default:
+            return "cloud.fill"
+        }
     }
     
     static func dayLabel(for date: Date?, index: Int) -> String {

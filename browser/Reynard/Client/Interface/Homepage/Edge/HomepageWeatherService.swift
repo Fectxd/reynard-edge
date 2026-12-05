@@ -58,8 +58,8 @@ final class HomepageWeatherService {
     static let shared = HomepageWeatherService()
     
     private enum Endpoint {
-        // Edge UI: same region & language as the news feed (Settings >
-        // Homepage > Feed); msn.cn for the China market, msn.com otherwise.
+        // Edge UI: market from the system language; msn.cn for the China
+        // market, msn.com otherwise.
         static func feed(market: String) -> String {
             let host = market == "zh-cn" ? "assets.msn.cn" : "assets.msn.com"
             return "https://\(host)/service/news/feed/pages/weblayout"
@@ -97,12 +97,10 @@ final class HomepageWeatherService {
         }
         
         isFetching = true
-        DispatchQueue.main.async { [weak self] in
-            HomepageFeedMarket.resolve(userAgent: Endpoint.userAgent) { market in
-                self?.market = market
-                self?.loadWeather(completion: completion)
-            }
-        }
+        // Edge UI: weather text follows the system language (nearest MSN
+        // market); the location comes from the request, not the market.
+        market = HomepageFeedMarket.systemMarket()
+        loadWeather(completion: completion)
     }
     
     private func loadWeather(completion: @escaping (HomepageWeatherSnapshot?) -> Void) {

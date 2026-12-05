@@ -138,6 +138,10 @@ enum HomepageFeedMarket {
     }
 
     /// Device language + region matched against MSN's markets.
+    static func systemMarket() -> String {
+        fallbackMarket()
+    }
+
     private static func fallbackMarket() -> String {
         let language = Locale.preferredLanguages.first?.lowercased() ?? "en-us"
         let region = Locale.current.regionCode?.lowercased() ?? ""
