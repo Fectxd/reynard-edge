@@ -124,7 +124,7 @@ final class UniversalLinkManager {
         "resource", "moz-extension", "view-source", "ws", "wss", "chrome", "",
     ]
     
-        func didCommitNavigation(in session: GeckoSession) {
+    func didCommitNavigation(in session: GeckoSession) {
         let sessionID = ObjectIdentifier(session)
         failedHandoffs = Set(failedHandoffs.filter { $0.session != sessionID })
     }

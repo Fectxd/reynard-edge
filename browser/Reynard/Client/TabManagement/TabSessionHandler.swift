@@ -12,10 +12,7 @@ import UIKit
 protocol TabSessionHandlerDelegate: AnyObject {
     func tabSessionHandler(_ handler: TabSessionHandler, didRequestContextMenuAt point: CGPoint, for element: ContextElement, in session: GeckoSession)
     func tabSessionHandler(_ handler: TabSessionHandler, didChangeFullscreen fullScreen: Bool, for session: GeckoSession)
-    func tabSessionHandler(_ handler: TabSessionHandler, didRequestDownload download: DownloadStore.PendingDownload)
-    func tabSessionHandler(_ handler: TabSessionHandler, shouldStartExternalResponse response: ExternalResponseInfo, for session: GeckoSession) async -> Bool
-    func tabSessionHandler(_ handler: TabSessionHandler, shouldContinueExternalResponseAt localFilePath: String, bytesReceived: Int64) -> Bool
-    func tabSessionHandler(_ handler: TabSessionHandler, didCompleteExternalResponseAt localFilePath: String, succeeded: Bool)
+    func tabSessionHandler(_ handler: TabSessionHandler, didReceiveExternalResponse response: WebResponse, for session: GeckoSession)
 }
 
 final class TabSessionHandler {
@@ -295,57 +292,15 @@ extension TabSessionHandler: ContentDelegate {
     
     func onCookieBannerHandled(session: GeckoSession) {}
     
-    func onExternalResponse(session: GeckoSession, response: ExternalResponseInfo) async -> Bool {
-        sessionManager.retainExternalResponse(for: session)
-        
-        let shouldStart = await delegate?.tabSessionHandler(
-            self,
-            shouldStartExternalResponse: response,
-            for: session
-        ) ?? false
-        
-        if !shouldStart {
-            sessionManager.releaseExternalResponse(for: session)
-        }
-        
-        return shouldStart
+    func onExternalResponse(session: GeckoSession, response: WebResponse) {
+        delegate?.tabSessionHandler(self, didReceiveExternalResponse: response, for: session)
     }
     
-    func onExternalResponseProgress(
-        session: GeckoSession,
-        localFilePath: String,
-        bytesReceived: Int64
-    ) -> Bool {
-        return delegate?.tabSessionHandler(
-            self,
-            shouldContinueExternalResponseAt: localFilePath,
-            bytesReceived: bytesReceived
-        ) ?? false
-    }
-    
-    func onExternalResponseComplete(session: GeckoSession, localFilePath: String, succeeded: Bool) {
-        delegate?.tabSessionHandler(
-            self,
-            didCompleteExternalResponseAt: localFilePath,
-            succeeded: succeeded
-        )
-        sessionManager.releaseExternalResponse(for: session)
-    }
-    
-    func onSavePdf(session: GeckoSession, request: SavePdfInfo) {
-        // Keep pdf.js edits/annotations: read the edited PDF from the page and
-        // offer Save (back to a file opened from Files) / Save As. Only if
-        // that fails, fall back to re-downloading the original URL.
-        Task { @MainActor [weak self] in
-            if await PdfSaveCoordinator.handle(session: session, request: request, window: session.engineView?.window) {
-                return
-            }
-            guard let self,
-                  let download = DownloadStore.shared.pendingDownload(from: request) else {
-                return
-            }
-            self.delegate?.tabSessionHandler(self, didRequestDownload: download)
-        }
+    func onSavePdf(session: GeckoSession, request: SavePdfInfo) async -> Bool {
+        // Edge UI: keep pdf.js edits/annotations and offer Save (back to a
+        // file opened from Files) / Save As. False lets the engine download
+        // the PDF instead.
+        return await PdfSaveCoordinator.handle(session: session, request: request, window: session.engineView?.window)
     }
 }
 

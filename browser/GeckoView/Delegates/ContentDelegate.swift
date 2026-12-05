@@ -33,73 +33,10 @@ public enum SlowScriptResponse {
     case resume
 }
 
-// MARK: - External Response Models
-
-public struct ExternalResponseHeader {
-    public let name: String
-    public let value: String
-}
-
-private enum ExternalResponseCommand: String {
-    case cancel = "GeckoView:ExternalResponseCancel"
-    case pause = "GeckoView:ExternalResponsePause"
-    case resume = "GeckoView:ExternalResponseResume"
-}
-
-public struct ExternalResponseInfo {
-    public let url: String
-    public let localFilePath: String
-    public let filename: String?
-    public let mimeType: String?
-    public let contentLength: Int64?
-    public let headers: [ExternalResponseHeader]
-    public let statusCode: Int
-    private let commandHandler: (ExternalResponseCommand) -> Void
-    
-    init?(session: GeckoSession, payload: [String: Any?]?) {
-        guard let url = payload?["url"] as? String,
-              let localFilePath = payload?["localFilePath"] as? String else {
-            return nil
-        }
-        
-        self.url = url
-        self.localFilePath = localFilePath
-        self.filename = payload?["filename"] as? String
-        self.mimeType = payload?["mimeType"] as? String
-        self.contentLength = PayloadValue.int64(payload?["contentLength"])
-        self.headers = (payload?["headers"] as? [[String: Any]])?.compactMap { header in
-            guard let name = PayloadValue.string(header["name"]),
-                  let value = PayloadValue.string(header["value"]) else {
-                return nil
-            }
-            return ExternalResponseHeader(name: name, value: value)
-        } ?? []
-        self.statusCode = PayloadValue.int(payload?["statusCode"]) ?? 0
-        self.commandHandler = { [weak session] command in
-            DispatchQueue.main.async { [weak session] in
-                session?.dispatcher.dispatch(
-                    type: command.rawValue,
-                    message: ["localFilePath": localFilePath]
-                )
-            }
-        }
-    }
-    
-    public func pause() {
-        commandHandler(.pause)
-    }
-    
-    public func resume() {
-        commandHandler(.resume)
-    }
-    
-    public func cancel() {
-        commandHandler(.cancel)
-    }
-}
-
 // MARK: - PDF Models
 
+/// Edge UI: a save from the pdf.js viewer. `url` is a blob: URL holding the
+/// PDF with the user's annotations and form edits.
 public struct SavePdfInfo {
     public let url: String
     public let filename: String?
@@ -129,10 +66,10 @@ public protocol ContentDelegate {
     func onShowDynamicToolbar(session: GeckoSession)
     func onCookieBannerDetected(session: GeckoSession)
     func onCookieBannerHandled(session: GeckoSession)
-    func onExternalResponse(session: GeckoSession, response: ExternalResponseInfo) async -> Bool
-    func onExternalResponseProgress(session: GeckoSession, localFilePath: String, bytesReceived: Int64) -> Bool
-    func onExternalResponseComplete(session: GeckoSession, localFilePath: String, succeeded: Bool)
-    func onSavePdf(session: GeckoSession, request: SavePdfInfo)
+    func onExternalResponse(session: GeckoSession, response: WebResponse)
+    /// Edge UI: return true to handle a pdf.js save in the app (Save / Save
+    /// As); false falls back to downloading the PDF.
+    func onSavePdf(session: GeckoSession, request: SavePdfInfo) async -> Bool
 }
 
 extension ContentDelegate {
@@ -156,10 +93,8 @@ extension ContentDelegate {
     public func onShowDynamicToolbar(session: GeckoSession) {}
     public func onCookieBannerDetected(session: GeckoSession) {}
     public func onCookieBannerHandled(session: GeckoSession) {}
-    public func onExternalResponse(session: GeckoSession, response: ExternalResponseInfo) async -> Bool { false }
-    public func onExternalResponseProgress(session: GeckoSession, localFilePath: String, bytesReceived: Int64) -> Bool { false }
-    public func onExternalResponseComplete(session: GeckoSession, localFilePath: String, succeeded: Bool) {}
-    public func onSavePdf(session: GeckoSession, request: SavePdfInfo) {}
+    public func onExternalResponse(session: GeckoSession, response: WebResponse) {}
+    public func onSavePdf(session: GeckoSession, request: SavePdfInfo) async -> Bool { false }
 }
 
 // MARK: - Content Events
@@ -172,8 +107,6 @@ enum ContentEvents: String, CaseIterable {
     case pageTitleChanged = "GeckoView:PageTitleChanged"
     case domWindowClose = "GeckoView:DOMWindowClose"
     case externalResponse = "GeckoView:ExternalResponse"
-    case externalResponseProgress = "GeckoView:ExternalResponseProgress"
-    case externalResponseComplete = "GeckoView:ExternalResponseComplete"
     case focusRequest = "GeckoView:FocusRequest"
     case fullscreenEnter = "GeckoView:FullScreenEnter"
     case fullscreenExit = "GeckoView:FullScreenExit"
@@ -260,33 +193,7 @@ func newContentHandler(_ session: GeckoSession) -> GeckoSessionHandler {
             return nil
             
         case .externalResponse:
-            guard let response = ExternalResponseInfo(session: session, payload: message) else {
-                return false
-            }
-            return await delegate?.onExternalResponse(
-                session: session,
-                response: response
-            ) ?? false
-            
-        case .externalResponseProgress:
-            guard let localFilePath = message?["localFilePath"] as? String else {
-                return false
-            }
-            return delegate?.onExternalResponseProgress(
-                session: session,
-                localFilePath: localFilePath,
-                bytesReceived: PayloadValue.int64(message?["bytesReceived"]) ?? 0
-            ) ?? false
-            
-        case .externalResponseComplete:
-            guard let localFilePath = message?["localFilePath"] as? String else {
-                return nil
-            }
-            delegate?.onExternalResponseComplete(
-                session: session,
-                localFilePath: localFilePath,
-                succeeded: message?["succeeded"] as? Bool ?? false
-            )
+            delegate?.onExternalResponse(session: session, response: WebResponse(response: message ?? [:]))
             return nil
             
         case .focusRequest:
@@ -356,14 +263,35 @@ func newContentHandler(_ session: GeckoSession) -> GeckoSessionHandler {
             return nil
             
         case .savePdf:
-            delegate?.onSavePdf(
+            if let url = message?["url"] as? String,
+               await delegate?.onSavePdf(
                 session: session,
                 request: SavePdfInfo(
-                    url: message?["url"] as? String ?? "",
+                    url: url,
                     filename: message?["filename"] as? String,
                     originalUrl: message?["originalUrl"] as? String
                 )
-            )
+               ) == true {
+                return nil
+            }
+            guard let url = message?["url"] as? String,
+                  let filename = message?["filename"] as? String,
+                  let originalUrl = message?["originalUrl"] as? String,
+                  let response = try? await GeckoWebExecutor.fetch(WebRequest(uri: url)) else {
+                throw GeckoHandlerError("Failed to create response")
+            }
+            
+            delegate?.onExternalResponse(session: session, response: WebResponse(response: [
+                "uri": originalUrl,
+                "statusCode": response.statusCode != 0 ? response.statusCode : 200,
+                "headers": [
+                    "Content-Type": "application/pdf",
+                    "Content-Disposition": "attachment; filename=\"\(filename)\"",
+                ],
+                "body": response.body,
+                "skipConfirmation": message?["skipConfirmation"] ?? nil,
+                "requestExternalApp": message?["requestExternalApp"] ?? nil,
+            ]))
             return nil
             
         case .onProductUrl:

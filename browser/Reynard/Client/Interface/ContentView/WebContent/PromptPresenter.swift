@@ -88,7 +88,7 @@ final class PromptPresenter: PromptPresenting {
     // MARK: - Basic Prompts
     
     private func presentAlert(request: AlertPromptRequest) async {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return
         }
         
@@ -107,7 +107,7 @@ final class PromptPresenter: PromptPresenting {
     }
     
     private func presentButton(request: ButtonPromptRequest) async -> PromptResponse? {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return nil
         }
         
@@ -148,7 +148,7 @@ final class PromptPresenter: PromptPresenting {
     }
     
     private func presentText(request: TextPromptRequest) async -> PromptResponse? {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return nil
         }
         
@@ -174,7 +174,7 @@ final class PromptPresenter: PromptPresenting {
     }
     
     private func presentAuth(request: AuthPromptRequest, session: GeckoSession) async -> PromptResponse? {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return nil
         }
         
@@ -246,7 +246,7 @@ final class PromptPresenter: PromptPresenting {
         username: String,
         password: String
     ) async -> (username: String, password: String)? {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return nil
         }
         
@@ -293,7 +293,7 @@ final class PromptPresenter: PromptPresenting {
         logins: [LoginRecord],
         title: String
     ) async -> AuthAccountChoice {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return .cancelled
         }
         
@@ -385,7 +385,7 @@ final class PromptPresenter: PromptPresenting {
     
     /// Yes/no confirmation used by both the HTTP-auth and web-form save flows.
     private func confirmSaveLogin(username: String, host: String) async -> Bool {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return false
         }
         
@@ -447,7 +447,7 @@ final class PromptPresenter: PromptPresenting {
     }
     
     private func presentBeforeUnload(request: BeforeUnloadPromptRequest) async -> PromptResponse? {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return nil
         }
         
@@ -473,7 +473,7 @@ final class PromptPresenter: PromptPresenting {
     }
     
     private func presentFolderUpload(request: FolderUploadPromptRequest) async -> PromptResponse? {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) else {
+        guard let presenter = await availablePresenter() else {
             return nil
         }
         
@@ -599,7 +599,7 @@ final class PromptPresenter: PromptPresenting {
         session: GeckoSession,
         request: SharePromptRequest
     ) async -> PromptResponse? {
-        guard let presenter = UIApplication.shared.topViewController(in: window()) as? BrowserViewController,
+        guard let presenter = await availablePresenter() as? BrowserViewController,
               let anchor = promptAnchor(for: request.anchor, session: session) else {
             return nil
         }
@@ -646,6 +646,19 @@ final class PromptPresenter: PromptPresenting {
     }
     
     // MARK: - Helpers
+    
+    private func availablePresenter() async -> UIViewController? {
+        var presenter = UIApplication.shared.topViewController(in: window())
+        while let transitionCoordinator = presenter?.transitionCoordinator {
+            await withCheckedContinuation { continuation in
+                transitionCoordinator.animate(alongsideTransition: nil) { _ in
+                    continuation.resume()
+                }
+            }
+            presenter = UIApplication.shared.topViewController(in: window())
+        }
+        return presenter
+    }
     
     private func buttonTitle(at index: Int, request: ButtonPromptRequest) -> String {
         let label = request.buttonTitles.indices.contains(index) ? request.buttonTitles[index] : ""

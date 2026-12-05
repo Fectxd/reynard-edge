@@ -22,9 +22,34 @@ import UIKit
 enum PdfSaveCoordinator {
     /// Returns false when the edited PDF could not be read, so the caller can
     /// fall back to the old download behaviour.
+    /// Reads the edited PDF (blob: URL from the viewer) through Gecko.
+    private static func pdfData(from url: URL) async -> Data? {
+        guard let response = try? await GeckoWebExecutor.fetch(WebRequest(uri: url.absoluteString)),
+              let stream = response.body else {
+            return nil
+        }
+        return await Task.detached(priority: .userInitiated) { () -> Data? in
+            stream.open()
+            defer { stream.close() }
+            var data = Data()
+            var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+            while true {
+                let count = stream.read(&buffer, maxLength: buffer.count)
+                if count < 0 {
+                    return nil
+                }
+                if count == 0 {
+                    break
+                }
+                data.append(buffer, count: count)
+            }
+            return data
+        }.value
+    }
+    
     static func handle(session: GeckoSession, request: SavePdfInfo, window: UIWindow?) async -> Bool {
         guard let blobURL = URL(string: request.url),
-              let data = try? await session.fetchImageData(from: blobURL),
+              let data = await pdfData(from: blobURL),
               !data.isEmpty,
               let presenter = UIApplication.shared.topViewController(for: window) else {
             return false

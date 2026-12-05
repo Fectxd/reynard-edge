@@ -177,7 +177,7 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
     // MARK: - Downloads
     
     private func reloadDownloads() {
-        let snapshot = DownloadStore.shared.currentSnapshot()
+        let snapshot = DownloadManager.shared.currentSnapshot()
         updateSearchHeaderVisibility(containsDownloads: !snapshot.items.isEmpty)
         
         let updatedSections = DownloadSection.make(from: matchingDownloads(from: snapshot.items))
@@ -472,14 +472,14 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
             var actions = [cancelAction]
             if item.state == .paused {
                 let resumeAction = UIContextualAction(style: .normal, title: NSLocalizedString("Resume", comment: "Download action")) { _, _, completion in
-                    DownloadStore.shared.resume(id: item.id)
+                    DownloadManager.shared.resume(id: item.id)
                     completion(true)
                 }
                 resumeAction.backgroundColor = .systemBlue
                 actions.append(resumeAction)
             } else if item.canPause {
                 let pauseAction = UIContextualAction(style: .normal, title: NSLocalizedString("Pause", comment: "Download action")) { _, _, completion in
-                    DownloadStore.shared.pause(id: item.id)
+                    DownloadManager.shared.pause(id: item.id)
                     completion(true)
                 }
                 pauseAction.backgroundColor = .systemOrange
@@ -496,14 +496,15 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
                 completion(true)
             }
             
-            if item.state == .failed || item.state == .cancelled {
-                let retryAction = UIContextualAction(style: .normal, title: NSLocalizedString("edge.retry", comment: "")) { _, _, completion in
-                    DownloadStore.shared.retry(id: item.id)
+            if item.state == .failed {
+                let tryAgainAction = UIContextualAction(style: .normal, title: NSLocalizedString("Try Again", comment: "Download action")) { _, _, completion in
+                    DownloadManager.shared.retry(id: item.id)
                     completion(true)
                 }
-                retryAction.backgroundColor = .systemBlue
-                let configuration = UISwipeActionsConfiguration(actions: [deleteAction, retryAction])
-                configuration.performsFirstActionWithFullSwipe = false
+                tryAgainAction.backgroundColor = .systemBlue
+                
+                let configuration = UISwipeActionsConfiguration(actions: [deleteAction, tryAgainAction])
+                configuration.performsFirstActionWithFullSwipe = true
                 return configuration
             }
             
@@ -524,13 +525,13 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
             }
             shareAction.backgroundColor = .systemGreen
             
-            let openAction = UIContextualAction(style: .normal, title: NSLocalizedString("Open in\nFiles", comment: "Line break intentional")) { [weak self] _, _, completion in
-                guard let self else {
+            let openAction = UIContextualAction(style: .normal, title: NSLocalizedString("Open in\nFiles", comment: "Line break intentional")) { _, _, completion in
+                guard let fileURL = item.fileURL else {
                     completion(false)
                     return
                 }
                 
-                self.revealInFiles(item)
+                LibrarySharedUtils.revealInFiles(fileURL)
                 completion(true)
             }
             openAction.backgroundColor = .systemBlue
@@ -548,7 +549,7 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
         
         tableView.deselectRow(at: indexPath, animated: true)
         
-        if item.state == .failed || item.state == .cancelled {
+        if item.state == .failed {
             // Tapping a failed download offers to retry it.
             confirmRetryDownload(item, from: indexPath)
             return
@@ -612,12 +613,12 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
     
     private func confirmRetryDownload(_ item: DownloadItemSnapshot, from indexPath: IndexPath) {
         let alert = UIAlertController(
-            title: item.state == .failed ? NSLocalizedString("Download Failed", comment: "") : NSLocalizedString("edge.download-canceled", comment: ""),
+            title: NSLocalizedString("Download Failed", comment: ""),
             message: item.fileName,
             preferredStyle: .actionSheet
         )
-        alert.addAction(UIAlertAction(title: NSLocalizedString("edge.retry", comment: ""), style: .default) { _ in
-            DownloadStore.shared.retry(id: item.id)
+        alert.addAction(UIAlertAction(title: NSLocalizedString("Try Again", comment: "Download action"), style: .default) { _ in
+            DownloadManager.shared.retry(id: item.id)
         })
         alert.addAction(UIAlertAction(title: NSLocalizedString("Delete", comment: ""), style: .destructive) { _ in
             DownloadStore.shared.removeDownload(id: item.id)
@@ -681,7 +682,7 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
                     completion(false)
                 },
                 AlertPresenter.Button(title: NSLocalizedString("Cancel Download", comment: ""), style: .destructive) {
-                    DownloadStore.shared.cancel(id: item.id)
+                    DownloadManager.shared.cancel(id: item.id)
                     completion(true)
                 },
             ]
@@ -699,24 +700,5 @@ final class DownloadsViewController: UIViewController, UITableViewDataSource, UI
             popover.sourceRect = tableView.rectForRow(at: indexPath)
         }
         present(sheet, animated: true)
-    }
-    
-    private func revealInFiles(_ item: DownloadItemSnapshot) {
-        guard let fileURL = item.fileURL else {
-            return
-        }
-        
-        var filePath = fileURL.path
-        
-        if filePath.hasPrefix("/var/") {
-            filePath = "/private" + filePath
-        }
-        
-        let encodedPath = filePath.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
-        guard let filesURL = URL(string: "shareddocuments://\(encodedPath)") else {
-            return
-        }
-        
-        UIApplication.shared.open(filesURL, options: [:], completionHandler: nil)
     }
 }
