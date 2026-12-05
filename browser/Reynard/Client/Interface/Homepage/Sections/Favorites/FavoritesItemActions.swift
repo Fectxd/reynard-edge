@@ -78,6 +78,12 @@ extension FavoritesSectionViewController: UIContextMenuInteractionDelegate {
             return nil
         }
         
+        return favoriteMenuConfiguration(for: item, anchorView: anchorView)
+    }
+    
+    /// The favourite's menu; shared by the collection view's context menu
+    /// (Edge UI) and the interaction-based presentation.
+    func favoriteMenuConfiguration(for item: BookmarkContentSnapshot, anchorView: UIView) -> UIContextMenuConfiguration? {
         switch item {
         case let .bookmark(bookmark):
             return FavoritesItemActions.configuration(

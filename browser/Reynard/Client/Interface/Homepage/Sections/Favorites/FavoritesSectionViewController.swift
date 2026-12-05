@@ -109,6 +109,12 @@ final class FavoritesSectionViewController: UIViewController {
         collectionView.isScrollEnabled = false
         collectionView.dataSource = self
         collectionView.delegate = self
+        // Edge UI: system drag & drop + context menu, like the tab strip: a
+        // long press shows the menu, and moving the finger from there
+        // dismisses it and drags the favourite (no second long press).
+        collectionView.dragDelegate = self
+        collectionView.dropDelegate = self
+        collectionView.dragInteractionEnabled = true
         collectionView.register(
             FavoriteSiteCollectionViewCell.self,
             forCellWithReuseIdentifier: FavoriteSiteCollectionViewCell.reuseIdentifier
@@ -245,22 +251,9 @@ final class FavoritesSectionViewController: UIViewController {
     }
     
     private func configureGestures() {
-        let reorderGesture = UILongPressGestureRecognizer(target: self, action: #selector(handleReorderLongPress(_:)))
-        reorderGesture.minimumPressDuration = UX.reorderMinimumPressDuration
-        reorderGesture.delegate = self
-        collectionView.addGestureRecognizer(reorderGesture)
-        
-        if #available(iOS 13.4, *) {
-            let pointerDragGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePointerDrag(_:)))
-            pointerDragGesture.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
-            pointerDragGesture.delegate = self
-            collectionView.addGestureRecognizer(pointerDragGesture)
-            
-            let secondaryClickGesture = UITapGestureRecognizer(target: self, action: #selector(handleSecondaryClick(_:)))
-            secondaryClickGesture.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
-            secondaryClickGesture.buttonMaskRequired = .secondary
-            collectionView.addGestureRecognizer(secondaryClickGesture)
-        }
+        // Edge UI: reordering and the context menu (long press, secondary
+        // click) come from the collection view's drag & drop and context
+        // menu support; see the drag / drop delegates below.
     }
     
     private func observeBookmarks() {
@@ -835,5 +828,127 @@ private extension BookmarkContentSnapshot {
         case let .folder(folder):
             return folder.guid
         }
+    }
+}
+
+// MARK: - Edge UI: context menu + drag & drop
+
+extension FavoritesSectionViewController: UICollectionViewDragDelegate, UICollectionViewDropDelegate {
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfigurationForItemAt indexPath: IndexPath,
+        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard let item = favoriteItem(at: indexPath),
+              let cell = collectionView.cellForItem(at: indexPath) else {
+            return nil
+        }
+        return favoriteMenuConfiguration(for: item, anchorView: contextMenuAnchorView(for: cell))
+    }
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
+    ) -> UITargetedPreview? {
+        return favoriteTargetedPreview(for: configuration)
+    }
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
+    ) -> UITargetedPreview? {
+        return favoriteTargetedPreview(for: configuration)
+    }
+    
+    private func favoriteTargetedPreview(for configuration: UIContextMenuConfiguration) -> UITargetedPreview? {
+        guard let guid = configuration.identifier as? String,
+              let index = displayedFavoriteItems.firstIndex(where: { $0.guid == guid }),
+              let cell = collectionView.cellForItem(at: IndexPath(item: index, section: 0)) else {
+            return nil
+        }
+        let anchorView = contextMenuAnchorView(for: cell)
+        let parameters = UIPreviewParameters()
+        parameters.backgroundColor = .clear
+        parameters.visiblePath = UIBezierPath(roundedRect: anchorView.bounds, cornerRadius: 12)
+        return UITargetedPreview(view: anchorView, parameters: parameters)
+    }
+    
+    // Drag
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        itemsForBeginning session: UIDragSession,
+        at indexPath: IndexPath
+    ) -> [UIDragItem] {
+        guard let item = favoriteItem(at: indexPath) else {
+            return []
+        }
+        let dragItem = UIDragItem(itemProvider: NSItemProvider())
+        dragItem.localObject = item.guid
+        return [dragItem]
+    }
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        dragPreviewParametersForItemAt indexPath: IndexPath
+    ) -> UIDragPreviewParameters? {
+        guard let cell = collectionView.cellForItem(at: indexPath) else {
+            return nil
+        }
+        let anchorView = contextMenuAnchorView(for: cell)
+        let parameters = UIDragPreviewParameters()
+        parameters.backgroundColor = .clear
+        parameters.visiblePath = UIBezierPath(
+            roundedRect: anchorView.convert(anchorView.bounds, to: cell),
+            cornerRadius: 12
+        )
+        return parameters
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, dragSessionIsRestrictedToDraggingApplication session: UIDragSession) -> Bool {
+        return true
+    }
+    
+    // Drop (reorder within the favourites only)
+    
+    func collectionView(_ collectionView: UICollectionView, canHandle session: UIDropSession) -> Bool {
+        return session.localDragSession?.items.first?.localObject is String
+    }
+    
+    func collectionView(
+        _ collectionView: UICollectionView,
+        dropSessionDidUpdate session: UIDropSession,
+        withDestinationIndexPath destinationIndexPath: IndexPath?
+    ) -> UICollectionViewDropProposal {
+        guard collectionView.hasActiveDrag,
+              session.localDragSession?.items.first?.localObject is String else {
+            return UICollectionViewDropProposal(operation: .forbidden)
+        }
+        return UICollectionViewDropProposal(operation: .move, intent: .insertAtDestinationIndexPath)
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, performDropWith coordinator: UICollectionViewDropCoordinator) {
+        guard let item = coordinator.items.first,
+              let sourceIndexPath = item.sourceIndexPath,
+              displayedFavoriteItems.indices.contains(sourceIndexPath.item),
+              !displayedFavoriteItems.isEmpty else {
+            return
+        }
+        let proposed = coordinator.destinationIndexPath?.item ?? displayedFavoriteItems.count - 1
+        // The "+" tile always stays last.
+        let destinationIndex = min(max(proposed, 0), displayedFavoriteItems.count - 1)
+        let destinationIndexPath = IndexPath(item: destinationIndex, section: 0)
+        if destinationIndex != sourceIndexPath.item {
+            let favoriteItem = displayedFavoriteItems.remove(at: sourceIndexPath.item)
+            displayedFavoriteItems.insert(favoriteItem, at: destinationIndex)
+            collectionView.performBatchUpdates {
+                collectionView.moveItem(at: sourceIndexPath, to: destinationIndexPath)
+            }
+            if let favoritesFolderGUID,
+               !bookmarkStore.moveBookmarkItem(guid: favoriteItem.guid, to: destinationIndex, in: favoritesFolderGUID) {
+                reloadFavorites()
+            }
+        }
+        coordinator.drop(item.dragItem, toItemAt: destinationIndexPath)
     }
 }

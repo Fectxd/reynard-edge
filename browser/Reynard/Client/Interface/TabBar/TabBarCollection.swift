@@ -651,10 +651,7 @@ extension TabBarCollection: UICollectionViewDragDelegate {
     }
     
     func collectionView(_ collectionView: UICollectionView, dragSessionDidEnd session: UIDragSession) {
-        isShowingDragPlaceholder = false
-        for case let cell as TabBarCell in visibleCells {
-            cell.setDragPlaceholder(false)
-        }
+        showDraggedTabAgain()
         dragSourceIndex = nil
         dragDestinationIndex = nil
         clipsToBounds = true
@@ -715,6 +712,19 @@ extension TabBarCollection: UICollectionViewDropDelegate {
             tabBar?.requestMoveTab(from: sourceIndexPath.item, to: destinationItem)
             moveItem(at: sourceIndexPath, to: destinationIndexPath)
         }
-        coordinator.drop(item.dragItem, toItemAt: destinationIndexPath)
+        // Edge UI: show the tab again as soon as the drop animation lands,
+        // not when the system ends the whole drag session (that can come
+        // about a second later and left the slot empty meanwhile).
+        let animator = coordinator.drop(item.dragItem, toItemAt: destinationIndexPath)
+        animator.addCompletion { [weak self] _ in
+            self?.showDraggedTabAgain()
+        }
+    }
+    
+    private func showDraggedTabAgain() {
+        isShowingDragPlaceholder = false
+        for case let cell as TabBarCell in visibleCells {
+            cell.setDragPlaceholder(false)
+        }
     }
 }

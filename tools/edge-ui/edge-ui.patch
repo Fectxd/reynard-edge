@@ -10023,8 +10023,25 @@ index 455c732e..0ed577c0 100644
          let y = FavoritesLayoutMetrics.shadowPadding + CGFloat(row) * (metrics.itemSize.height + metrics.lineSpacing)
          return CGRect(origin: CGPoint(x: x, y: y), size: metrics.itemSize)
      }
+diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesItemActions.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesItemActions.swift
+index 751cb9ef..5dd0badb 100644
+--- a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesItemActions.swift
++++ b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesItemActions.swift
+@@ -78,6 +78,12 @@ extension FavoritesSectionViewController: UIContextMenuInteractionDelegate {
+             return nil
+         }
+         
++        return favoriteMenuConfiguration(for: item, anchorView: anchorView)
++    }
++    
++    /// The favourite's menu; shared by the collection view's context menu
++    /// (Edge UI) and the interaction-based presentation.
++    func favoriteMenuConfiguration(for item: BookmarkContentSnapshot, anchorView: UIView) -> UIContextMenuConfiguration? {
+         switch item {
+         case let .bookmark(bookmark):
+             return FavoritesItemActions.configuration(
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesSectionViewController.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesSectionViewController.swift
-index 83543bc8..90827c1c 100644
+index 83543bc8..8fded940 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesSectionViewController.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesSectionViewController.swift
 @@ -51,7 +51,7 @@ final class FavoritesSectionViewController: UIViewController {
@@ -10073,7 +10090,20 @@ index 83543bc8..90827c1c 100644
      private lazy var collectionView: UICollectionView = {
          let collectionView = UICollectionView(frame: .zero, collectionViewLayout: collectionLayout)
          collectionView.translatesAutoresizingMaskIntoConstraints = false
-@@ -87,6 +117,10 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -79,6 +109,12 @@ final class FavoritesSectionViewController: UIViewController {
+         collectionView.isScrollEnabled = false
+         collectionView.dataSource = self
+         collectionView.delegate = self
++        // Edge UI: system drag & drop + context menu, like the tab strip: a
++        // long press shows the menu, and moving the finger from there
++        // dismisses it and drags the favourite (no second long press).
++        collectionView.dragDelegate = self
++        collectionView.dropDelegate = self
++        collectionView.dragInteractionEnabled = true
+         collectionView.register(
+             FavoriteSiteCollectionViewCell.self,
+             forCellWithReuseIdentifier: FavoriteSiteCollectionViewCell.reuseIdentifier
+@@ -87,6 +123,10 @@ final class FavoritesSectionViewController: UIViewController {
              FavoriteFolderCollectionViewCell.self,
              forCellWithReuseIdentifier: FavoriteFolderCollectionViewCell.reuseIdentifier
          )
@@ -10084,7 +10114,7 @@ index 83543bc8..90827c1c 100644
          return collectionView
      }()
      
-@@ -133,6 +167,31 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -133,6 +173,31 @@ final class FavoritesSectionViewController: UIViewController {
          applyFavoriteItemLimit()
      }
      
@@ -10116,7 +10146,33 @@ index 83543bc8..90827c1c 100644
      // MARK: - Configuration
      
      private func configureAppearance() {
-@@ -242,13 +301,14 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -186,22 +251,9 @@ final class FavoritesSectionViewController: UIViewController {
+     }
+     
+     private func configureGestures() {
+-        let reorderGesture = UILongPressGestureRecognizer(target: self, action: #selector(handleReorderLongPress(_:)))
+-        reorderGesture.minimumPressDuration = UX.reorderMinimumPressDuration
+-        reorderGesture.delegate = self
+-        collectionView.addGestureRecognizer(reorderGesture)
+-        
+-        if #available(iOS 13.4, *) {
+-            let pointerDragGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePointerDrag(_:)))
+-            pointerDragGesture.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
+-            pointerDragGesture.delegate = self
+-            collectionView.addGestureRecognizer(pointerDragGesture)
+-            
+-            let secondaryClickGesture = UITapGestureRecognizer(target: self, action: #selector(handleSecondaryClick(_:)))
+-            secondaryClickGesture.allowedTouchTypes = [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
+-            secondaryClickGesture.buttonMaskRequired = .secondary
+-            collectionView.addGestureRecognizer(secondaryClickGesture)
+-        }
++        // Edge UI: reordering and the context menu (long press, secondary
++        // click) come from the collection view's drag & drop and context
++        // menu support; see the drag / drop delegates below.
+     }
+     
+     private func observeBookmarks() {
+@@ -242,13 +294,14 @@ final class FavoritesSectionViewController: UIViewController {
          displayedFavoriteItems = currentFavoriteItems()
          updateShowAllButton()
          collectionView.reloadData()
@@ -10133,7 +10189,7 @@ index 83543bc8..90827c1c 100644
              return allFavoriteItems
          }
          
-@@ -260,7 +320,7 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -260,7 +313,7 @@ final class FavoritesSectionViewController: UIViewController {
      }
      
      private var hasExpandableFavorites: Bool {
@@ -10142,7 +10198,7 @@ index 83543bc8..90827c1c 100644
              return false
          }
          
-@@ -333,6 +393,22 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -333,6 +386,22 @@ final class FavoritesSectionViewController: UIViewController {
      
      // MARK: - Layout
      
@@ -10165,7 +10221,7 @@ index 83543bc8..90827c1c 100644
      private func invalidateFavoriteLayout() {
          lastLaidOutWidth = -1
          UIView.performWithoutAnimation {
-@@ -359,7 +435,7 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -359,7 +428,7 @@ final class FavoritesSectionViewController: UIViewController {
              collectionLayout.metrics = metrics
          }
          
@@ -10174,7 +10230,7 @@ index 83543bc8..90827c1c 100644
          let rowCount = Int(ceil(CGFloat(displayedItemCount) / CGFloat(metrics.columnCount)))
          let contentHeight = metrics.contentHeight(rowCount: rowCount)
          guard abs((collectionHeightConstraint?.constant ?? 0) - contentHeight) > 0.5 else {
-@@ -452,6 +528,7 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -452,6 +521,7 @@ final class FavoritesSectionViewController: UIViewController {
              let translation = gestureRecognizer.translation(in: collectionView)
              let startLocation = CGPoint(x: location.x - translation.x, y: location.y - translation.y)
              guard let indexPath = collectionView.indexPathForItem(at: startLocation),
@@ -10182,7 +10238,7 @@ index 83543bc8..90827c1c 100644
                    let cell = collectionView.cellForItem(at: indexPath),
                    collectionView.beginInteractiveMovementForItem(at: indexPath) else {
                  return
-@@ -477,6 +554,7 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -477,6 +547,7 @@ final class FavoritesSectionViewController: UIViewController {
      @objc private func handleSecondaryClick(_ gestureRecognizer: UITapGestureRecognizer) {
          let location = gestureRecognizer.location(in: collectionView)
          guard let indexPath = collectionView.indexPathForItem(at: location),
@@ -10190,7 +10246,7 @@ index 83543bc8..90827c1c 100644
                let cell = collectionView.cellForItem(at: indexPath) else {
              return
          }
-@@ -490,6 +568,7 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -490,6 +561,7 @@ final class FavoritesSectionViewController: UIViewController {
          switch gestureRecognizer.state {
          case .began:
              guard let indexPath = collectionView.indexPathForItem(at: pressLocation),
@@ -10198,7 +10254,7 @@ index 83543bc8..90827c1c 100644
                    let cell = collectionView.cellForItem(at: indexPath) else {
                  return
              }
-@@ -620,10 +699,19 @@ final class FavoritesSectionViewController: UIViewController {
+@@ -620,10 +692,19 @@ final class FavoritesSectionViewController: UIViewController {
  
  extension FavoritesSectionViewController: UICollectionViewDataSource, UICollectionViewDelegate {
      func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -10219,7 +10275,7 @@ index 83543bc8..90827c1c 100644
          switch displayedFavoriteItems[indexPath.item] {
          case let .bookmark(bookmark):
              let cell = collectionView.dequeueReusableCell(
-@@ -651,6 +739,10 @@ extension FavoritesSectionViewController: UICollectionViewDataSource, UICollecti
+@@ -651,6 +732,10 @@ extension FavoritesSectionViewController: UICollectionViewDataSource, UICollecti
      }
      
      func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -10230,7 +10286,7 @@ index 83543bc8..90827c1c 100644
          guard displayedFavoriteItems.indices.contains(indexPath.item) else {
              return
          }
-@@ -667,6 +759,19 @@ extension FavoritesSectionViewController: UICollectionViewDataSource, UICollecti
+@@ -667,6 +752,19 @@ extension FavoritesSectionViewController: UICollectionViewDataSource, UICollecti
          return displayedFavoriteItems.indices.contains(indexPath.item)
      }
      
@@ -10250,6 +10306,132 @@ index 83543bc8..90827c1c 100644
      func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
          guard displayedFavoriteItems.indices.contains(sourceIndexPath.item) else {
              reloadFavorites()
+@@ -732,3 +830,125 @@ private extension BookmarkContentSnapshot {
+         }
+     }
+ }
++
++// MARK: - Edge UI: context menu + drag & drop
++
++extension FavoritesSectionViewController: UICollectionViewDragDelegate, UICollectionViewDropDelegate {
++    func collectionView(
++        _ collectionView: UICollectionView,
++        contextMenuConfigurationForItemAt indexPath: IndexPath,
++        point: CGPoint
++    ) -> UIContextMenuConfiguration? {
++        guard let item = favoriteItem(at: indexPath),
++              let cell = collectionView.cellForItem(at: indexPath) else {
++            return nil
++        }
++        return favoriteMenuConfiguration(for: item, anchorView: contextMenuAnchorView(for: cell))
++    }
++    
++    func collectionView(
++        _ collectionView: UICollectionView,
++        previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
++    ) -> UITargetedPreview? {
++        return favoriteTargetedPreview(for: configuration)
++    }
++    
++    func collectionView(
++        _ collectionView: UICollectionView,
++        previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
++    ) -> UITargetedPreview? {
++        return favoriteTargetedPreview(for: configuration)
++    }
++    
++    private func favoriteTargetedPreview(for configuration: UIContextMenuConfiguration) -> UITargetedPreview? {
++        guard let guid = configuration.identifier as? String,
++              let index = displayedFavoriteItems.firstIndex(where: { $0.guid == guid }),
++              let cell = collectionView.cellForItem(at: IndexPath(item: index, section: 0)) else {
++            return nil
++        }
++        let anchorView = contextMenuAnchorView(for: cell)
++        let parameters = UIPreviewParameters()
++        parameters.backgroundColor = .clear
++        parameters.visiblePath = UIBezierPath(roundedRect: anchorView.bounds, cornerRadius: 12)
++        return UITargetedPreview(view: anchorView, parameters: parameters)
++    }
++    
++    // Drag
++    
++    func collectionView(
++        _ collectionView: UICollectionView,
++        itemsForBeginning session: UIDragSession,
++        at indexPath: IndexPath
++    ) -> [UIDragItem] {
++        guard let item = favoriteItem(at: indexPath) else {
++            return []
++        }
++        let dragItem = UIDragItem(itemProvider: NSItemProvider())
++        dragItem.localObject = item.guid
++        return [dragItem]
++    }
++    
++    func collectionView(
++        _ collectionView: UICollectionView,
++        dragPreviewParametersForItemAt indexPath: IndexPath
++    ) -> UIDragPreviewParameters? {
++        guard let cell = collectionView.cellForItem(at: indexPath) else {
++            return nil
++        }
++        let anchorView = contextMenuAnchorView(for: cell)
++        let parameters = UIDragPreviewParameters()
++        parameters.backgroundColor = .clear
++        parameters.visiblePath = UIBezierPath(
++            roundedRect: anchorView.convert(anchorView.bounds, to: cell),
++            cornerRadius: 12
++        )
++        return parameters
++    }
++    
++    func collectionView(_ collectionView: UICollectionView, dragSessionIsRestrictedToDraggingApplication session: UIDragSession) -> Bool {
++        return true
++    }
++    
++    // Drop (reorder within the favourites only)
++    
++    func collectionView(_ collectionView: UICollectionView, canHandle session: UIDropSession) -> Bool {
++        return session.localDragSession?.items.first?.localObject is String
++    }
++    
++    func collectionView(
++        _ collectionView: UICollectionView,
++        dropSessionDidUpdate session: UIDropSession,
++        withDestinationIndexPath destinationIndexPath: IndexPath?
++    ) -> UICollectionViewDropProposal {
++        guard collectionView.hasActiveDrag,
++              session.localDragSession?.items.first?.localObject is String else {
++            return UICollectionViewDropProposal(operation: .forbidden)
++        }
++        return UICollectionViewDropProposal(operation: .move, intent: .insertAtDestinationIndexPath)
++    }
++    
++    func collectionView(_ collectionView: UICollectionView, performDropWith coordinator: UICollectionViewDropCoordinator) {
++        guard let item = coordinator.items.first,
++              let sourceIndexPath = item.sourceIndexPath,
++              displayedFavoriteItems.indices.contains(sourceIndexPath.item),
++              !displayedFavoriteItems.isEmpty else {
++            return
++        }
++        let proposed = coordinator.destinationIndexPath?.item ?? displayedFavoriteItems.count - 1
++        // The "+" tile always stays last.
++        let destinationIndex = min(max(proposed, 0), displayedFavoriteItems.count - 1)
++        let destinationIndexPath = IndexPath(item: destinationIndex, section: 0)
++        if destinationIndex != sourceIndexPath.item {
++            let favoriteItem = displayedFavoriteItems.remove(at: sourceIndexPath.item)
++            displayedFavoriteItems.insert(favoriteItem, at: destinationIndex)
++            collectionView.performBatchUpdates {
++                collectionView.moveItem(at: sourceIndexPath, to: destinationIndexPath)
++            }
++            if let favoritesFolderGUID,
++               !bookmarkStore.moveBookmarkItem(guid: favoriteItem.guid, to: destinationIndex, in: favoritesFolderGUID) {
++                reloadFavorites()
++            }
++        }
++        coordinator.drop(item.dragItem, toItemAt: destinationIndexPath)
++    }
++}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift b/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift
 index 28377e6f..19076b89 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift
@@ -12576,7 +12758,7 @@ index fc151d7e..28409640 100644
          tabContentView.layer.borderColor = UIColor.separator.withAlphaComponent(0.2).cgColor
      }
 diff --git a/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift b/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
-index 910ae183..531f9c65 100644
+index 910ae183..b4c735fd 100644
 --- a/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
 +++ b/browser/Reynard/Client/Interface/TabBar/TabBarCollection.swift
 @@ -32,7 +32,7 @@ private final class TabBarCollectionLayout: UICollectionViewFlowLayout {
@@ -13033,7 +13215,7 @@ index 910ae183..531f9c65 100644
          return [UIDragItem(tab: tab)]
      }
      
-@@ -493,11 +637,28 @@ extension TabBarCollection: UICollectionViewDragDelegate {
+@@ -493,11 +637,25 @@ extension TabBarCollection: UICollectionViewDragDelegate {
          return parameters
      }
      
@@ -13055,10 +13237,7 @@ index 910ae183..531f9c65 100644
 +    }
 +    
 +    func collectionView(_ collectionView: UICollectionView, dragSessionDidEnd session: UIDragSession) {
-+        isShowingDragPlaceholder = false
-+        for case let cell as TabBarCell in visibleCells {
-+            cell.setDragPlaceholder(false)
-+        }
++        showDraggedTabAgain()
 +        dragSourceIndex = nil
 +        dragDestinationIndex = nil
 +        clipsToBounds = true
@@ -13066,7 +13245,7 @@ index 910ae183..531f9c65 100644
          updateLayout()
          refreshVisibleTabs()
      }
-@@ -514,9 +675,25 @@ extension TabBarCollection: UICollectionViewDropDelegate {
+@@ -514,9 +672,25 @@ extension TabBarCollection: UICollectionViewDropDelegate {
              return UICollectionViewDropProposal(operation: .forbidden)
          }
          
@@ -13092,7 +13271,7 @@ index 910ae183..531f9c65 100644
      func collectionView(_ collectionView: UICollectionView, performDropWith coordinator: UICollectionViewDropCoordinator) {
          guard let item = coordinator.items.first,
                let tab = item.dragItem.draggedTab,
-@@ -524,6 +701,9 @@ extension TabBarCollection: UICollectionViewDropDelegate {
+@@ -524,6 +698,9 @@ extension TabBarCollection: UICollectionViewDropDelegate {
              return
          }
          
@@ -13102,7 +13281,7 @@ index 910ae183..531f9c65 100644
          guard let sourceIndexPath = item.sourceIndexPath else {
              tabBar?.requestMoveTab(tab, to: coordinator.destinationIndexPath?.item ?? tabCount)
              return
-@@ -535,23 +715,6 @@ extension TabBarCollection: UICollectionViewDropDelegate {
+@@ -535,23 +712,19 @@ extension TabBarCollection: UICollectionViewDropDelegate {
              tabBar?.requestMoveTab(from: sourceIndexPath.item, to: destinationItem)
              moveItem(at: sourceIndexPath, to: destinationIndexPath)
          }
@@ -13112,9 +13291,15 @@ index 910ae183..531f9c65 100644
 -            self?.isSettlingDrop = false
 -            self?.clipsToBounds = true
 -            self?.tabBar?.clipsToBounds = true
--        }
--    }
--    
++        // Edge UI: show the tab again as soon as the drop animation lands,
++        // not when the system ends the whole drag session (that can come
++        // about a second later and left the slot empty meanwhile).
++        let animator = coordinator.drop(item.dragItem, toItemAt: destinationIndexPath)
++        animator.addCompletion { [weak self] _ in
++            self?.showDraggedTabAgain()
+         }
+     }
+     
 -    func collectionView(
 -        _ collectionView: UICollectionView,
 -        dropPreviewParametersForItemAt indexPath: IndexPath
@@ -13122,9 +13307,12 @@ index 910ae183..531f9c65 100644
 -        let parameters = self.collectionView(collectionView, dragPreviewParametersForItemAt: indexPath)
 -        if #available(iOS 14.0, *) {
 -            parameters?.shadowPath = UIBezierPath()
--        }
++    private func showDraggedTabAgain() {
++        isShowingDragPlaceholder = false
++        for case let cell as TabBarCell in visibleCells {
++            cell.setDragPlaceholder(false)
+         }
 -        return parameters
-+        coordinator.drop(item.dragItem, toItemAt: destinationIndexPath)
      }
  }
 diff --git a/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift b/browser/Reynard/Client/Interface/TabOverview/TabOverviewCollection.swift
