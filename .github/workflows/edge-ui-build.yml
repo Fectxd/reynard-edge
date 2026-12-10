@@ -138,7 +138,7 @@ jobs:
           # Pinned to the upstream commit edge-ui was last merged with, so an
           # upstream refactor can't break pushes before it has been merged.
           # Bump this together with each upstream merge.
-          UPSTREAM_REF: ${{ inputs.upstream_ref || 'a48d085e755c8df21f799e6d94f87dd05d69639a' }}
+          UPSTREAM_REF: ${{ inputs.upstream_ref || '7063f96d25efaf358430a7ef924a6cdb5afcf0e3' }}
 
       # Reset browser/, engine/ and patches/ to the upstream revision and replay
       # tools/edge-ui on top. This proves on every build that the customisation
@@ -159,15 +159,14 @@ jobs:
         run: |
           # --overwrite: Intel images ship a Python whose /usr/local/bin links
           # would otherwise make `brew link` fail.
-          brew install --overwrite python@3.12 lld cbindgen llvm
-          echo "$(brew --prefix python@3.12)/libexec/bin" >> "$GITHUB_PATH"
+          brew install --overwrite python@3.14 lld cbindgen llvm
+          echo "$(brew --prefix python@3.14)/libexec/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
 
       - name: Initialize submodules
         run: |
           git submodule sync --recursive
-          git submodule update --init --recursive support/idevice
           git submodule update --init --depth 1 engine/firefox
 
       - name: Update Gecko source
@@ -208,16 +207,6 @@ jobs:
           key: edgeui-buildcache-gecko-deps-${{ matrix.variant }}-${{ runner.arch }}-${{ steps.rust_toolchain.outputs.hash }}-${{ hashFiles('engine/release.txt') }}
           restore-keys: |
             edgeui-buildcache-gecko-deps-${{ matrix.variant }}-${{ runner.arch }}-${{ steps.rust_toolchain.outputs.hash }}-
-
-      - name: Restore idevice build cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            support/idevice/target
-            browser/Reynard/JIT/RPPairing/libidevice_ffi.a
-          key: edgeui-buildcache-idevice-${{ runner.arch }}-${{ steps.rust_toolchain.outputs.hash }}-${{ hashFiles('support/idevice/Cargo.lock', 'support/idevice/Cargo.toml', 'tools/development/build-idevice.sh') }}
-          restore-keys: |
-            edgeui-buildcache-idevice-${{ runner.arch }}-${{ steps.rust_toolchain.outputs.hash }}-
 
       - name: Set up sccache
         uses: mozilla-actions/sccache-action@v0.0.11
@@ -386,8 +375,8 @@ jobs:
           echo "::error::Gecko build did not finish (timed out or failed). Progress was cached: re-run this workflow to continue from where it stopped."
           exit 1
 
-      - name: Build idevice support library
-        run: ./tools/development/build-idevice.sh
+      - name: Build dependencies
+        run: ./tools/development/build-deps.sh
 
       - name: Install packaging dependencies
         run: brew install ldid
