@@ -187,10 +187,10 @@ index 30e447ab..5c8ddee3 100644
 +    }
  }
 diff --git a/browser/GeckoView/Runtime/GeckoRuntime.swift b/browser/GeckoView/Runtime/GeckoRuntime.swift
-index b8b6c409..5c5c17ce 100644
+index 809343eb..53bab53e 100644
 --- a/browser/GeckoView/Runtime/GeckoRuntime.swift
 +++ b/browser/GeckoView/Runtime/GeckoRuntime.swift
-@@ -92,6 +92,53 @@ public class GeckoRuntime {
+@@ -119,6 +119,53 @@ public class GeckoRuntime {
          )
      }
      
@@ -13555,7 +13555,7 @@ index 85d248ae..24fc7d15 100644
          transitionView.transform = webpagePreviewTransitionTransform(
              contentFrame: finalContentFrame,
 diff --git a/browser/Reynard/Client/Preferences/BrowserPreferences.swift b/browser/Reynard/Client/Preferences/BrowserPreferences.swift
-index 7b0171cc..51ebb5e4 100644
+index 91c66a9e..c45216e8 100644
 --- a/browser/Reynard/Client/Preferences/BrowserPreferences.swift
 +++ b/browser/Reynard/Client/Preferences/BrowserPreferences.swift
 @@ -38,9 +38,9 @@ final class BrowserPreferences {
@@ -13578,7 +13578,7 @@ index 7b0171cc..51ebb5e4 100644
              key("HomepageSettings", "donationRecommendationMultiplier"): 1,
              
              // Appearance
-@@ -205,8 +206,8 @@ final class BrowserPreferences {
+@@ -206,8 +207,8 @@ final class BrowserPreferences {
      struct SearchSettings {
          static var searchEngine: SearchEngine {
              get {
@@ -13589,7 +13589,7 @@ index 7b0171cc..51ebb5e4 100644
              }
              set {
                  prefs.set(newValue.rawValue, forSetting: "SearchSettings", key: "searchEngine")
-@@ -224,8 +225,8 @@ final class BrowserPreferences {
+@@ -225,8 +226,8 @@ final class BrowserPreferences {
          
          static var searchSuggestionProvider: SearchCompletion.Provider {
              get {
@@ -13600,7 +13600,7 @@ index 7b0171cc..51ebb5e4 100644
              }
              set {
                  prefs.set(newValue.rawValue, forSetting: "SearchSettings", key: "searchSuggestionProvider")
-@@ -672,6 +673,17 @@ final class BrowserPreferences {
+@@ -673,6 +674,17 @@ final class BrowserPreferences {
              }
          }
          
@@ -15024,7 +15024,7 @@ index 81a42122..719dbfb4 100644
      }
  }
 diff --git a/browser/Reynard/Client/Windows/BrowserWindow.swift b/browser/Reynard/Client/Windows/BrowserWindow.swift
-index 77a655e5..095fd440 100644
+index ae66eabd..bc81ebf4 100644
 --- a/browser/Reynard/Client/Windows/BrowserWindow.swift
 +++ b/browser/Reynard/Client/Windows/BrowserWindow.swift
 @@ -16,7 +16,10 @@ final class BrowserWindow {
@@ -15099,17 +15099,17 @@ index c8f809bc..00000000
 -   async getNimbusExperimentData() {
 diff --git a/patches/toolkit/components/pdfjs/jar.mn.patch b/patches/toolkit/components/pdfjs/jar.mn.patch
 deleted file mode 100644
-index 3a0d665d..00000000
+index 618ec5c5..00000000
 --- a/patches/toolkit/components/pdfjs/jar.mn.patch
 +++ /dev/null
 @@ -1,13 +0,0 @@
 -diff --git a/toolkit/components/pdfjs/jar.mn b/toolkit/components/pdfjs/jar.mn
--index 523c84874696..2519d5d23991 100644
+-index 07d098ea49f6..80b07cdcbf88 100644
 ---- a/toolkit/components/pdfjs/jar.mn
 -+++ b/toolkit/components/pdfjs/jar.mn
--@@ -20,7 +20,7 @@ pdfjs.jar:
--  content/web/wasm/jbig2.wasm (content/web/wasm/jbig2.wasm)
--  content/web/wasm/jbig2_nowasm_fallback.js (content/web/wasm/jbig2_nowasm_fallback.js)
+-@@ -22,7 +22,7 @@ pdfjs.jar:
+-  content/web/wasm/hellbox_bg.wasm (content/web/wasm/hellbox_bg.wasm)
+-  content/web/wasm/hellbox_nowasm_fallback.js.br (content/web/wasm/hellbox_nowasm_fallback.js.br)
 -  content/web/iccs/ (content/web/iccs/*.icc)
 --#ifdef ANDROID
 -+#if defined(ANDROID) || defined(XP_IOS)
