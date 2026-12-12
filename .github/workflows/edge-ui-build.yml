@@ -25,11 +25,11 @@ on:
         default: false
         type: boolean
       runner:
-        description: macOS runner image (macos-26 is often out of capacity)
+        description: macOS runner image (Apple Silicon; Intel has no Homebrew bottles any more)
         required: false
-        default: macos-15-intel
+        default: macos-15
         type: choice
-        options: [macos-15-intel, macos-15, macos-26, macos-14]
+        options: [macos-15, macos-26, macos-14, macos-15-intel]
       build_normal_ipa:
         description: Build normal IPA
         required: false
@@ -107,9 +107,10 @@ jobs:
     needs: prepare
     if: ${{ needs.prepare.outputs.should_build == 'true' }}
     name: "${{ matrix.variant == 'standard' && 'Build Standard / TrollStore' || 'Build Jailbroken' }}"
-    # macos-26 runners were repeatedly unavailable (jobs cancelled after
-    # 15 min in the queue, macos-15 too), so pushes build on Intel macos-15-intel.
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    # Apple Silicon: Homebrew stopped shipping Intel bottles, so on
+    # macos-15-intel lld/llvm/python were compiled from source (~6 h) and the
+    # job ran out of time before the engine even started.
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
