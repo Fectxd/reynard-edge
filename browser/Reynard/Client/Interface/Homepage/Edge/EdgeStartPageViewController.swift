@@ -662,6 +662,10 @@ final class EdgeStartPageViewController: UIViewController, HomepageRootContent {
         
         for section in displayedSections {
             switch section {
+            case .recommendation(.donation):
+                // Edge UI: the developer's sponsorship banner is not shown on
+                // the Edge start page.
+                continue
             case .recommendation, .privateBrowsing, .favorites:
                 primarySections.append(section)
             case .frequentlyVisited:

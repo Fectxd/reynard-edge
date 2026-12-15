@@ -273,6 +273,17 @@ final class TabBarCollection: UICollectionView {
         collectionViewLayout.invalidateLayout()
     }
     
+    func scrollToActiveItem() {
+        guard let index = tabBar?.dataSource?.selectedTabIndex,
+              index >= 0,
+              index < numberOfItems(inSection: 0) else {
+            return
+        }
+        
+        layoutIfNeeded()
+        scrollToItem(at: IndexPath(item: index, section: 0), at: .centeredHorizontally, animated: false)
+    }
+    
     func updateLayout() {
         updateScrollability()
         collectionViewLayout.invalidateLayout()

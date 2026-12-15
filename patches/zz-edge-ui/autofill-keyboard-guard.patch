@@ -1,8 +1,8 @@
 diff --git a/widget/uikit/GeckoEditableSupport.mm b/widget/uikit/GeckoEditableSupport.mm
-index a639a49..4380440 100644
+index 3ee825f..3d9b699 100644
 --- a/widget/uikit/GeckoEditableSupport.mm
 +++ b/widget/uikit/GeckoEditableSupport.mm
-@@ -4259,7 +4259,20 @@ NS_IMETHODIMP AutofillListener::OnEvent(const nsAString& aEvent,
+@@ -4278,7 +4278,20 @@ NS_IMETHODIMP AutofillListener::OnEvent(const nsAString& aEvent,
      UITextContentTypePassword : @"UITextContentTypePassword",
      UITextContentTypeOneTimeCode : @"UITextContentTypeOneTimeCode",
    };
@@ -22,5 +22,5 @@ index a639a49..4380440 100644
 +    return;
 +  }
    for (UITextContentType type in groupKeys) {
-     if (![type isEqual:field[@"textContentType"]]) {
+     if (![type isEqual:aType]) {
        [group removeObjectsForKeys:@[ type, groupKeys[type] ]];

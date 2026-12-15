@@ -85,6 +85,7 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
     var onFindInPageVisibilityChanged: ((Bool) -> Void)?
     var onKeyboardDismissal: (() -> Void)?
     var onToolbarExpansionRequested: (() -> Void)?
+    var onDragExclusionAreaChange: (() -> Void)?
     
     let addressBar: AddressBar = {
         let view = AddressBar()
@@ -186,6 +187,7 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
     override func layoutSubviews() {
         super.layoutSubviews()
         updateOverlayWidth()
+        onDragExclusionAreaChange?()
     }
     
     // MARK: - Anchors And Frames
@@ -213,6 +215,28 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
     
     func addressBarFrame(in view: UIView) -> CGRect {
         return addressBar.convert(addressBar.bounds, to: view)
+    }
+    
+    func multitaskingDragExclusionRects(in view: UIView) -> [CGRect] {
+        guard toolbarCollapseProgress < 1 else {
+            return []
+        }
+        
+        var rects: [CGRect] = []
+        var tabBarMinY: CGFloat = 0
+        if tabBar.visibility == .visible {
+            let tabBarFrame = tabBar.convert(tabBar.bounds, to: view)
+            tabBarMinY = tabBarFrame.minY
+            rects.append(tabBarFrame)
+        }
+        
+        for var frame in [addressBarFrame(in: view)] + topToolbar.dragExclusionButtonFrames(in: view) {
+            if frame.maxY < tabBarMinY {
+                frame.size.height = tabBarMinY - frame.minY
+            }
+            rects.append(frame)
+        }
+        return rects
     }
     
     func sharePopoverSourceView() -> UIView {
@@ -246,14 +270,17 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
     // MARK: - Layout
     
     func apply(state: State) {
-        if self.state?.mode != state.mode {
+        let changesMode = self.state?.mode != state.mode
+        if changesMode {
             toolbarCollapseProgress = 0
             toolbarTextCenterProgress = 0
         }
         
         self.state = state
         addressBar.updateLayout(position: state.position, chromeMode: state.mode)
-        attachAddressBar(for: state.mode)
+        if changesMode {
+            attachAddressBar(for: state.mode)
+        }
         attachActionBar(for: state.mode)
         configureOverlayPositioningIfNeeded()
         overlayContentView.setLayoutMode(overlayLayoutMode(for: state))
@@ -764,6 +791,11 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
         let previousProgress = toolbarCollapseProgress
         toolbarCollapseProgress = collapseProgress
         toolbarTextCenterProgress = textCenterProgress
+        let didChangeCollapsedState = (previousProgress == 1) != (collapseProgress == 1)
+        if didChangeCollapsedState {
+            onDragExclusionAreaChange?()
+        }
+        
         let isTextFullSize = updateToolbarTextTransition(textCenterProgress: textCenterProgress)
         if collapseProgress == 0 || (collapseProgress < previousProgress && isTextFullSize) {
             isToolbarContentHidden = false

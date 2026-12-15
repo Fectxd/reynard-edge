@@ -145,6 +145,12 @@ final class HomepageOverlayCoordinator {
         return controller.makeThumbnail(size: geometry.size, visibleRect: geometry.visibleRect)
     }
     
+    /// Upstream's thumbnail controller asks for the homepage thumbnail with a
+    /// completion handler; the Edge start page renders synchronously.
+    func makeThumbnail(for tab: Tab, completion: @escaping (UIImage?) -> Void) {
+        completion(makeThumbnail(for: tab))
+    }
+    
     // MARK: - Presentation
     
     private func presentHomepage(_ presentation: HomepagePresentation, animated: Bool) {

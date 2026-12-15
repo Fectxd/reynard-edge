@@ -95,14 +95,14 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Impossible de télécharger « %@ », car l’espace de stockage disponible est insuffisant."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "利用可能な空き容量が不足しているため、「%@」をダウンロードできません。"
           }
         },
         "ko" : {
@@ -125,14 +125,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể tải \"%@\" vì không còn đủ dung lượng trống."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "“%@”因存储空间不足而无法下载。"
           }
         },
         "zh-Hant" : {
@@ -166,14 +166,14 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Le téléchargement de « %@ » a déjà été effectué."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "「%@」はすでにダウンロードされています。"
           }
         },
         "ko" : {
@@ -196,14 +196,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "\"%@\" đã được tải về."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "“%@”已经下载过。"
           }
         },
         "zh-Hant" : {
@@ -409,14 +409,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "%@ lần nữa để %@…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "再按 %1$@ 即可%2$@…"
           }
         },
         "zh-Hant" : {
@@ -1522,8 +1522,8 @@
             "plural" : {
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : ""
+                  "state" : "translated",
+                  "value" : "%d tiện ích"
                 }
               }
             }
@@ -1534,8 +1534,8 @@
             "plural" : {
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : ""
+                  "state" : "translated",
+                  "value" : "%d 个插件"
                 }
               }
             }
@@ -2358,8 +2358,8 @@
             "plural" : {
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : ""
+                  "state" : "translated",
+                  "value" : "%d dấu trang"
                 }
               }
             }
@@ -2370,8 +2370,8 @@
             "plural" : {
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : ""
+                  "state" : "translated",
+                  "value" : "%d 个书签"
                 }
               }
             }
@@ -2653,14 +2653,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Đã nhập %d"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "已导入 %d 项"
           }
         },
         "zh-Hant" : {
@@ -2724,14 +2724,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Đã nhập %d · Đã bỏ qua %d"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "已导入 %1$d 项 · 跳过 %2$d 项"
           }
         },
         "zh-Hant" : {
@@ -3336,8 +3336,8 @@
             "plural" : {
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : ""
+                  "state" : "translated",
+                  "value" : "%d trang web"
                 }
               }
             }
@@ -3348,8 +3348,8 @@
             "plural" : {
               "other" : {
                 "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : ""
+                  "state" : "translated",
+                  "value" : "%d 个网站"
                 }
               }
             }
@@ -4016,8 +4016,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "1. 按 %1$@ 中的说明安装 libimobiledevice。\n2. 使用 USB 将本设备连接到电脑，然后在提示时轻点“信任”。\n3. 在终端运行 iproxy %2$d:%3$d 并保持运行。\n4. 在电脑上的 Firefox 中打开 about:debugging，然后选择“设置”。\n5. 在“网络位置”下添加 localhost:%4$d，然后选择“连接”。"
           }
         },
         "zh-Hant" : {
@@ -5274,14 +5274,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không hỗ trợ phiên bản schema của tiện ích mở rộng %ld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "不支持插件架构版本 %ld。"
           }
         },
         "zh-Hant" : {
@@ -6259,14 +6259,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Cho phép %@ truy cập thiết bị MIDI của bạn?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "允许 %@ 访问你的 MIDI 设备吗？"
           }
         },
         "zh-Hant" : {
@@ -7389,14 +7389,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Quá trình nhập tiện ích mở rộng đang diễn ra."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "插件导入正在进行中。"
           }
         },
         "zh-Hant" : {
@@ -7613,6 +7613,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你確定要上傳所有檔案嗎？請只在信任此網站時執行這項操作。"
+          }
+        }
+      }
+    },
+    "Arrange Tabs By" : {
+      "comment" : "Tab context menu",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrange Tabs By"
+          }
+        }
+      }
+    },
+    "Arrange Tabs By Title" : {
+      "comment" : "Tab context menu",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrange Tabs By Title"
+          }
+        }
+      }
+    },
+    "Arrange Tabs By Website" : {
+      "comment" : "Tab context menu",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrange Tabs By Website"
           }
         }
       }
@@ -8302,14 +8335,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Thiết bị MIDI Bluetooth"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "蓝牙 MIDI 设备"
           }
         },
         "zh-Hant" : {
@@ -9286,14 +9319,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Các thay đổi bạn đã thực hiện có thể không được lưu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "你所做的更改可能不会被保存。"
           }
         },
         "zh-Hant" : {
@@ -9426,14 +9459,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Chọn tệp…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "选择文件…"
           }
         },
         "zh-Hant" : {
@@ -9567,14 +9600,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Chọn tệp khác…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "选择其他…"
           }
         },
         "zh-Hant" : {
@@ -10497,6 +10530,7 @@
       }
     },
     "Close Other Tabs" : {
+      "comment" : "Tab context menu",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -10968,14 +11002,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Kết nối bàn phím hoặc bộ điều khiển MIDI Bluetooth để dùng với trang web."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "连接蓝牙 MIDI 键盘或控制器，以便在网站上使用。"
           }
         },
         "zh-Hant" : {
@@ -11179,14 +11213,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Sao chép"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "拷贝"
           }
         },
         "zh-Hant" : {
@@ -11249,14 +11283,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Sao chép nội dung"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "拷贝内容"
           }
         },
         "zh-Hant" : {
@@ -11408,6 +11442,7 @@
       }
     },
     "Copy Link" : {
+      "comment" : "Tab context menu",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -12440,14 +12475,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể đếm"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "数量不可用"
           }
         },
         "zh-Hant" : {
@@ -12761,8 +12796,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Personnaliser la barre d’outils"
           }
         },
         "ja" : {
@@ -12791,14 +12826,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tùy chỉnh thanh công cụ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "自定义工具栏"
           }
         },
         "zh-Hant" : {
@@ -12868,8 +12903,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "深色"
           }
         },
         "zh-Hant" : {
@@ -12932,14 +12967,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Quản lý dữ liệu"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "数据管理"
           }
         },
         "zh-Hant" : {
@@ -13150,8 +13185,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "缩小字体"
           }
         },
         "zh-Hant" : {
@@ -13993,8 +14028,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "开发者"
           }
         },
         "zh-Hant" : {
@@ -14626,8 +14661,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "完成"
           }
         },
         "zh-Hant" : {
@@ -14730,14 +14765,14 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Télécharger à nouveau"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "再ダウンロード"
           }
         },
         "ko" : {
@@ -14760,14 +14795,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tải lại"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "重新下载"
           }
         },
         "zh-Hant" : {
@@ -14800,14 +14835,14 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Télécharger à nouveau ?"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "再ダウンロードしますか？"
           }
         },
         "ko" : {
@@ -14830,14 +14865,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tải lại?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "重新下载？"
           }
         },
         "zh-Hant" : {
@@ -16091,14 +16126,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Xuất"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导出"
           }
         },
         "zh-Hant" : {
@@ -16161,14 +16196,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Xuất dữ liệu duyệt web"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导出浏览数据"
           }
         },
         "zh-Hant" : {
@@ -16231,14 +16266,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Xuất hoàn tất"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导出完成"
           }
         },
         "zh-Hant" : {
@@ -16301,14 +16336,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Xuất thất bại"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导出失败"
           }
         },
         "zh-Hant" : {
@@ -16371,14 +16406,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Xuất dấu trang, lịch sử và dữ liệu trình duyệt khác sang một tệp có thể nhập vào các trình duyệt khác."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "将书签、历史记录和其他浏览器数据导出到可导入其他浏览器的文件。"
           }
         },
         "zh-Hant" : {
@@ -16441,14 +16476,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Xuất…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导出…"
           }
         },
         "zh-Hant" : {
@@ -16511,14 +16546,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Đang xuất…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "正在导出…"
           }
         },
         "zh-Hant" : {
@@ -17499,8 +17534,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "隐藏阅读器"
           }
         },
         "zh-Hant" : {
@@ -17569,8 +17604,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "隐藏工具栏"
           }
         },
         "zh-Hant" : {
@@ -17983,14 +18018,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Nhập"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导入"
           }
         },
         "zh-Hant" : {
@@ -18053,14 +18088,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Nhập dữ liệu duyệt web"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导入浏览数据"
           }
         },
         "zh-Hant" : {
@@ -18123,14 +18158,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Nhập hoàn tất"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导入完成"
           }
         },
         "zh-Hant" : {
@@ -18193,14 +18228,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Nhập thất bại"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "导入失败"
           }
         },
         "zh-Hant" : {
@@ -18403,14 +18438,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Nhập dấu trang, lịch sử và dữ liệu trình duyệt khác vào Reynard."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "将书签、历史记录和其他浏览器数据导入 Reynard。"
           }
         },
         "zh-Hant" : {
@@ -18473,14 +18508,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Đang nhập…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "正在导入…"
           }
         },
         "zh-Hant" : {
@@ -18513,8 +18548,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Éléments inclus"
           }
         },
         "ja" : {
@@ -18543,14 +18578,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Mục đã chọn"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "包含的项目"
           }
         },
         "zh-Hant" : {
@@ -18689,8 +18724,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "放大字体"
           }
         },
         "zh-Hant" : {
@@ -20087,14 +20122,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Rời đi"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "离开"
           }
         },
         "zh-Hant" : {
@@ -20157,14 +20192,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Rời khỏi trang?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "离开此页面？"
           }
         },
         "zh-Hant" : {
@@ -20234,8 +20269,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "浅色"
           }
         },
         "zh-Hant" : {
@@ -20439,14 +20474,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Đang tải…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "正在载入…"
           }
         },
         "zh-Hant" : {
@@ -20900,8 +20935,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Menu"
           }
         },
         "ja" : {
@@ -20930,14 +20965,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Menu"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "菜单"
           }
         },
         "zh-Hant" : {
@@ -21070,14 +21105,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Thiết bị MIDI"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "MIDI 设备"
           }
         },
         "zh-Hant" : {
@@ -21180,8 +21215,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Autres éléments"
           }
         },
         "ja" : {
@@ -21210,14 +21245,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Mục khác"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "更多项目"
           }
         },
         "zh-Hant" : {
@@ -21286,8 +21321,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "静音其他标签页"
           }
         },
         "zh-Hant" : {
@@ -21356,8 +21391,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "静音此标签页"
           }
         },
         "zh-Hant" : {
@@ -22404,14 +22439,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không có dữ liệu nào được nhập."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "未导入任何数据。"
           }
         },
         "zh-Hant" : {
@@ -23146,14 +23181,14 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Espace de stockage insuffisant"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "ストレージの空き容量が不足しています"
           }
         },
         "ko" : {
@@ -23176,14 +23211,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không đủ dung lượng"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "存储空间不足"
           }
         },
         "zh-Hant" : {
@@ -23266,10 +23301,70 @@
     },
     "Notifications" : {
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
           }
         }
       }
@@ -24001,8 +24096,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Ouvrir"
           }
         },
         "ja" : {
@@ -24031,14 +24126,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Mở"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "打开"
           }
         },
         "zh-Hant" : {
@@ -24249,8 +24344,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "在后台打开"
           }
         },
         "zh-Hant" : {
@@ -24523,14 +24618,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Mở trong các tab mới"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "在新标签页中打开"
           }
         },
         "zh-Hant" : {
@@ -24809,8 +24904,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "在新标签页中打开链接"
           }
         },
         "zh-Hant" : {
@@ -25123,8 +25218,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Ouvrir cette page dans une autre app ?"
           }
         },
         "ja" : {
@@ -25153,14 +25248,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Mở trang này trong ứng dụng khác?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "要在另一个应用中打开此页面吗？"
           }
         },
         "zh-Hant" : {
@@ -25383,10 +25478,70 @@
     },
     "Other" : {
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khác"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ""
           }
         }
       }
@@ -25443,14 +25598,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Trang đã ngừng hoạt động"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "页面停止工作"
           }
         },
         "zh-Hant" : {
@@ -26362,8 +26517,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "正在准备打印页面…"
           }
         },
         "zh-Hant" : {
@@ -26713,8 +26868,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "打印"
           }
         },
         "zh-Hant" : {
@@ -27203,8 +27358,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "阅读器"
           }
         },
         "zh-Hant" : {
@@ -27483,8 +27638,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "远程调试"
           }
         },
         "zh-Hant" : {
@@ -27553,8 +27708,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "远程调试端口"
           }
         },
         "zh-Hant" : {
@@ -27623,8 +27778,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "通过 USB 远程调试"
           }
         },
         "zh-Hant" : {
@@ -28156,8 +28311,8 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "問題を報告する"
           }
         },
         "ko" : {
@@ -28180,14 +28335,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "báo cáo sự cố"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "报告该问题"
           }
         },
         "zh-Hant" : {
@@ -28887,8 +29042,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "重置阅读器设置"
           }
         },
         "zh-Hant" : {
@@ -28991,8 +29146,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Réinitialiser la disposition de la barre d’outils"
           }
         },
         "ja" : {
@@ -29021,14 +29176,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Đặt lại bố cục thanh công cụ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "重置工具栏布局"
           }
         },
         "zh-Hant" : {
@@ -29131,8 +29286,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Redémarrer pour terminer la mise à jour"
           }
         },
         "ja" : {
@@ -29161,14 +29316,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Khởi động lại để hoàn tất cập nhật"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "重新启动以完成更新"
           }
         },
         "zh-Hant" : {
@@ -29519,8 +29674,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无衬线"
           }
         },
         "zh-Hant" : {
@@ -30850,8 +31005,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "棕褐色"
           }
         },
         "zh-Hant" : {
@@ -30921,8 +31076,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "衬线"
           }
         },
         "zh-Hant" : {
@@ -31936,14 +32091,14 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Afficher dans Fichiers"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "ファイルで開く"
           }
         },
         "ko" : {
@@ -31966,14 +32121,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Hiển thị trong ứng dụng Tệp"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "在“文件”中显示"
           }
         },
         "zh-Hant" : {
@@ -32252,8 +32407,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "显示或隐藏阅读器"
           }
         },
         "zh-Hant" : {
@@ -32392,8 +32547,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "显示阅读器"
           }
         },
         "zh-Hant" : {
@@ -33087,14 +33242,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể khôi phục một số cài đặt tiện ích mở rộng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "部分插件设置无法恢复。"
           }
         },
         "zh-Hant" : {
@@ -33157,14 +33312,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể nhập một số dữ liệu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "部分数据无法导入。"
           }
         },
         "zh-Hant" : {
@@ -33367,14 +33522,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Ở lại"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "留下"
           }
         },
         "zh-Hant" : {
@@ -33653,8 +33808,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "立即切换标签页"
           }
         },
         "zh-Hant" : {
@@ -33864,8 +34019,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "有声音的标签页"
           }
         },
         "zh-Hant" : {
@@ -34139,14 +34294,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp tiện ích mở rộng chứa khóa trùng lặp: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "插件文件中包含重复的键：%@"
           }
         },
         "zh-Hant" : {
@@ -34279,14 +34434,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Cơ sở dữ liệu dấu trang chứa cấu trúc dấu trang hoặc thư mục không hợp lệ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "书签数据库包含无效的书签或文件夹结构。"
           }
         },
         "zh-Hant" : {
@@ -34349,14 +34504,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Cơ sở dữ liệu dấu trang không khả dụng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "书签数据库不可用。"
           }
         },
         "zh-Hant" : {
@@ -34420,14 +34575,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Cơ sở dữ liệu dấu trang báo lỗi: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "书签数据库报告错误：%@"
           }
         },
         "zh-Hant" : {
@@ -34490,14 +34645,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp dấu trang quá lớn để đọc."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "书签文件太大，无法解析。"
           }
         },
         "zh-Hant" : {
@@ -34560,14 +34715,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể tạo tệp lưu trữ. Hãy thử lại hoặc chọn vị trí khác."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无法创建导出压缩包。请重试或选择其他位置。"
           }
         },
         "zh-Hant" : {
@@ -34630,14 +34785,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể lưu bản xuất vào thư mục đã chọn. Hãy chọn vị trí khác và thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无法将导出内容保存到所选文件夹。请选择其他位置后重试。"
           }
         },
         "zh-Hant" : {
@@ -34700,14 +34855,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp không chứa dấu trang HTML có thể đọc được."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "该文件不包含可读取的 HTML 书签。"
           }
         },
         "zh-Hant" : {
@@ -34770,14 +34925,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp không chứa dữ liệu dấu trang, lịch sử hoặc tiện ích mở rộng được hỗ trợ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "该文件不包含受支持的书签、历史记录或插件数据。"
           }
         },
         "zh-Hant" : {
@@ -34840,14 +34995,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp không chứa dữ liệu tiện ích mở rộng hợp lệ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "该文件不包含有效的插件数据。"
           }
         },
         "zh-Hant" : {
@@ -34910,14 +35065,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp không phải là tệp lịch sử hợp lệ của Reynard, Safari hoặc Chrome Takeout."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "该文件不是有效的 Reynard、Safari 或 Chrome Takeout 历史记录。"
           }
         },
         "zh-Hant" : {
@@ -34981,14 +35136,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Thao tác với cơ sở dữ liệu lịch sử thất bại: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "历史记录数据库操作失败：%@"
           }
         },
         "zh-Hant" : {
@@ -35051,14 +35206,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp lịch sử chứa JSON không hợp lệ hoặc không đầy đủ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "历史记录文件包含无效或不完整的 JSON。"
           }
         },
         "zh-Hant" : {
@@ -35098,8 +35253,8 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "ページが予期せず動作を停止しました。\n\nページを再読み込みしてください。この問題が解決しない場合は、%@してください。"
           }
         },
         "ko" : {
@@ -35122,14 +35277,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Trang đã ngừng hoạt động bất ngờ.\n\nHãy thử tải lại trang. Nếu lỗi này tiếp tục xảy ra, vui lòng %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "页面意外停止工作。\n\n请尝试重新载入页面。如果问题持续发生，请%@。"
           }
         },
         "zh-Hant" : {
@@ -35264,14 +35419,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp ZIP chứa một tệp bị hỏng: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "ZIP 压缩包中包含损坏的文件：%@"
           }
         },
         "zh-Hant" : {
@@ -35334,14 +35489,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Tệp ZIP bị hỏng hoặc không đầy đủ nên không thể đọc."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "ZIP 压缩包已损坏或不完整，无法读取。"
           }
         },
         "zh-Hant" : {
@@ -35404,14 +35559,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không đủ dung lượng để xuất dữ liệu. Hãy giải phóng dung lượng và thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "空间不足，无法导出数据。请释放空间后重试。"
           }
         },
         "zh-Hant" : {
@@ -36423,8 +36578,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Barre d’outils"
           }
         },
         "ja" : {
@@ -36453,14 +36608,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Thanh công cụ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "工具栏"
           }
         },
         "zh-Hant" : {
@@ -36635,14 +36790,14 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Réessayer"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "再試行"
           }
         },
         "ko" : {
@@ -36665,14 +36820,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Thử lại"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "重试"
           }
         },
         "zh-Hant" : {
@@ -36875,14 +37030,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể mở cơ sở dữ liệu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无法打开数据库。"
           }
         },
         "zh-Hant" : {
@@ -36945,14 +37100,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể mở trang"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无法打开页面"
           }
         },
         "zh-Hant" : {
@@ -37161,8 +37316,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "取消静音此标签页"
           }
         },
         "zh-Hant" : {
@@ -38422,8 +38577,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "自动使用阅读器"
           }
         },
         "zh-Hant" : {
@@ -39890,14 +40045,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể xuất tiện ích mở rộng. Hãy thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无法导出你的插件。请重试。"
           }
         },
         "zh-Hant" : {
@@ -39960,14 +40115,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể xuất dấu trang. Hãy thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无法导出你的书签。请重试。"
           }
         },
         "zh-Hant" : {
@@ -40100,14 +40255,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể xuất dữ liệu. Hãy thử lại hoặc chọn vị trí lưu khác."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无法导出你的数据。请重试或选择其他位置。"
           }
         },
         "zh-Hant" : {
@@ -40170,14 +40325,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Dữ liệu của bạn đã được xuất."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "你的数据已导出。"
           }
         },
         "zh-Hant" : {
@@ -40240,14 +40395,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Dữ liệu của bạn đã được nhập."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "你的数据已导入。"
           }
         },
         "zh-Hant" : {
@@ -40310,14 +40465,14 @@
         },
         "vi" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "Không thể xuất lịch sử. Hãy thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ""
+            "state" : "translated",
+            "value" : "无法导出你的历史记录。请重试。"
           }
         },
         "zh-Hant" : {

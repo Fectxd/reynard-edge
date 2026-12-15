@@ -137,6 +137,12 @@ final class TabBar: UIView {
         tabCollection.updateLayout()
     }
     
+    /// Scrolls the strip so the selected tab is in view (after a rotation or
+    /// a window resize).
+    func scrollToActiveItem() {
+        tabCollection.scrollToActiveItem()
+    }
+    
     func cellLayout(at index: Int) -> CellLayout {
         let tabs = dataSource?.activeTabs ?? []
         let layoutTabCount = max(1, tabs.count)
