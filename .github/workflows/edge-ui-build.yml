@@ -156,6 +156,27 @@ jobs:
         with:
           xcode-version: latest
 
+      # A hosted macOS runner has little free disk: the finished Gecko object
+      # directory (+ its cache archive, + the idevice build) ran it out of
+      # space ("No space left on device"), so the engine cache was never
+      # saved. Remove what the build does not use (other Xcode versions,
+      # simulators, Android SDK) before anything big is written.
+      - name: Free disk space
+        run: |
+          df -h / | tail -1
+          selected=$(xcode-select -p | sed 's#/Contents/Developer$##')
+          for xcode in /Applications/Xcode*.app; do
+            [ -e "$xcode" ] || continue
+            [ -L "$xcode" ] && continue
+            [ "$xcode" = "$selected" ] && continue
+            sudo rm -rf "$xcode"
+          done
+          sudo rm -rf "$HOME/Library/Android" /Users/runner/Library/Android 2>/dev/null || true
+          sudo rm -rf "$HOME/Library/Developer/CoreSimulator" 2>/dev/null || true
+          sudo rm -rf /Library/Developer/CoreSimulator/Images /Library/Developer/CoreSimulator/Volumes/* 2>/dev/null || true
+          sudo rm -rf /usr/local/share/dotnet "$HOME/.dotnet" 2>/dev/null || true
+          df -h / | tail -1
+
       - name: Install build dependencies
         run: |
           # --overwrite: Intel images ship a Python whose /usr/local/bin links
