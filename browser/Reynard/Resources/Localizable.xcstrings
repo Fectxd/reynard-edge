@@ -10601,6 +10601,7 @@
       }
     },
     "Close Tab" : {
+      "comment" : "Tab context menu",
       "localizations" : {
         "cs" : {
           "stringUnit" : {

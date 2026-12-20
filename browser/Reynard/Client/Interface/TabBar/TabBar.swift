@@ -128,6 +128,13 @@ final class TabBar: UIView {
         tabCollection.transform = CGAffineTransform(translationX: 0, y: -offset)
     }
     
+    /// Same as `setCollapseOffset(_:)` with the alpha chosen by the caller
+    /// (the toolbar minimization passes the faded value).
+    func setCollapseOffset(_ offset: CGFloat, alpha: CGFloat) {
+        self.alpha = alpha
+        tabCollection.transform = CGAffineTransform(translationX: 0, y: -offset)
+    }
+    
     func invalidateLayout() {
         tabCollection.invalidateLayout()
     }

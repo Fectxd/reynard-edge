@@ -145,6 +145,10 @@ final class HomepageOverlayCoordinator {
         return controller.makeThumbnail(size: geometry.size, visibleRect: geometry.visibleRect)
     }
     
+    /// Upstream preloads its homepage while hidden to avoid a hitch when a
+    /// homepage tab is selected; the Edge start page is built on demand.
+    func preloadHomepage() {}
+    
     /// Upstream's thumbnail controller asks for the homepage thumbnail with a
     /// completion handler; the Edge start page renders synchronously.
     func makeThumbnail(for tab: Tab, completion: @escaping (UIImage?) -> Void) {
