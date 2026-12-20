@@ -172,8 +172,9 @@ jobs:
             sudo rm -rf "$xcode"
           done
           sudo rm -rf "$HOME/Library/Android" /Users/runner/Library/Android 2>/dev/null || true
-          sudo rm -rf "$HOME/Library/Developer/CoreSimulator" 2>/dev/null || true
-          sudo rm -rf /Library/Developer/CoreSimulator/Images /Library/Developer/CoreSimulator/Volumes/* 2>/dev/null || true
+          # Do NOT touch CoreSimulator / its Volumes: Xcode 26 keeps the iOS
+          # platform there, and without it xcodebuild reports "Found no
+          # destinations for the scheme" for the archive.
           sudo rm -rf /usr/local/share/dotnet "$HOME/.dotnet" 2>/dev/null || true
           df -h / | tail -1
 
