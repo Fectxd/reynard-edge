@@ -347,6 +347,11 @@ jobs:
           printf '#!/bin/sh\nexit 0\n' > "$RUNNER_TEMP/no-notifier/terminal-notifier"
           chmod +x "$RUNNER_TEMP/no-notifier/terminal-notifier"
           export PATH="$RUNNER_TEMP/no-notifier:$PATH"
+          # Use the Xcode macOS SDK on the runner for the host tools. Firefox's
+          # bootstrap would download MacOSX27.2.sdk from swcdn.apple.com, which
+          # answers HTTP 403 to the CI runners (see macos-sdk-min-version.patch).
+          export MACOS_SDK_DIR="$(xcrun --sdk macosx --show-sdk-path)"
+          echo "Host macOS SDK: $MACOS_SDK_DIR ($(xcrun --sdk macosx --show-sdk-version))"
           # Job control on: the build gets its own process group, so the whole
           # compile (mach, make, clang, rustc...) can be stopped together.
           set -m
