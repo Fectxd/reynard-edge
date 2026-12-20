@@ -23612,6 +23612,29 @@ index 00000000..48580154
 +   async _getFocusedInputMetrics(aCallback) {
 +     try {
 +       if (this.window.windowUtils.isMozAfterPaintPending) {
+diff --git a/patches/zz-edge-ui/macos-sdk-min-version.patch b/patches/zz-edge-ui/macos-sdk-min-version.patch
+new file mode 100644
+index 00000000..d89f703d
+--- /dev/null
++++ b/patches/zz-edge-ui/macos-sdk-min-version.patch
+@@ -0,0 +1,17 @@
++diff --git a/build/moz.configure/toolchain.configure b/build/moz.configure/toolchain.configure
++index 568b95a..e60a69c 100644
++--- a/build/moz.configure/toolchain.configure
+++++ b/build/moz.configure/toolchain.configure
++@@ -252,7 +252,11 @@ with only_when(host_is_osx | target_is_osx):
++     )
++ 
++     def mac_sdk_min_version():
++-        return "27.2"
+++        # Edge UI: the macOS SDK is only used for host tools. Upstream pins
+++        # 27.2 and downloads it from Apple's CDN, which refuses the CI
+++        # runners (HTTP 403); the build uses the Xcode SDK on the runner
+++        # (MACOS_SDK_DIR) instead, so accept an older one.
+++        return "26.0"
++ 
++     @depends(
++         "--with-macos-sdk",
 diff --git a/patches/zz-edge-ui/pdfjs-viewer.patch b/patches/zz-edge-ui/pdfjs-viewer.patch
 new file mode 100644
 index 00000000..d465c89c
