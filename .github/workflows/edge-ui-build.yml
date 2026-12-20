@@ -177,6 +177,8 @@ jobs:
           # destinations for the scheme" for the archive.
           sudo rm -rf /usr/local/share/dotnet "$HOME/.dotnet" 2>/dev/null || true
           df -h / | tail -1
+          # For the log: the iOS SDK must still be there.
+          xcodebuild -showsdks | grep -i "iphoneos" || echo "WARNING: no iphoneos SDK listed"
 
       - name: Install build dependencies
         run: |
