@@ -202,6 +202,11 @@ final class TabBar: UIView {
         tabCollection.reloadTab(at: index)
     }
     
+    /// Upstream's tab bar animates reloads; the Edge strip never does.
+    func reloadTabs(animated: Bool) {
+        reloadTabs()
+    }
+    
     func setPendingExpansion(to tab: Tab?) {
         pendingExpandedTabID = tab?.id
         if tab != nil {

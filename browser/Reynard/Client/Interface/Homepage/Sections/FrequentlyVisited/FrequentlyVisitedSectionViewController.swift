@@ -20,16 +20,8 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
     }
     
     private enum MetadataState {
-        case loading(Task<Void, Never>)
+        case loading
         case loaded(SiteMetadataSnapshot)
-        
-        func cancelLoad() {
-            guard case let .loading(task) = self else {
-                return
-            }
-            
-            task.cancel()
-        }
     }
     
     private static let titleFont = UIFontMetrics(forTextStyle: .title2).scaledFont(
@@ -43,6 +35,8 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
     private var contentMode: HomepageContentMode = .embeddedNarrow
     private var sites: [HistorySiteSnapshot] = []
     private var metadataStatesByURL: [URL: MetadataState] = [:]
+    /// URLs whose metadata this section keeps alive in the store.
+    private var retainedMetadataURLs: Set<URL> = []
     private var cardViews: [FrequentlyVisitedSiteCardView] = []
     
     private let titleLabel: UILabel = {
@@ -87,7 +81,7 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
     
     deinit {
         NotificationCenter.default.removeObserver(self)
-        cancelMetadataLoads()
+        releaseRetainedMetadata()
     }
     
     override func viewDidLoad() {
@@ -262,21 +256,22 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
     }
     
     private func reloadSites() {
-        sites = historyStore.frequentSites(
-            limit: Prefs.HomepageSettings.frequentlyVisitedSiteCount,
-            minVisitCount: 3
-        ).items
-        let retainedURLs = Set(sites.map(\.url))
-        metadataStatesByURL = metadataStatesByURL.filter { url, state in
-            if retainedURLs.contains(url) {
-                return true
-            }
-            
-            state.cancelLoad()
-            return false
+        // Upstream changed the history / metadata stores: the frequent sites
+        // come back as a plain array, and metadata is retained / released.
+        let newSites = historyStore.frequentSites(limit: Prefs.HomepageSettings.frequentlyVisitedSiteCount)
+        let newURLs = Set(newSites.map(\.url))
+        for url in retainedMetadataURLs.subtracting(newURLs) {
+            metadataStore.releaseMetadata(for: url)
+        }
+        for url in newURLs.subtracting(retainedMetadataURLs) {
+            metadataStore.retainMetadata(for: url)
+        }
+        retainedMetadataURLs = newURLs
+        sites = newSites
+        metadataStatesByURL = metadataStatesByURL.filter { url, _ in
+            return newURLs.contains(url)
         }
         
-        metadataStore.prune(keeping: sites.map(\.url))
         reloadCardViews()
         view.isHidden = sites.isEmpty
     }
@@ -296,11 +291,6 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
             return metadata
         }
         
-        if let cachedMetadata = metadataStore.cachedMetadata(for: site.url) {
-            metadataStatesByURL[site.url] = .loaded(cachedMetadata)
-            return cachedMetadata
-        }
-        
         loadMetadata(for: site.url)
         return nil
     }
@@ -310,35 +300,29 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
             return
         }
         
-        let task = Task { [weak self] in
+        metadataStatesByURL[url] = .loading
+        metadataStore.requestMetadata(for: url) { [weak self] metadata in
             guard let self else {
                 return
             }
             
-            let metadata = await self.metadataStore.metadata(for: url)
-            guard !Task.isCancelled else {
+            guard let metadata,
+                  self.sites.contains(where: { $0.url == url }) else {
+                self.metadataStatesByURL[url] = nil
                 return
             }
             
-            await MainActor.run {
-                guard let metadata,
-                      self.sites.contains(where: { $0.url == url }) else {
-                    self.metadataStatesByURL[url] = nil
-                    return
-                }
-                
-                self.metadataStatesByURL[url] = .loaded(metadata)
-                if let index = self.sites.firstIndex(where: { $0.url == url }) {
-                    self.cardViews[index].configure(site: self.sites[index], metadata: metadata)
-                }
+            self.metadataStatesByURL[url] = .loaded(metadata)
+            if let index = self.sites.firstIndex(where: { $0.url == url }),
+               self.cardViews.indices.contains(index) {
+                self.cardViews[index].configure(site: self.sites[index], metadata: metadata)
             }
         }
-        
-        metadataStatesByURL[url] = .loading(task)
     }
     
-    private func cancelMetadataLoads() {
-        metadataStatesByURL.values.forEach { $0.cancelLoad() }
+    private func releaseRetainedMetadata() {
+        retainedMetadataURLs.forEach { metadataStore.releaseMetadata(for: $0) }
+        retainedMetadataURLs = []
     }
     
     // MARK: - Layout

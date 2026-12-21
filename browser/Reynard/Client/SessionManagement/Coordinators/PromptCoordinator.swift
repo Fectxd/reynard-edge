@@ -52,7 +52,7 @@ final class PromptCoordinator: PromptDelegate {
         switch request {
         case .alert, .button, .text, .auth:
             return true
-        case .beforeUnload, .folderUpload, .color, .dateTime, .file, .choice, .share:
+        case .beforeUnload, .folderUpload, .color, .dateTime, .file, .choice, .share, .loginSave:
             return false
         }
     }
