@@ -11664,92 +11664,6 @@ index 98b14003..e16820a2 100644
      }
  }
  
-diff --git a/browser/Reynard/Client/Interface/Homepage/HomepageWallpaper.swift b/browser/Reynard/Client/Interface/Homepage/HomepageWallpaper.swift
-index c63134ac..a4d7a1d6 100644
---- a/browser/Reynard/Client/Interface/Homepage/HomepageWallpaper.swift
-+++ b/browser/Reynard/Client/Interface/Homepage/HomepageWallpaper.swift
-@@ -5,58 +5,11 @@
- //  Created by Minh Ton on 13/8/26.
- //
- 
--import ImageIO
- import UIKit
- 
- enum HomepageWallpaper {
--    private(set) static var image: UIImage?
--    private static var usesLightForeground = false
--    private static var imageGeneration = 0
--    private static let thumbnailLoadingQueue = DispatchQueue(
--        label: "com.minh-ton.Reynard.HomepageWallpaper.ThumbnailLoadingQueue",
--        qos: .userInitiated
--    )
--    private static let imageLoadingQueue = DispatchQueue(
--        label: "com.minh-ton.Reynard.HomepageWallpaper.ImageLoadingQueue",
--        qos: .background
--    )
--    
--    static func loadImage() {
--        let imageURL = imageURL
--        let generation = imageGeneration
--        let storedUsesLightForeground = Prefs.HomepageSettings.wallpaperUsesLightForeground
--        thumbnailLoadingQueue.async {
--            guard let imageSource = CGImageSourceCreateWithURL(imageURL as CFURL, nil) else {
--                return
--            }
--            
--            if let thumbnail = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, nil) {
--                DispatchQueue.main.async {
--                    setLoadedImage(
--                        UIImage(cgImage: thumbnail),
--                        usesLightForeground: storedUsesLightForeground ?? false,
--                        generation: generation
--                    )
--                }
--            }
--            
--            imageLoadingQueue.async {
--                guard let cgImage = CGImageSourceCreateImageAtIndex(imageSource, 0, nil) else {
--                    return
--                }
--                
--                let image = UIImage(cgImage: cgImage)
--                let usesLightForeground = storedUsesLightForeground ?? ImageUtils.usesLightForeground(for: image)
--                DispatchQueue.main.async {
--                    if storedUsesLightForeground == nil {
--                        Prefs.HomepageSettings.wallpaperUsesLightForeground = usesLightForeground
--                    }
--                    
--                    setLoadedImage(image, usesLightForeground: usesLightForeground, generation: generation)
--                }
--            }
--        }
--    }
-+    private(set) static var image = ImageUtils.image(at: imageURL)
-+    private static var usesLightForeground = image.map { ImageUtils.usesLightForeground(for: $0) } ?? false
-     
-     static func foregroundColor(for contentMode: HomepageContentMode) -> UIColor {
-         guard !contentMode.isDetached,
-@@ -69,20 +22,8 @@ enum HomepageWallpaper {
-     
-     static func save(_ wallpaper: ImageUtils.JPEGImage) throws {
-         try ImageUtils.writeImageData(wallpaper.data, to: imageURL)
--        imageGeneration += 1
-         image = UIImage(data: wallpaper.data)
-         usesLightForeground = wallpaper.usesLightForeground
--        Prefs.HomepageSettings.wallpaperUsesLightForeground = wallpaper.usesLightForeground
--        NotificationCenter.default.post(name: .homepageSettingsDidChange, object: nil)
--    }
--    
--    private static func setLoadedImage(_ image: UIImage, usesLightForeground: Bool, generation: Int) {
--        guard generation == imageGeneration else {
--            return
--        }
--        
--        self.image = image
--        self.usesLightForeground = usesLightForeground
-         NotificationCenter.default.post(name: .homepageSettingsDidChange, object: nil)
-     }
-     
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteFolderCollectionViewCell.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteFolderCollectionViewCell.swift
 index 0bb797f3..80d109d9 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteFolderCollectionViewCell.swift
@@ -12037,22 +11951,6 @@ index 7df95cb6..3843142b 100644
      }
      
      private func cornerRadius(for iconSize: CGFloat) -> CGFloat {
-diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteSiteIconView.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteSiteIconView.swift
-index 21ccab47..60ec6794 100644
---- a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteSiteIconView.swift
-+++ b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoriteSiteIconView.swift
-@@ -15,10 +15,8 @@ final class FavoriteSiteIconView: UIView {
-     private let imageView: UIImageView = {
-         let view = UIImageView()
-         view.translatesAutoresizingMaskIntoConstraints = false
--        view.contentMode = .scaleAspectFill
--        view.clipsToBounds = true
-+        view.contentMode = .scaleAspectFit
-         view.tintColor = .secondaryLabel
--        view.overrideUserInterfaceStyle = .light
-         return view
-     }()
-     
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesCollectionViewLayout.swift b/browser/Reynard/Client/Interface/Homepage/Sections/Favorites/FavoritesCollectionViewLayout.swift
 new file mode 100644
 index 00000000..0ed577c0
@@ -13630,10 +13528,10 @@ index 916ab7fe..00000000
 -}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift b/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift
 new file mode 100644
-index 00000000..19076b89
+index 00000000..5ed741ff
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Sections/FrequentlyVisited/FrequentlyVisitedSectionViewController.swift
-@@ -0,0 +1,373 @@
+@@ -0,0 +1,357 @@
 +//
 +//  FrequentlyVisitedSectionViewController.swift
 +//  Reynard
@@ -13656,16 +13554,8 @@ index 00000000..19076b89
 +    }
 +    
 +    private enum MetadataState {
-+        case loading(Task<Void, Never>)
++        case loading
 +        case loaded(SiteMetadataSnapshot)
-+        
-+        func cancelLoad() {
-+            guard case let .loading(task) = self else {
-+                return
-+            }
-+            
-+            task.cancel()
-+        }
 +    }
 +    
 +    private static let titleFont = UIFontMetrics(forTextStyle: .title2).scaledFont(
@@ -13679,6 +13569,8 @@ index 00000000..19076b89
 +    private var contentMode: HomepageContentMode = .embeddedNarrow
 +    private var sites: [HistorySiteSnapshot] = []
 +    private var metadataStatesByURL: [URL: MetadataState] = [:]
++    /// URLs whose metadata this section keeps alive in the store.
++    private var retainedMetadataURLs: Set<URL> = []
 +    private var cardViews: [FrequentlyVisitedSiteCardView] = []
 +    
 +    private let titleLabel: UILabel = {
@@ -13723,7 +13615,7 @@ index 00000000..19076b89
 +    
 +    deinit {
 +        NotificationCenter.default.removeObserver(self)
-+        cancelMetadataLoads()
++        releaseRetainedMetadata()
 +    }
 +    
 +    override func viewDidLoad() {
@@ -13898,21 +13790,22 @@ index 00000000..19076b89
 +    }
 +    
 +    private func reloadSites() {
-+        sites = historyStore.frequentSites(
-+            limit: Prefs.HomepageSettings.frequentlyVisitedSiteCount,
-+            minVisitCount: 3
-+        ).items
-+        let retainedURLs = Set(sites.map(\.url))
-+        metadataStatesByURL = metadataStatesByURL.filter { url, state in
-+            if retainedURLs.contains(url) {
-+                return true
-+            }
-+            
-+            state.cancelLoad()
-+            return false
++        // Upstream changed the history / metadata stores: the frequent sites
++        // come back as a plain array, and metadata is retained / released.
++        let newSites = historyStore.frequentSites(limit: Prefs.HomepageSettings.frequentlyVisitedSiteCount)
++        let newURLs = Set(newSites.map(\.url))
++        for url in retainedMetadataURLs.subtracting(newURLs) {
++            metadataStore.releaseMetadata(for: url)
++        }
++        for url in newURLs.subtracting(retainedMetadataURLs) {
++            metadataStore.retainMetadata(for: url)
++        }
++        retainedMetadataURLs = newURLs
++        sites = newSites
++        metadataStatesByURL = metadataStatesByURL.filter { url, _ in
++            return newURLs.contains(url)
 +        }
 +        
-+        metadataStore.prune(keeping: sites.map(\.url))
 +        reloadCardViews()
 +        view.isHidden = sites.isEmpty
 +    }
@@ -13932,11 +13825,6 @@ index 00000000..19076b89
 +            return metadata
 +        }
 +        
-+        if let cachedMetadata = metadataStore.cachedMetadata(for: site.url) {
-+            metadataStatesByURL[site.url] = .loaded(cachedMetadata)
-+            return cachedMetadata
-+        }
-+        
 +        loadMetadata(for: site.url)
 +        return nil
 +    }
@@ -13946,35 +13834,29 @@ index 00000000..19076b89
 +            return
 +        }
 +        
-+        let task = Task { [weak self] in
++        metadataStatesByURL[url] = .loading
++        metadataStore.requestMetadata(for: url) { [weak self] metadata in
 +            guard let self else {
 +                return
 +            }
 +            
-+            let metadata = await self.metadataStore.metadata(for: url)
-+            guard !Task.isCancelled else {
++            guard let metadata,
++                  self.sites.contains(where: { $0.url == url }) else {
++                self.metadataStatesByURL[url] = nil
 +                return
 +            }
 +            
-+            await MainActor.run {
-+                guard let metadata,
-+                      self.sites.contains(where: { $0.url == url }) else {
-+                    self.metadataStatesByURL[url] = nil
-+                    return
-+                }
-+                
-+                self.metadataStatesByURL[url] = .loaded(metadata)
-+                if let index = self.sites.firstIndex(where: { $0.url == url }) {
-+                    self.cardViews[index].configure(site: self.sites[index], metadata: metadata)
-+                }
++            self.metadataStatesByURL[url] = .loaded(metadata)
++            if let index = self.sites.firstIndex(where: { $0.url == url }),
++               self.cardViews.indices.contains(index) {
++                self.cardViews[index].configure(site: self.sites[index], metadata: metadata)
 +            }
 +        }
-+        
-+        metadataStatesByURL[url] = .loading(task)
 +    }
 +    
-+    private func cancelMetadataLoads() {
-+        metadataStatesByURL.values.forEach { $0.cancelLoad() }
++    private func releaseRetainedMetadata() {
++        retainedMetadataURLs.forEach { metadataStore.releaseMetadata(for: $0) }
++        retainedMetadataURLs = []
 +    }
 +    
 +    // MARK: - Layout
@@ -14417,76 +14299,6 @@ index 2157c51d..00000000
 -        _setGroupName(groupName)
 -    }
 -}
-diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/HomepageFaviconLoader.swift b/browser/Reynard/Client/Interface/Homepage/Sections/HomepageFaviconLoader.swift
-index 48b7af57..5c5efb9e 100644
---- a/browser/Reynard/Client/Interface/Homepage/Sections/HomepageFaviconLoader.swift
-+++ b/browser/Reynard/Client/Interface/Homepage/Sections/HomepageFaviconLoader.swift
-@@ -13,7 +13,6 @@ final class HomepageFaviconLoader {
-     
-     private let updateIcon: (UIImage?, UIColor?, Bool) -> Void
-     private var representedURL: URL?
--    private var loadedURL: URL?
-     private var loadTask: Task<Void, Never>?
-     
-     init(_ updateIcon: @escaping (UIImage?, UIColor?, Bool) -> Void) {
-@@ -25,22 +24,16 @@ final class HomepageFaviconLoader {
-     }
-     
-     func loadIcon(for url: URL) {
--        guard url != loadedURL else {
--            return
--        }
--        
-         representedURL = url
-         loadTask?.cancel()
-         loadTask = nil
-         
-         if let bundledImage = UIImage(named: Self.bundledIconName(for: url)) {
--            loadedURL = url
-             updateIcon(bundledImage, nil, false)
-             return
-         }
-         
-         if let cachedPresentation = Self.faviconStore.cachedFaviconPresentation(for: url) {
--            loadedURL = url
-             updateIcon(cachedPresentation.image, nil, cachedPresentation.shouldInset)
-             return
-         }
-@@ -52,10 +45,7 @@ final class HomepageFaviconLoader {
-                 return
-             }
-             
--            let presentation = await Self.faviconStore.faviconPresentation(
--                for: loadingURL,
--                maximumIconSize: FaviconStore.siteIconSize
--            )
-+            let loadedImage = await Self.faviconStore.favicon(for: loadingURL)
-             guard !Task.isCancelled else {
-                 return
-             }
-@@ -65,12 +55,12 @@ final class HomepageFaviconLoader {
-                     return
-                 }
-                 
--                guard let presentation else {
-+                guard let loadedImage else {
-                     self.applyFallbackIcon()
-                     return
-                 }
-                 
--                self.loadedURL = loadingURL
-+                let presentation = Self.faviconStore.faviconPresentation(for: loadedImage)
-                 self.updateIcon(presentation.image, nil, presentation.shouldInset)
-             }
-         }
-@@ -78,7 +68,6 @@ final class HomepageFaviconLoader {
-     
-     func reset() {
-         representedURL = nil
--        loadedURL = nil
-         loadTask?.cancel()
-         loadTask = nil
-         applyFallbackIcon()
 diff --git a/browser/Reynard/Client/Interface/Homepage/Sections/HomepageSection.swift b/browser/Reynard/Client/Interface/Homepage/Sections/HomepageSection.swift
 index 5baa1c45..1eeb4810 100644
 --- a/browser/Reynard/Client/Interface/Homepage/Sections/HomepageSection.swift
@@ -18009,7 +17821,7 @@ index 82075848..00000000
 -    }
 -}
 diff --git a/browser/Reynard/Client/Interface/TabBar/TabBar.swift b/browser/Reynard/Client/Interface/TabBar/TabBar.swift
-index 68439114..29a3135e 100644
+index 68439114..ade385e6 100644
 --- a/browser/Reynard/Client/Interface/TabBar/TabBar.swift
 +++ b/browser/Reynard/Client/Interface/TabBar/TabBar.swift
 @@ -7,8 +7,10 @@
@@ -18150,7 +17962,7 @@ index 68439114..29a3135e 100644
      }
      
      required init?(coder: NSCoder) {
-@@ -99,699 +99,410 @@ final class TabBar: UIView {
+@@ -99,699 +99,415 @@ final class TabBar: UIView {
      
      override func layoutSubviews() {
          super.layoutSubviews()
@@ -18258,11 +18070,8 @@ index 68439114..29a3135e 100644
 -        }
 -        
 -        updateItems(newItems, animated: animated, keeping: keptItem)
-+    func updateLayout() {
-+        clearInvalidPendingExpansion()
-+        tabCollection.updateLayout()
-     }
-     
+-    }
+-    
 -    func reloadTab(at index: Int) {
 -        guard let tab = dataSource?.activeTabs[safe: index] else {
 -            return
@@ -18270,8 +18079,11 @@ index 68439114..29a3135e 100644
 -        
 -        cachedItems[tab.id]?.reloadContent()
 -        setNeedsLayout()
--    }
--    
++    func updateLayout() {
++        clearInvalidPendingExpansion()
++        tabCollection.updateLayout()
+     }
+     
 -    func updateItems(_ newItems: [TabBarItem], animated: Bool, keeping keptItem: TabBarItem?) {
 -        layoutIfNeeded()
 -        isDraggingItem = newItems.contains { $0.dragState != .none }
@@ -18288,15 +18100,19 @@ index 68439114..29a3135e 100644
          let tabs = dataSource?.activeTabs ?? []
 -        let tabIDs = Set(tabs.map(\.id))
 -        cachedItems = cachedItems.filter { tabIDs.contains($0.key) }
-+        let layoutTabCount = max(1, tabs.count)
-+        let fixedTabWidth = TabBarCell.expandedMinimumWidth
-         
+-        
 -        var newItems: [TabBarItem] = []
 -        for tab in tabs where !hiddenTabIDs.contains(tab.id) {
 -            let item = cachedItems[tab.id] ?? TabBarItem(tabID: tab.id)
 -            cachedItems[tab.id] = item
 -            item.setActive(tab.id == selectedTabID)
 -            newItems.append(item)
+-        }
++        let layoutTabCount = max(1, tabs.count)
++        let fixedTabWidth = TabBarCell.expandedMinimumWidth
+         
+-        if let placeholderItem, let placeholderIndex {
+-            newItems.insert(placeholderItem, at: min(placeholderIndex, newItems.count))
 +        // Tabs keep a fixed length until they no longer fit, then shrink
 +        // proportionally -- but never below the width ten tabs would get. Past
 +        // that point the strip scrolls instead of squeezing the title out.
@@ -18305,10 +18121,6 @@ index 68439114..29a3135e 100644
 +        if tabWidth <= TabBarCell.collapsedMinimumWidth {
 +            return CellLayout(width: max(0, tabWidth), mode: .faviconOnly)
          }
--        
--        if let placeholderItem, let placeholderIndex {
--            newItems.insert(placeholderItem, at: min(placeholderIndex, newItems.count))
--        }
 -        
 -        return newItems
 +        return CellLayout(width: max(0, tabWidth), mode: .expanded)
@@ -18433,18 +18245,21 @@ index 68439114..29a3135e 100644
 -    var itemWidth: CGFloat {
 -        let divisor = items.count >= 2 ? CGFloat(items.count) : 1
 -        return max(minimumTabWidth, contentView.bounds.width / divisor)
--    }
--    
--    private var scrollableWidth: CGFloat {
--        return itemWidth * CGFloat(items.count)
 +        displayedTabIDs = tabs.map { $0.id }
 +        updateTabCollectionWidth()
      }
      
--    private var isScrollable: Bool {
--        return scrollableWidth > contentView.bounds.width
+-    private var scrollableWidth: CGFloat {
+-        return itemWidth * CGFloat(items.count)
 +    func reloadTab(at index: Int) {
 +        tabCollection.reloadTab(at: index)
+     }
+     
+-    private var isScrollable: Bool {
+-        return scrollableWidth > contentView.bounds.width
++    /// Upstream's tab bar animates reloads; the Edge strip never does.
++    func reloadTabs(animated: Bool) {
++        reloadTabs()
      }
      
 -    private func layOutItems(at indexes: IndexSet, of layoutItems: [TabBarItem]) {
@@ -21838,6 +21653,19 @@ index ee5e2e21..6e35f115 100644
          guard let sitePermission = SitePermission(contentPermission: permission),
                let host = URLUtils.normalizedHost(fromRawURI: permission.uri) else {
              return .prompt
+diff --git a/browser/Reynard/Client/SessionManagement/Coordinators/PromptCoordinator.swift b/browser/Reynard/Client/SessionManagement/Coordinators/PromptCoordinator.swift
+index baddf5cb..c8cc71b9 100644
+--- a/browser/Reynard/Client/SessionManagement/Coordinators/PromptCoordinator.swift
++++ b/browser/Reynard/Client/SessionManagement/Coordinators/PromptCoordinator.swift
+@@ -52,7 +52,7 @@ final class PromptCoordinator: PromptDelegate {
+         switch request {
+         case .alert, .button, .text, .auth:
+             return true
+-        case .beforeUnload, .folderUpload, .color, .dateTime, .file, .choice, .share:
++        case .beforeUnload, .folderUpload, .color, .dateTime, .file, .choice, .share, .loginSave:
+             return false
+         }
+     }
 diff --git a/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift b/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift
 index cd64e0d3..623d02a9 100644
 --- a/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift
