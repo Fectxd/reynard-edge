@@ -345,14 +345,16 @@ index 8ddcda7f..69de0a32 100644
      static func fromDictionary(_ payload: [String: Any?]) -> ContentPermission {
          let rawValue = PayloadValue.int32(payload["value"] ?? nil) ?? ContentPermission.Value.prompt.rawValue
 diff --git a/browser/Reynard/AppDelegate.swift b/browser/Reynard/AppDelegate.swift
-index 1e6954c6..9acc7761 100644
+index 1e6954c6..0ac9947b 100644
 --- a/browser/Reynard/AppDelegate.swift
 +++ b/browser/Reynard/AppDelegate.swift
-@@ -10,6 +10,7 @@ import UIKit
+@@ -10,6 +10,9 @@ import UIKit
  class AppDelegate: UIResponder, UIApplicationDelegate {
      
      func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
 +        ScribbleGuard.install()
++        // Keep the app running in the background while a download is in progress.
++        DownloadKeepAlive.shared.start()
          return true
      }
      
@@ -8493,6 +8495,48 @@ index 00000000..8e1c367b
 +    
 +    func edgeStartPageDidStartScrolling() {
 +        homepageDelegate?.homepageDidStartScrolling()
++    }
++}
+diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootViewController+Favicons.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootViewController+Favicons.swift
+new file mode 100644
+index 00000000..5928b9d4
+--- /dev/null
++++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootViewController+Favicons.swift
+@@ -0,0 +1,36 @@
++//
++//  HomepageRootViewController+Favicons.swift
++//  Reynard
++//
++//  Created by Edge UI instrumentation.
++//
++//  Upstream's reworked homepage defines this next to its own favourites
++//  section; the Edge start page keeps the older section code, so the launch
++//  hook in main.swift gets it from here.
++//
++
++import Foundation
++
++extension HomepageRootViewController {
++    /// Warms the favicon cache for the favourites at launch.
++    static func preloadFavoriteFavicons() {
++        let bookmarkStore = BookmarkStore.shared
++        let favoriteURLs = bookmarkStore.favoritesFolderContents().items.prefix(60).flatMap { item -> [URL] in
++            switch item {
++            case let .bookmark(bookmark):
++                return [bookmark.url]
++            case let .folder(folder):
++                let childBookmarkURLs = bookmarkStore.contents(of: folder.guid).items.compactMap { child -> URL? in
++                    guard case let .bookmark(bookmark) = child else {
++                        return nil
++                    }
++                    
++                    return bookmark.url
++                }
++                return Array(childBookmarkURLs.prefix(4))
++            }
++        }
++        
++        FaviconStore.shared.preloadFavicons(for: favoriteURLs)
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherDetailViewController.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageWeatherDetailViewController.swift
@@ -21666,6 +21710,209 @@ index baddf5cb..c8cc71b9 100644
              return false
          }
      }
+diff --git a/browser/Reynard/Client/SessionManagement/Downloads/DownloadKeepAlive.swift b/browser/Reynard/Client/SessionManagement/Downloads/DownloadKeepAlive.swift
+new file mode 100644
+index 00000000..79560f68
+--- /dev/null
++++ b/browser/Reynard/Client/SessionManagement/Downloads/DownloadKeepAlive.swift
+@@ -0,0 +1,197 @@
++//
++//  DownloadKeepAlive.swift
++//  Reynard
++//
++//  Created by Edge UI instrumentation.
++//
++//  Downloads run inside the app process (Gecko streams the response, the
++//  DownloadManager writes it to disk), so iOS stops them the moment it
++//  suspends the app a few seconds after it goes to the background. While at
++//  least one download is in progress, a silent audio session is kept running
++//  (the app declares the "audio" background mode), which stops iOS from
++//  suspending it. It is stopped as soon as nothing is downloading, so the
++//  browser costs no battery in the background otherwise.
++//
++//  The silent-audio engine is the one upstream used for the JIT keepalive
++//  (derived from StikDebug's BackgroundAudioManager).
++//
++
++import AVFoundation
++import UIKit
++
++final class DownloadKeepAlive {
++    static let shared = DownloadKeepAlive()
++    
++    private let audio = SilentAudioKeepAlive()
++    private var isStarted = false
++    
++    private init() {}
++    
++    func start() {
++        guard !isStarted else {
++            return
++        }
++        isStarted = true
++        
++        NotificationCenter.default.addObserver(
++            self,
++            selector: #selector(downloadsDidChange),
++            name: .downloadStoreDidChange,
++            object: nil
++        )
++        // No initial check: DownloadManager.shared resumes unfinished downloads
++        // when it is created, and that must keep happening when the app
++        // decides, not at launch. Its first change notification arrives
++        // through the observer above.
++    }
++    
++    @objc private func downloadsDidChange() {
++        // The notification may be posted from the download queues.
++        DispatchQueue.main.async { [weak self] in
++            self?.evaluate()
++        }
++    }
++    
++    private func evaluate() {
++        let isDownloading = DownloadManager.shared.currentSnapshot().items.contains { $0.state == .downloading }
++        if isDownloading {
++            audio.start()
++        } else {
++            audio.stop()
++        }
++    }
++}
++
++private final class SilentAudioKeepAlive {
++    private var engine = AVAudioEngine()
++    private var player = AVAudioPlayerNode()
++    private var healthCheckTimer: Timer?
++    private var isRunning = false
++    
++    init() {
++        NotificationCenter.default.addObserver(
++            self,
++            selector: #selector(handleInterruption(_:)),
++            name: AVAudioSession.interruptionNotification,
++            object: nil
++        )
++        NotificationCenter.default.addObserver(
++            self,
++            selector: #selector(handleMediaServicesReset),
++            name: AVAudioSession.mediaServicesWereResetNotification,
++            object: nil
++        )
++    }
++    
++    deinit {
++        NotificationCenter.default.removeObserver(self)
++    }
++    
++    func start() {
++        guard !isRunning else {
++            recoverIfNeeded()
++            return
++        }
++        
++        isRunning = true
++        startEngine()
++        startHealthCheck()
++    }
++    
++    func stop() {
++        guard isRunning else {
++            return
++        }
++        
++        isRunning = false
++        healthCheckTimer?.invalidate()
++        healthCheckTimer = nil
++        player.stop()
++        engine.stop()
++        try? AVAudioSession.sharedInstance().setActive(
++            false,
++            options: .notifyOthersOnDeactivation
++        )
++    }
++    
++    private func startEngine() {
++        do {
++            engine.stop()
++            player.stop()
++            engine = AVAudioEngine()
++            player = AVAudioPlayerNode()
++            
++            let session = AVAudioSession.sharedInstance()
++            try session.setCategory(.playback, options: .mixWithOthers)
++            try session.setActive(true)
++            
++            engine.attach(player)
++            let format = engine.mainMixerNode.outputFormat(forBus: 0)
++            engine.connect(player, to: engine.mainMixerNode, format: format)
++            scheduleSilence()
++            try engine.start()
++            player.play()
++        } catch {
++            NSLog("DownloadKeepAlive: %@", error.localizedDescription)
++        }
++    }
++    
++    private func scheduleSilence() {
++        let format = engine.mainMixerNode.outputFormat(forBus: 0)
++        let frameCount = AVAudioFrameCount(format.sampleRate)
++        guard let buffer = AVAudioPCMBuffer(
++            pcmFormat: format,
++            frameCapacity: frameCount
++        ) else {
++            return
++        }
++        
++        buffer.frameLength = frameCount
++        player.scheduleBuffer(buffer, at: nil, options: .loops)
++    }
++    
++    private func startHealthCheck() {
++        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
++            self?.recoverIfNeeded()
++        }
++        RunLoop.main.add(timer, forMode: .common)
++        healthCheckTimer = timer
++    }
++    
++    private func recoverIfNeeded() {
++        guard isRunning,
++              !engine.isRunning || !player.isPlaying else {
++            return
++        }
++        
++        do {
++            try AVAudioSession.sharedInstance().setActive(true)
++            if !engine.isRunning {
++                try engine.start()
++            }
++            player.play()
++        } catch {
++            return
++        }
++    }
++    
++    @objc private func handleInterruption(_ notification: Notification) {
++        guard isRunning,
++              let typeValue = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
++              AVAudioSession.InterruptionType(rawValue: typeValue) == .ended else {
++            return
++        }
++        
++        recoverIfNeeded()
++    }
++    
++    @objc private func handleMediaServicesReset() {
++        guard isRunning else {
++            return
++        }
++        
++        engine = AVAudioEngine()
++        player = AVAudioPlayerNode()
++        startEngine()
++    }
++}
 diff --git a/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift b/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift
 index cd64e0d3..623d02a9 100644
 --- a/browser/Reynard/Client/SessionManagement/Navigation/UniversalLinkManager.swift
