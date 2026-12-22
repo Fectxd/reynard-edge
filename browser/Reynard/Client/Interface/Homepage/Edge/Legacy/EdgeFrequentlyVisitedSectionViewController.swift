@@ -1,5 +1,5 @@
 //
-//  FrequentlyVisitedSectionViewController.swift
+//  EdgeFrequentlyVisitedSectionViewController.swift
 //  Reynard
 //
 //  Created by Minh Ton on 24/6/26.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class FrequentlyVisitedSectionViewController: UIViewController {
+final class EdgeFrequentlyVisitedSectionViewController: UIViewController {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let titleTopSpacing: CGFloat = 16
@@ -28,7 +28,7 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
         for: .systemFont(ofSize: UX.titleFontSize, weight: .bold)
     )
     
-    weak var delegate: HomepageSectionDelegate?
+    weak var delegate: EdgeHomepageSectionDelegate?
     
     private let historyStore: HistoryStore
     private let metadataStore: SiteMetadataStore
@@ -37,12 +37,12 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
     private var metadataStatesByURL: [URL: MetadataState] = [:]
     /// URLs whose metadata this section keeps alive in the store.
     private var retainedMetadataURLs: Set<URL> = []
-    private var cardViews: [FrequentlyVisitedSiteCardView] = []
+    private var cardViews: [EdgeFrequentlyVisitedSiteCardView] = []
     
     private let titleLabel: UILabel = {
         let label = HomepageLegibleLabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.font = FrequentlyVisitedSectionViewController.titleFont
+        label.font = EdgeFrequentlyVisitedSectionViewController.titleFont
         label.textColor = .label
         label.text = NSLocalizedString("Frequently Visited", comment: "")
         label.adjustsFontForContentSizeCategory = true
@@ -247,7 +247,7 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
     
     // MARK: - History
     
-    func site(for cardView: FrequentlyVisitedSiteCardView) -> HistorySiteSnapshot? {
+    func site(for cardView: EdgeFrequentlyVisitedSiteCardView) -> HistorySiteSnapshot? {
         guard sites.indices.contains(cardView.tag) else {
             return nil
         }
@@ -333,7 +333,7 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
         }
         
         cardViews = sites.enumerated().map { index, site in
-            let cardView = FrequentlyVisitedSiteCardView()
+            let cardView = EdgeFrequentlyVisitedSiteCardView()
             cardView.translatesAutoresizingMaskIntoConstraints = false
             cardView.tag = index
             cardView.configure(site: site, metadata: metadata(for: site))
@@ -347,7 +347,7 @@ final class FrequentlyVisitedSectionViewController: UIViewController {
     
     // MARK: - Actions
     
-    @objc private func handleCardTap(_ sender: FrequentlyVisitedSiteCardView) {
+    @objc private func handleCardTap(_ sender: EdgeFrequentlyVisitedSiteCardView) {
         guard sites.indices.contains(sender.tag) else {
             return
         }

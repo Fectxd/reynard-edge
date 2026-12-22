@@ -33,25 +33,26 @@ final class HomepageOverlayCoordinator {
     private unowned let browserChrome: BrowserChrome
     private unowned let contentView: ContentView
     private unowned let tabManager: TabManager
-    /// Edge start page for homepage tabs; upstream homepage for the address-bar overlay.
-    private lazy var edgeHomepageViewController = makeHomepageViewController(style: .edge)
-    private lazy var classicHomepageViewController = makeHomepageViewController(style: .classic)
-    private lazy var homepageViewController: HomepageViewController = edgeHomepageViewController
-    
-    /// Settings > Homepage > 主页样式: use the original Reynard homepage for homepage tabs too.
-    static let classicHomepageDefaultsKey = "EdgeUI.usesClassicHomepage"
-    static var usesClassicHomepage: Bool {
-        UserDefaults.standard.bool(forKey: classicHomepageDefaultsKey)
-    }
-
-    private func makeHomepageViewController(style: HomepageStyle) -> HomepageViewController {
-        let controller = HomepageViewController(
-            style: style,
+    /// Edge UI: homepage tabs show the Edge start page; the address-bar
+    /// overlay (and homepage tabs too, when "Original Homepage" is chosen in
+    /// Settings > Homepage > Homepage Style) show upstream's homepage.
+    private lazy var classicHomepageViewController = HomepageViewController(
+        homepageDelegate: self,
+        isPrivateBrowsing: isPrivateBrowsing
+    )
+    private lazy var edgeHomepageViewController: EdgeHomepageViewController = {
+        let controller = EdgeHomepageViewController(
             homepageDelegate: self,
             isPrivateBrowsing: isPrivateBrowsing
         )
         controller.addressBarDelegate = self
         return controller
+    }()
+    private lazy var homepageViewController: HomepageHosting = edgeHomepageViewController
+    
+    static let classicHomepageDefaultsKey = "EdgeUI.usesClassicHomepage"
+    static var usesClassicHomepage: Bool {
+        UserDefaults.standard.bool(forKey: classicHomepageDefaultsKey)
     }
     private var presentationIntent: HomepagePresentationIntent = .inactive
     
@@ -81,17 +82,8 @@ final class HomepageOverlayCoordinator {
     
     // MARK: - State
     
-    func isHomepageTab(_ tab: Tab) -> Bool {
-        guard tab.state.loadError == nil,
-              showsHomepageForBlankTabs || tab.state.showsStartupHomepage else {
-            return false
-        }
-        
-        return isBlankTab(tab)
-    }
-    
     func updatePresentation(animated: Bool) {
-        let showsHomepage = tabManager.selectedTab.map(isHomepageTab) == true
+        let showsHomepage = tabManager.selectedTab?.showsHomepage == true
         contentView.setWebVisibility(showsHomepage ? .hidden : .visible)
         
         guard let presentation = homepagePresentation else {
@@ -101,6 +93,31 @@ final class HomepageOverlayCoordinator {
         
         toolbarController.lock(for: .homepageOverlay)
         presentHomepage(presentation, animated: animated)
+    }
+    
+    func preloadHomepage() {
+        // Edge UI: only upstream's homepage is preloaded; the Edge start page
+        // is built when it is first shown.
+        guard Self.usesClassicHomepage,
+              let delegate,
+              classicHomepageViewController.parent == nil else {
+            return
+        }
+        
+        homepageViewController = classicHomepageViewController
+        
+        let presentation = HomepagePresentation(
+            host: .embedded,
+            contentMode: embeddedContentMode(layout: delegate.homepageLayout),
+            showsBackground: true
+        )
+        overlayCoordinator.preloadEmbedded(homepageViewController, for: .homepage) {
+            homepageViewController.setPrivateBrowsing(isPrivateBrowsing)
+            homepageViewController.setContentMode(presentation.contentMode)
+            homepageViewController.setShowsBackground(presentation.showsBackground)
+            homepageViewController.prepareForPresentation(resetNavigation: true)
+            configureOverlay(for: presentation)
+        }
     }
     
     func updateVisibleContentInsets() {
@@ -115,7 +132,7 @@ final class HomepageOverlayCoordinator {
     
     func tabOverviewWillPresent() {
         if let tab = tabManager.selectedTab,
-           isHomepageTab(tab) {
+           tab.showsHomepage {
             return
         }
         
@@ -130,38 +147,55 @@ final class HomepageOverlayCoordinator {
     
     // MARK: - Thumbnails
     
-    func makeThumbnail(for tab: Tab) -> UIImage? {
-        guard let delegate,
-              let geometry = contentView.thumbnailCaptureGeometry else {
-            return nil
+    func makeThumbnail(for tab: Tab, completion: @escaping (UIImage?) -> Void) {
+        guard let delegate else {
+            completion(nil)
+            return
         }
         
-        // Homepage tabs show the Edge start page, so that is what their
-        // thumbnails show too.
-        let controller = Self.usesClassicHomepage ? classicHomepageViewController : edgeHomepageViewController
-        controller.setPrivateBrowsing(tab.isPrivate)
-        controller.setContentMode(embeddedContentMode(layout: delegate.homepageLayout))
-        controller.setShowsBackground(true)
-        return controller.makeThumbnail(size: geometry.size, visibleRect: geometry.visibleRect)
-    }
-    
-    /// Upstream preloads its homepage while hidden to avoid a hitch when a
-    /// homepage tab is selected; the Edge start page is built on demand.
-    func preloadHomepage() {}
-    
-    /// Upstream's thumbnail controller asks for the homepage thumbnail with a
-    /// completion handler; the Edge start page renders synchronously.
-    func makeThumbnail(for tab: Tab, completion: @escaping (UIImage?) -> Void) {
-        completion(makeThumbnail(for: tab))
+        let isShowingHomepageTab = overlayCoordinator.isPresented(.homepage, on: .embedded)
+        && tabManager.selectedTab?.showsHomepage == true
+        let isConfiguredForTab = homepageViewController.isPrivateBrowsing == tab.isPrivate
+        && homepageViewController.contentMode == embeddedContentMode(layout: delegate.homepageLayout)
+        guard isShowingHomepageTab,
+              isConfiguredForTab,
+              let geometry = contentView.thumbnailGeometry(in: contentView) else {
+            completion(nil)
+            return
+        }
+        
+        let homepageView: UIView = homepageViewController.view
+        guard let homepageImage = homepageView.renderedImage() else {
+            completion(nil)
+            return
+        }
+        
+        let homepageFrame = homepageView.convert(homepageView.bounds, to: contentView)
+            .offsetBy(dx: -geometry.fullFrame.minX, dy: -geometry.fullFrame.minY)
+        let backgroundColor = UIColor.systemBackground.resolvedColor(with: contentView.traitCollection)
+        let format = UIGraphicsImageRendererFormat.preferred()
+        format.scale *= TabThumbnailController.thumbnailScale
+        format.opaque = true
+        format.preferredRange = .standard
+        TabThumbnailController.renderingQueue.async {
+            let image = UIGraphicsImageRenderer(size: geometry.fullFrame.size, format: format).image { context in
+                backgroundColor.setFill()
+                context.fill(CGRect(origin: .zero, size: geometry.fullFrame.size))
+                homepageImage.draw(in: homepageFrame)
+            }
+            DispatchQueue.main.async {
+                completion(image)
+            }
+        }
     }
     
     // MARK: - Presentation
     
     private func presentHomepage(_ presentation: HomepagePresentation, animated: Bool) {
-        // Homepage tabs (which draw their own background) get the Edge start
-        // page; the overlay shown while the address bar is focused keeps the
-        // simpler upstream homepage.
-        let target = presentation.showsBackground && !Self.usesClassicHomepage
+        // Edge UI: homepage tabs (which draw their own background) get the
+        // Edge start page; the overlay shown while the address bar is focused
+        // keeps upstream's simpler homepage.
+        let target: HomepageHosting = presentation.showsBackground && !Self.usesClassicHomepage
             ? edgeHomepageViewController
             : classicHomepageViewController
         if target !== homepageViewController {
@@ -251,7 +285,7 @@ final class HomepageOverlayCoordinator {
         }
         
         if let tab = tabManager.selectedTab,
-           isHomepageTab(tab) {
+           tab.showsHomepage {
             return HomepagePresentation(
                 host: .embedded,
                 contentMode: embeddedContentMode(layout: delegate.homepageLayout),
@@ -278,32 +312,11 @@ final class HomepageOverlayCoordinator {
             return false
         }
         
-        return isBlankTab(tab)
+        return tab.isBlank
     }
     
     private var isPrivateBrowsing: Bool {
         return tabManager.selectedTab?.isPrivate == true
-    }
-    
-    private var showsHomepageForBlankTabs: Bool {
-        return Prefs.NewTabSettings.newTabDisplayOption == .homepage
-    }
-    
-    private func isBlankTab(_ tab: Tab) -> Bool {
-        if case let .pending(value) = tab.state.displayState {
-            return isBlankURL(value)
-        }
-        
-        return isBlankURL(tab.url)
-    }
-    
-    private func isBlankURL(_ urlString: String?) -> Bool {
-        guard let urlString = urlString?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !urlString.isEmpty else {
-            return true
-        }
-        
-        return urlString.lowercased().hasPrefix("about:blank")
     }
     
     private func presentationForFocusedAddressBar(
@@ -409,7 +422,11 @@ extension HomepageOverlayCoordinator: AddressBarSearchDelegate {
 // MARK: - Homepage Section Delegate
 
 extension HomepageOverlayCoordinator: HomepageSectionDelegate {
-    func homepageSection(_ viewController: UIViewController, didRequestOpenURL url: URL, disposition: TabOpenDisposition) {
+    var homepageShouldDeferLoadingContentUntilKeyboardAnimatesIn: Bool {
+        return !(tabManager.selectedTab?.isBlank ?? false)
+    }
+    
+    func homepageDidRequestOpenURL(_ url: URL, disposition: TabOpenDisposition) {
         overlayCoordinator.clearAddressBarScrollDismissal(for: .homepage)
         browserChrome.addressBar.setEditingState(.inactive)
         delegate?.updateHomepageLayout(animated: true, duration: UX.layoutAnimationDuration)
@@ -419,22 +436,18 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
         dismiss(animated: true)
     }
     
-    func homepageSection(
-        _ viewController: UIViewController,
-        didRequestShareURL url: URL,
-        sourceView: UIView
-    ) {
+    func homepageDidRequestShareURL(_ url: URL, sourceView: UIView) {
         delegate?.shareURLFromHomepage(
             url,
             sourceView: sourceView
         )
     }
     
-    func homepageSection(_ viewController: UIViewController, didRequestHideFromSuggestions siteID: Int64) {
+    func homepageDidRequestHideFromSuggestions(siteID: Int64) {
         HistoryStore.shared.hideFromSuggestions(siteID: siteID)
     }
     
-    func homepageSection(_ viewController: UIViewController, didSelectRecentlyClosedTab id: UUID) {
+    func homepageDidSelectRecentlyClosedTab(id: UUID) {
         overlayCoordinator.clearAddressBarScrollDismissal(for: .homepage)
         browserChrome.addressBar.setEditingState(.inactive)
         delegate?.updateHomepageLayout(animated: true, duration: UX.layoutAnimationDuration)
@@ -447,7 +460,7 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
         dismiss(animated: true)
     }
     
-    func homepageSectionDidSelectSettings(_ viewController: UIViewController) {
+    func homepageDidSelectSettings() {
         overlayCoordinator.clearAddressBarScrollDismissal(for: .homepage)
         browserChrome.addressBar.setEditingState(.inactive)
         delegate?.updateHomepageLayout(animated: true, duration: UX.layoutAnimationDuration)
@@ -455,7 +468,7 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
         delegate?.endHomepageEditing()
     }
     
-    func homepageSection(_ viewController: UIViewController, didSelectFolder folder: BookmarkFolderSnapshot) {
+    func homepageDidSelectFolder(_ folder: BookmarkFolderSnapshot) {
         homepageViewController.showFolder(folder)
     }
     
@@ -468,10 +481,10 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
     }
 }
 
-// MARK: - Start Page Search Field
+// MARK: - Edge Start Page Search Field
 
 extension HomepageOverlayCoordinator: HomepageViewControllerAddressBarDelegate {
-    func homepageViewControllerDidRequestAddressBarFocus(_ controller: HomepageViewController) {
+    func homepageViewControllerDidRequestAddressBarFocus(_ controller: EdgeHomepageViewController) {
         // Do not call endHomepageEditing() here: it runs view.endEditing(true)
         // and would immediately resign the address bar we just focused.
         overlayCoordinator.clearAddressBarScrollDismissal(for: .homepage)

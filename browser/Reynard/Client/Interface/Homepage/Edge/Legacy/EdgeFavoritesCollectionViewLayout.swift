@@ -1,5 +1,5 @@
 //
-//  FavoritesCollectionViewLayout.swift
+//  EdgeFavoritesCollectionViewLayout.swift
 //  Reynard
 //
 //  Created by Minh Ton on 21/6/26.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-struct FavoritesLayoutMetrics: Equatable {
+struct EdgeFavoritesLayoutMetrics: Equatable {
     private enum UX {
         static let maximumIconSize: CGFloat = 74
         static let minimumInteritemSpacing: CGFloat = 15
@@ -49,8 +49,8 @@ struct FavoritesLayoutMetrics: Equatable {
     }
 }
 
-final class FavoritesCollectionViewLayout: UICollectionViewLayout {
-    var metrics: FavoritesLayoutMetrics? {
+final class EdgeFavoritesCollectionViewLayout: UICollectionViewLayout {
+    var metrics: EdgeFavoritesLayoutMetrics? {
         didSet {
             invalidateLayout()
         }
@@ -158,7 +158,7 @@ final class FavoritesCollectionViewLayout: UICollectionViewLayout {
     
     // MARK: - Helpers
     
-    private func frame(forItemAt item: Int, metrics: FavoritesLayoutMetrics) -> CGRect {
+    private func frame(forItemAt item: Int, metrics: EdgeFavoritesLayoutMetrics) -> CGRect {
         let row = item / metrics.columnCount
         let column = item % metrics.columnCount
         let itemsInRow = min(metrics.columnCount, max(itemCount - (row * metrics.columnCount), 1))
@@ -168,7 +168,7 @@ final class FavoritesCollectionViewLayout: UICollectionViewLayout {
             ? max((contentSize.width - rowWidth) / 2, metrics.horizontalInset)
             : metrics.horizontalInset
         let x = rowInset + CGFloat(column) * (metrics.itemSize.width + metrics.interitemSpacing)
-        let y = FavoritesLayoutMetrics.shadowPadding + CGFloat(row) * (metrics.itemSize.height + metrics.lineSpacing)
+        let y = EdgeFavoritesLayoutMetrics.shadowPadding + CGFloat(row) * (metrics.itemSize.height + metrics.lineSpacing)
         return CGRect(origin: CGPoint(x: x, y: y), size: metrics.itemSize)
     }
 }

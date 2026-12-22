@@ -744,34 +744,34 @@ final class EdgeStartPageViewController: UIViewController, HomepageRootContent {
     private func makeSectionViewController(for section: HomepageSection) -> UIViewController {
         switch section {
         case .recommendation(.performance):
-            let viewController = PerformanceRecommendationViewController()
+            let viewController = EdgePerformanceRecommendationViewController()
             viewController.delegate = self
             viewController.setContentMode(sectionContentMode)
             viewController.setPrivateBrowsing(isPrivateBrowsing)
             return viewController
             
         case .recommendation(.updateAvailable):
-            let viewController = UpdateAvailableViewController()
+            let viewController = EdgeUpdateAvailableViewController()
             viewController.delegate = self
             viewController.setContentMode(sectionContentMode)
             viewController.setPrivateBrowsing(isPrivateBrowsing)
             return viewController
             
         case .recommendation(.donation):
-            let viewController = DonationRecommendationViewController()
+            let viewController = EdgeDonationRecommendationViewController()
             viewController.delegate = self
             viewController.setContentMode(sectionContentMode)
             viewController.setPrivateBrowsing(isPrivateBrowsing)
             return viewController
             
         case .privateBrowsing:
-            let viewController = PrivateBrowsingSectionViewController()
+            let viewController = EdgePrivateBrowsingSectionViewController()
             viewController.setContentMode(sectionContentMode)
             viewController.setPrivateBrowsing(isPrivateBrowsing)
             return viewController
             
         case .favorites:
-            let viewController = FavoritesSectionViewController(
+            let viewController = EdgeFavoritesSectionViewController(
                 bookmarkStore: bookmarkStore,
                 folder: folder,
                 showsSectionTitle: folder == nil
@@ -791,14 +791,14 @@ final class EdgeStartPageViewController: UIViewController, HomepageRootContent {
             return viewController
             
         case .frequentlyVisited:
-            let viewController = FrequentlyVisitedSectionViewController()
+            let viewController = EdgeFrequentlyVisitedSectionViewController()
             viewController.delegate = self
             viewController.scalesCardsToWidth = true
             viewController.setContentMode(sectionContentMode)
             return viewController
             
         case .recentlyClosedTabs:
-            let viewController = RecentlyClosedTabsSectionViewController()
+            let viewController = EdgeRecentlyClosedTabsSectionViewController()
             viewController.delegate = self
             viewController.setContentMode(sectionContentMode)
             return viewController
@@ -1088,30 +1088,30 @@ final class EdgeStartPageViewController: UIViewController, HomepageRootContent {
     
     // MARK: - Helpers
     
-    private var recommendationViewControllers: [HomepageRecommendationViewController] {
+    private var recommendationViewControllers: [EdgeHomepageRecommendationViewController] {
         return sectionViewControllers.compactMap { section, viewController in
             guard case .recommendation = section else {
                 return nil
             }
             
-            return viewController as? HomepageRecommendationViewController
+            return viewController as? EdgeHomepageRecommendationViewController
         }
     }
     
-    private var privateBrowsingSectionViewController: PrivateBrowsingSectionViewController? {
-        return sectionViewControllers[.privateBrowsing] as? PrivateBrowsingSectionViewController
+    private var privateBrowsingSectionViewController: EdgePrivateBrowsingSectionViewController? {
+        return sectionViewControllers[.privateBrowsing] as? EdgePrivateBrowsingSectionViewController
     }
     
-    private var favoritesSectionViewController: FavoritesSectionViewController? {
-        return sectionViewControllers[.favorites] as? FavoritesSectionViewController
+    private var favoritesSectionViewController: EdgeFavoritesSectionViewController? {
+        return sectionViewControllers[.favorites] as? EdgeFavoritesSectionViewController
     }
     
-    private var frequentlyVisitedSectionViewController: FrequentlyVisitedSectionViewController? {
-        return sectionViewControllers[.frequentlyVisited] as? FrequentlyVisitedSectionViewController
+    private var frequentlyVisitedSectionViewController: EdgeFrequentlyVisitedSectionViewController? {
+        return sectionViewControllers[.frequentlyVisited] as? EdgeFrequentlyVisitedSectionViewController
     }
     
-    private var recentlyClosedTabsSectionViewController: RecentlyClosedTabsSectionViewController? {
-        return sectionViewControllers[.recentlyClosedTabs] as? RecentlyClosedTabsSectionViewController
+    private var recentlyClosedTabsSectionViewController: EdgeRecentlyClosedTabsSectionViewController? {
+        return sectionViewControllers[.recentlyClosedTabs] as? EdgeRecentlyClosedTabsSectionViewController
     }
 }
 
@@ -1211,7 +1211,7 @@ extension EdgeStartPageViewController: HomepageFeedPanelViewControllerDelegate {
     }
 }
 
-extension EdgeStartPageViewController: HomepageSectionDelegate {
+extension EdgeStartPageViewController: EdgeHomepageSectionDelegate {
     func homepageSection(_ viewController: UIViewController, didRequestOpenURL url: URL, disposition: TabOpenDisposition) {
         delegate?.edgeStartPage(self, didRequestOpenURL: url, disposition: disposition)
     }

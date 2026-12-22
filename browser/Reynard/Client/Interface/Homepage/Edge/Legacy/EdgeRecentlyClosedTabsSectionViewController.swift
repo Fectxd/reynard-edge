@@ -1,5 +1,5 @@
 //
-//  RecentlyClosedTabsSectionViewController.swift
+//  EdgeRecentlyClosedTabsSectionViewController.swift
 //  Reynard
 //
 //  Created by Minh Ton on 25/6/26.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class RecentlyClosedTabsSectionViewController: UIViewController {
+final class EdgeRecentlyClosedTabsSectionViewController: UIViewController {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let titleTopSpacing: CGFloat = 14
@@ -23,7 +23,7 @@ final class RecentlyClosedTabsSectionViewController: UIViewController {
         for: .systemFont(ofSize: UX.titleFontSize, weight: .bold)
     )
     
-    weak var delegate: HomepageSectionDelegate?
+    weak var delegate: EdgeHomepageSectionDelegate?
     
     private let tabStore: TabManagementStore
     private var closedTabs: [TabManagementStore.RecentlyClosedTabSnapshot] = []
@@ -34,7 +34,7 @@ final class RecentlyClosedTabsSectionViewController: UIViewController {
     private let titleLabel: UILabel = {
         let label = HomepageLegibleLabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.font = RecentlyClosedTabsSectionViewController.titleFont
+        label.font = EdgeRecentlyClosedTabsSectionViewController.titleFont
         label.textColor = .label
         label.text = NSLocalizedString("Recently Closed Tabs", comment: "")
         label.adjustsFontForContentSizeCategory = true
@@ -73,8 +73,8 @@ final class RecentlyClosedTabsSectionViewController: UIViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
         collectionView.register(
-            RecentlyClosedTabCollectionViewCell.self,
-            forCellWithReuseIdentifier: RecentlyClosedTabCollectionViewCell.reuseIdentifier
+            EdgeRecentlyClosedTabCollectionViewCell.self,
+            forCellWithReuseIdentifier: EdgeRecentlyClosedTabCollectionViewCell.reuseIdentifier
         )
         return collectionView
     }()
@@ -226,7 +226,7 @@ final class RecentlyClosedTabsSectionViewController: UIViewController {
         invalidateCollectionLayout()
     }
     
-    func tab(for cell: RecentlyClosedTabCollectionViewCell) -> TabManagementStore.RecentlyClosedTabSnapshot? {
+    func tab(for cell: EdgeRecentlyClosedTabCollectionViewCell) -> TabManagementStore.RecentlyClosedTabSnapshot? {
         guard let indexPath = collectionView.indexPath(for: cell),
               closedTabs.indices.contains(indexPath.item) else {
             return nil
@@ -313,16 +313,16 @@ final class RecentlyClosedTabsSectionViewController: UIViewController {
 
 // MARK: - Collection View Delegate
 
-extension RecentlyClosedTabsSectionViewController: UICollectionViewDataSource, UICollectionViewDelegate {
+extension EdgeRecentlyClosedTabsSectionViewController: UICollectionViewDataSource, UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return closedTabs.count
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(
-            withReuseIdentifier: RecentlyClosedTabCollectionViewCell.reuseIdentifier,
+            withReuseIdentifier: EdgeRecentlyClosedTabCollectionViewCell.reuseIdentifier,
             for: indexPath
-        ) as! RecentlyClosedTabCollectionViewCell
+        ) as! EdgeRecentlyClosedTabCollectionViewCell
         cell.configure(tab: closedTabs[indexPath.item])
         if !cell.interactions.contains(where: { $0 is UIContextMenuInteraction }) {
             cell.addInteraction(UIContextMenuInteraction(delegate: self))

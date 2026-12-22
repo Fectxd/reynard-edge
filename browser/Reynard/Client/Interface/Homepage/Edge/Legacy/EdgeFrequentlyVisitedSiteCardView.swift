@@ -1,5 +1,5 @@
 //
-//  FrequentlyVisitedSiteCardView.swift
+//  EdgeFrequentlyVisitedSiteCardView.swift
 //  Reynard
 //
 //  Created by Minh Ton on 24/6/26.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class FrequentlyVisitedSiteCardView: UIControl {
+final class EdgeFrequentlyVisitedSiteCardView: UIControl {
     private enum UX {
         static let previewCornerRadius: CGFloat = 17
         static let previewImageViewPadding: CGFloat = 3
@@ -57,16 +57,16 @@ final class FrequentlyVisitedSiteCardView: UIControl {
         return view
     }()
     
-    private let iconView: FrequentlyVisitedIconView = {
-        let view = FrequentlyVisitedIconView()
+    private let iconView: EdgeFrequentlyVisitedIconView = {
+        let view = EdgeFrequentlyVisitedIconView()
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
     
-    private let titleLabel: FrequentlyVisitedCardLabel = {
-        let label = FrequentlyVisitedCardLabel()
+    private let titleLabel: EdgeFrequentlyVisitedCardLabel = {
+        let label = EdgeFrequentlyVisitedCardLabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.font = FrequentlyVisitedSiteCardView.titleFont
+        label.font = EdgeFrequentlyVisitedSiteCardView.titleFont
         label.textColor = .label
         label.numberOfLines = 2
         label.adjustsFontForContentSizeCategory = true
@@ -191,7 +191,7 @@ final class FrequentlyVisitedSiteCardView: UIControl {
     }
 }
 
-private final class FrequentlyVisitedCardLabel: UILabel {
+private final class EdgeFrequentlyVisitedCardLabel: UILabel {
     override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
         var rect = super.textRect(forBounds: bounds, limitedToNumberOfLines: numberOfLines)
         rect.origin.y = bounds.origin.y

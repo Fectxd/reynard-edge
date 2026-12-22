@@ -1,5 +1,5 @@
 //
-//  FavoritesSectionViewController.swift
+//  EdgeFavoritesSectionViewController.swift
 //  Reynard
 //
 //  Created by Minh Ton on 21/6/26.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class FavoritesSectionViewController: UIViewController {
+final class EdgeFavoritesSectionViewController: UIViewController {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let titleBottomSpacing: CGFloat = 3
@@ -24,7 +24,7 @@ final class FavoritesSectionViewController: UIViewController {
         case active(cell: UICollectionViewCell)
     }
     
-    weak var delegate: HomepageSectionDelegate?
+    weak var delegate: EdgeHomepageSectionDelegate?
     
     private static let titleFont = UIFontMetrics(forTextStyle: .title2).scaledFont(
         for: .systemFont(ofSize: UX.titleFontSize, weight: .bold)
@@ -53,7 +53,7 @@ final class FavoritesSectionViewController: UIViewController {
     private let titleLabel: UILabel = {
         let label = HomepageLegibleLabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.font = FavoritesSectionViewController.titleFont
+        label.font = EdgeFavoritesSectionViewController.titleFont
         label.textColor = .label
         label.text = NSLocalizedString("Favorites", comment: "")
         label.adjustsFontForContentSizeCategory = true
@@ -69,7 +69,7 @@ final class FavoritesSectionViewController: UIViewController {
         return button
     }()
     
-    private let collectionLayout = FavoritesCollectionViewLayout()
+    private let collectionLayout = EdgeFavoritesCollectionViewLayout()
     
     /// Edge start page only: a trailing "+" tile that asks to add a favorite.
     /// Off by default, so upstream's homepage is unchanged.
@@ -116,12 +116,12 @@ final class FavoritesSectionViewController: UIViewController {
         collectionView.dropDelegate = self
         collectionView.dragInteractionEnabled = true
         collectionView.register(
-            FavoriteSiteCollectionViewCell.self,
-            forCellWithReuseIdentifier: FavoriteSiteCollectionViewCell.reuseIdentifier
+            EdgeFavoriteSiteCollectionViewCell.self,
+            forCellWithReuseIdentifier: EdgeFavoriteSiteCollectionViewCell.reuseIdentifier
         )
         collectionView.register(
-            FavoriteFolderCollectionViewCell.self,
-            forCellWithReuseIdentifier: FavoriteFolderCollectionViewCell.reuseIdentifier
+            EdgeFavoriteFolderCollectionViewCell.self,
+            forCellWithReuseIdentifier: EdgeFavoriteFolderCollectionViewCell.reuseIdentifier
         )
         collectionView.register(
             FavoriteAddCollectionViewCell.self,
@@ -191,8 +191,8 @@ final class FavoritesSectionViewController: UIViewController {
         // layout and an ongoing reorder intact); new cells get the colour in
         // cellForItemAt.
         for cell in collectionView.visibleCells {
-            (cell as? FavoriteSiteCollectionViewCell)?.setTitleColor(foregroundColor)
-            (cell as? FavoriteFolderCollectionViewCell)?.setTitleColor(foregroundColor)
+            (cell as? EdgeFavoriteSiteCollectionViewCell)?.setTitleColor(foregroundColor)
+            (cell as? EdgeFavoriteFolderCollectionViewCell)?.setTitleColor(foregroundColor)
         }
     }
     
@@ -416,7 +416,7 @@ final class FavoritesSectionViewController: UIViewController {
             return
         }
         
-        let metrics = FavoritesLayoutMetrics(
+        let metrics = EdgeFavoritesLayoutMetrics(
             width: width,
             columnCount: contentMode.favoriteColumnCount,
             horizontalInset: UX.horizontalInset,
@@ -452,7 +452,7 @@ final class FavoritesSectionViewController: UIViewController {
             return
         }
         
-        let horizontalOutset = FavoritesLayoutMetrics.shadowPadding
+        let horizontalOutset = EdgeFavoritesLayoutMetrics.shadowPadding
         collectionMaskLayer.frame = collectionView.bounds.insetBy(dx: -horizontalOutset, dy: 0)
     }
     
@@ -657,9 +657,9 @@ final class FavoritesSectionViewController: UIViewController {
     }
     
     private func contextMenuAnchorView(for cell: UICollectionViewCell) -> UIView {
-        if let siteCell = cell as? FavoriteSiteCollectionViewCell {
+        if let siteCell = cell as? EdgeFavoriteSiteCollectionViewCell {
             return siteCell.contextMenuAnchorView
-        } else if let folderCell = cell as? FavoriteFolderCollectionViewCell {
+        } else if let folderCell = cell as? EdgeFavoriteFolderCollectionViewCell {
             return folderCell.contextMenuAnchorView
         }
         
@@ -679,9 +679,9 @@ final class FavoritesSectionViewController: UIViewController {
     }
     
     private func setFavoriteCell(_ cell: UICollectionViewCell, lifted: Bool, animated: Bool) {
-        if let siteCell = cell as? FavoriteSiteCollectionViewCell {
+        if let siteCell = cell as? EdgeFavoriteSiteCollectionViewCell {
             siteCell.setReorderState(lifted ? .lifted : .resting, animated: animated)
-        } else if let folderCell = cell as? FavoriteFolderCollectionViewCell {
+        } else if let folderCell = cell as? EdgeFavoriteFolderCollectionViewCell {
             folderCell.setReorderState(lifted ? .lifted : .resting, animated: animated)
         }
     }
@@ -690,7 +690,7 @@ final class FavoritesSectionViewController: UIViewController {
 
 // MARK: - Collection View Delegate
 
-extension FavoritesSectionViewController: UICollectionViewDataSource, UICollectionViewDelegate {
+extension EdgeFavoritesSectionViewController: UICollectionViewDataSource, UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return displayedFavoriteItems.count + addTileCount
     }
@@ -708,9 +708,9 @@ extension FavoritesSectionViewController: UICollectionViewDataSource, UICollecti
         switch displayedFavoriteItems[indexPath.item] {
         case let .bookmark(bookmark):
             let cell = collectionView.dequeueReusableCell(
-                withReuseIdentifier: FavoriteSiteCollectionViewCell.reuseIdentifier,
+                withReuseIdentifier: EdgeFavoriteSiteCollectionViewCell.reuseIdentifier,
                 for: indexPath
-            ) as! FavoriteSiteCollectionViewCell
+            ) as! EdgeFavoriteSiteCollectionViewCell
             cell.configure(
                 favorite: bookmark,
                 titleColor: HomepageWallpaper.foregroundColor(for: contentMode)
@@ -719,9 +719,9 @@ extension FavoritesSectionViewController: UICollectionViewDataSource, UICollecti
             
         case let .folder(folder):
             let cell = collectionView.dequeueReusableCell(
-                withReuseIdentifier: FavoriteFolderCollectionViewCell.reuseIdentifier,
+                withReuseIdentifier: EdgeFavoriteFolderCollectionViewCell.reuseIdentifier,
                 for: indexPath
-            ) as! FavoriteFolderCollectionViewCell
+            ) as! EdgeFavoriteFolderCollectionViewCell
             cell.configure(
                 folder: folder,
                 previewBookmarks: previewBookmarks(for: folder),
@@ -793,7 +793,7 @@ extension FavoritesSectionViewController: UICollectionViewDataSource, UICollecti
     }
 }
 
-extension FavoritesSectionViewController: UIGestureRecognizerDelegate {
+extension EdgeFavoritesSectionViewController: UIGestureRecognizerDelegate {
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if #available(iOS 13.4, *),
            gestureRecognizer is UIPanGestureRecognizer {
@@ -833,7 +833,7 @@ private extension BookmarkContentSnapshot {
 
 // MARK: - Edge UI: context menu + drag & drop
 
-extension FavoritesSectionViewController: UICollectionViewDragDelegate, UICollectionViewDropDelegate {
+extension EdgeFavoritesSectionViewController: UICollectionViewDragDelegate, UICollectionViewDropDelegate {
     func collectionView(
         _ collectionView: UICollectionView,
         contextMenuConfigurationForItemAt indexPath: IndexPath,

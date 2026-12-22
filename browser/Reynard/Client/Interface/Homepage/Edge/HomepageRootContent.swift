@@ -2,59 +2,37 @@
 //  HomepageRootContent.swift
 //  Reynard
 //
-//  Common surface shared by upstream's HomepageRootViewController (used for the
-//  small homepage that appears while the address bar is focused) and the Edge
-//  start page (used for homepage tabs), so HomepageViewController can host
-//  either one.
+//  Two homepages share the overlay coordinator: upstream's HomepageViewController
+//  (the "original" homepage, used for the address-bar overlay and, when chosen
+//  in Settings, for homepage tabs) and EdgeHomepageViewController (the paged
+//  Edge start page). HomepageHosting is the small surface the coordinator needs
+//  from either.
 //
 
 import UIKit
 
-enum HomepageStyle {
-    /// Upstream Reynard homepage. Used by the address-bar focus overlay.
-    case classic
-    /// Paged Edge-style start page. Used by homepage / new tabs.
-    case edge
+/// What the overlay coordinator calls on the homepage it presents.
+protocol HomepageHosting: UIViewController {
+    var isPrivateBrowsing: Bool { get }
+    var contentMode: HomepageContentMode { get }
+    
+    func setContentMode(_ contentMode: HomepageContentMode)
+    func setShowsBackground(_ showsBackground: Bool)
+    func setVisibleContentInsets(_ visibleContentInsets: UIEdgeInsets)
+    func setPrivateBrowsing(_ isPrivateBrowsing: Bool)
+    func prepareForPresentation(resetNavigation: Bool)
+    func showFolder(_ folder: BookmarkFolderSnapshot)
 }
 
+extension HomepageViewController: HomepageHosting {}
+
+/// Common surface of the content hosted by EdgeHomepageViewController.
 protocol HomepageRootContent: UIViewController {
     func setContentMode(_ contentMode: HomepageContentMode)
     func setPrivateBrowsing(_ isPrivateBrowsing: Bool)
     func setVisibleContentInsets(_ visibleContentInsets: UIEdgeInsets)
 }
 
-extension HomepageRootViewController: HomepageRootContent {}
-
 protocol HomepageViewControllerAddressBarDelegate: AnyObject {
-    func homepageViewControllerDidRequestAddressBarFocus(_ controller: HomepageViewController)
-}
-
-extension HomepageViewController: EdgeStartPageViewControllerDelegate {
-    func edgeStartPage(_ controller: EdgeStartPageViewController, didRequestOpenURL url: URL, disposition: TabOpenDisposition) {
-        homepageDelegate?.homepageSection(controller, didRequestOpenURL: url, disposition: disposition)
-    }
-    
-    func edgeStartPage(_ controller: EdgeStartPageViewController, didRequestShareURL url: URL, sourceView: UIView) {
-        homepageDelegate?.homepageSection(controller, didRequestShareURL: url, sourceView: sourceView)
-    }
-    
-    func edgeStartPage(_ controller: EdgeStartPageViewController, didRequestHideFromSuggestions siteID: Int64) {
-        homepageDelegate?.homepageSection(controller, didRequestHideFromSuggestions: siteID)
-    }
-    
-    func edgeStartPage(_ controller: EdgeStartPageViewController, didSelectRecentlyClosedTab id: UUID) {
-        homepageDelegate?.homepageSection(controller, didSelectRecentlyClosedTab: id)
-    }
-    
-    func edgeStartPageDidSelectFolder(_ folder: BookmarkFolderSnapshot) {
-        showFolder(folder)
-    }
-    
-    func edgeStartPageDidRequestAddressBarFocus(_ controller: EdgeStartPageViewController) {
-        addressBarDelegate?.homepageViewControllerDidRequestAddressBarFocus(self)
-    }
-    
-    func edgeStartPageDidStartScrolling() {
-        homepageDelegate?.homepageDidStartScrolling()
-    }
+    func homepageViewControllerDidRequestAddressBarFocus(_ controller: EdgeHomepageViewController)
 }

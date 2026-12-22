@@ -1,5 +1,5 @@
 //
-//  DonationRecommendationViewController.swift
+//  EdgePerformanceRecommendationViewController.swift
 //  Reynard
 //
 //  Created by Minh Ton on 24/6/26.
@@ -7,23 +7,17 @@
 
 import UIKit
 
-final class DonationRecommendationViewController: UIViewController, HomepageRecommendationViewController {
+final class EdgePerformanceRecommendationViewController: UIViewController, EdgeHomepageRecommendationViewController {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let sectionBottomSpacing: CGFloat = 24
         static let cornerRadius: CGFloat = 17
-        static let borderWidth: CGFloat = 2
         static let labelSpacing: CGFloat = 8
         static let buttonStackTopSpacing: CGFloat = 14
         static let buttonSpacing: CGFloat = 22
         static let buttonImageSpacing: CGFloat = 6
         static let actionIconSize: CGFloat = 15
         static let titleFontSize: CGFloat = 22
-        static let coffeeImageWidth: CGFloat = 55.9
-        static let coffeeImageHeight: CGFloat = 80.6
-        static let coffeeImageTopOffset: CGFloat = -30
-        static let coffeeImageTrailingOffset: CGFloat = 2
-        static let coffeeImageRotation: CGFloat = .pi / 9
         static let narrowContentTopInset: CGFloat = 24
         static let narrowContentHorizontalInset: CGFloat = 20
         static let narrowContentBottomInset: CGFloat = 24
@@ -35,13 +29,75 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
         static let expandedContentBottomInset: CGFloat = 32
     }
     
-    private enum DonationRecommendationLink {
-        static let buyMeACoffee = URL(string: "https://buymeacoffee.com/hnimnot")!
+    private enum EdgePerformanceRecommendationLink {
+        static let enableInAppJITGuide = URL(string: "https://github.com/minh-ton/reynard-browser/wiki/Manually-Enabling-JIT")!
+        static let installTrollStoreGuide = URL(string: "https://ios.cfw.guide/installing-trollstore/")!
+        static let downloadTrollStoreBuild = URL(string: "https://github.com/minh-ton/reynard-browser/releases/latest")!
     }
     
-    weak var delegate: HomepageSectionDelegate?
+    private enum EdgePerformanceRecommendationAction {
+        case settings
+        case openURL(URL)
+    }
+    
+    private enum EdgePerformanceRecommendationContent {
+        case enableInAppJIT
+        case installTrollStore
+        
+        var title: String {
+            return NSLocalizedString("Performance Recommendation", comment: "")
+        }
+        
+        var message: String {
+            switch self {
+            case .enableInAppJIT:
+                return NSLocalizedString("Enable JIT to improve performance and ensure websites work properly.", comment: "")
+            case .installTrollStore:
+                return NSLocalizedString("Install the TrollStore version of Reynard to enable JIT automatically for improved performance and to ensure websites work properly.", comment: "")
+            }
+        }
+        
+        var primaryButtonTitle: String {
+            switch self {
+            case .enableInAppJIT:
+                return NSLocalizedString("Learn More", comment: "")
+            case .installTrollStore:
+                return NSLocalizedString("Install TrollStore", comment: "")
+            }
+        }
+        
+        var secondaryButtonTitle: String {
+            switch self {
+            case .enableInAppJIT:
+                return NSLocalizedString("Open Settings", comment: "")
+            case .installTrollStore:
+                return NSLocalizedString("Download Reynard (.tipa)", comment: "")
+            }
+        }
+        
+        var primaryAction: EdgePerformanceRecommendationAction {
+            switch self {
+            case .enableInAppJIT:
+                return .openURL(EdgePerformanceRecommendationLink.enableInAppJITGuide)
+            case .installTrollStore:
+                return .openURL(EdgePerformanceRecommendationLink.installTrollStoreGuide)
+            }
+        }
+        
+        var secondaryAction: EdgePerformanceRecommendationAction {
+            switch self {
+            case .enableInAppJIT:
+                return .settings
+            case .installTrollStore:
+                return .openURL(EdgePerformanceRecommendationLink.downloadTrollStoreBuild)
+            }
+        }
+    }
+    
+    weak var delegate: EdgeHomepageSectionDelegate?
     
     private var contentMode: HomepageContentMode = .embeddedNarrow
+    private var currentRecommendation: EdgePerformanceRecommendationContent?
     private var isPrivateBrowsing = false
     
     private let cardView: UIView = {
@@ -49,8 +105,6 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
         view.translatesAutoresizingMaskIntoConstraints = false
         view.layer.cornerCurve = .continuous
         view.layer.cornerRadius = UX.cornerRadius
-        view.layer.borderColor = UIColor.systemYellow.cgColor
-        view.layer.borderWidth = UX.borderWidth
         view.clipsToBounds = true
         view.backgroundColor = .clear
         return view
@@ -63,14 +117,6 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
         view.layer.cornerCurve = .continuous
         view.layer.cornerRadius = UX.cornerRadius
         view.clipsToBounds = true
-        return view
-    }()
-    
-    private let tintView: UIView = {
-        let view = UIView()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        view.backgroundColor = UIColor.systemYellow.withAlphaComponent(0.08)
-        view.isUserInteractionEnabled = false
         return view
     }()
     
@@ -89,7 +135,7 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
         label.font = UIFontMetrics(forTextStyle: .title2).scaledFont(
             for: .systemFont(ofSize: UX.titleFontSize, weight: .bold)
         )
-        label.text = "Support The Project"
+        label.text = NSLocalizedString("Performance Recommendation", comment: "")
         label.textAlignment = .left
         label.textColor = .label
         label.numberOfLines = 0
@@ -100,35 +146,12 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
     private let messageLabel: UILabel = {
         let label = UILabel()
         label.font = .preferredFont(forTextStyle: .body)
-        label.text = "Hi, I'm Minh, the developer of Reynard. If you find the project useful, sponsoring me helps keep it alive and maintained. Thanks for the support!"
+        label.text = NSLocalizedString("Enable JIT to improve performance and ensure websites work properly.", comment: "")
         label.textAlignment = .left
         label.textColor = .secondaryLabel
         label.numberOfLines = 0
         label.adjustsFontForContentSizeCategory = true
         return label
-    }()
-    
-    private lazy var donateButton: UIButton = {
-        return makeActionButton(
-            title: "Buy Me a Coffee",
-            imageName: "reynard.arrow.up.right",
-            action: #selector(openDonationLink)
-        )
-    }()
-    
-    private lazy var notNowButton: UIButton = {
-        return makeActionButton(
-            title: "Not Now",
-            imageName: "reynard.clock",
-            action: #selector(postponeDonationRecommendation)
-        )
-    }()
-    
-    private let buttonTrailingSpacerView: UIView = {
-        let view = UIView()
-        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        return view
     }()
     
     private let buttonStackView: UIStackView = {
@@ -140,24 +163,33 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
         return stackView
     }()
     
-    private let coffeeImageView: UIImageView = {
-        let imageView = UIImageView(image: UIImage(named: "bmc"))
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.contentMode = .scaleAspectFit
-        imageView.isUserInteractionEnabled = false
-        imageView.transform = CGAffineTransform(rotationAngle: UX.coffeeImageRotation)
-        return imageView
+    private let buttonTrailingSpacerView: UIView = {
+        let view = UIView()
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return view
+    }()
+    
+    private lazy var primaryActionButton: UIButton = {
+        return makeActionButton(
+            title: NSLocalizedString("Learn More", comment: ""),
+            imageName: "reynard.arrow.up.right",
+            action: #selector(performPrimaryAction)
+        )
+    }()
+    
+    private lazy var secondaryActionButton: UIButton = {
+        return makeActionButton(
+            title: NSLocalizedString("Open Settings", comment: ""),
+            imageName: "reynard.gearshape",
+            action: #selector(performSecondaryAction)
+        )
     }()
     
     // MARK: - Lifecycle
     
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-    
     override func viewDidLoad() {
         super.viewDidLoad()
-        observeUpdates()
         configureView()
         updateContentInsets()
         updateRecommendationState()
@@ -197,6 +229,10 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
         }
     }
     
+    static func isRecommendationShown(isPrivateBrowsing: Bool, contentMode: HomepageContentMode) -> Bool {
+        return resolvedContent(isPrivateBrowsing: isPrivateBrowsing, contentMode: contentMode) != nil
+    }
+    
     // MARK: - Configuration
     
     private func configureView() {
@@ -207,15 +243,11 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
     
     private func configureAppearance() {
         view.backgroundColor = .clear
-        view.clipsToBounds = false
     }
     
     private func configureHierarchy() {
         view.addSubview(cardView)
-        view.addSubview(coffeeImageView)
-        
         cardView.addSubview(backgroundView)
-        cardView.addSubview(tintView)
         cardView.addSubview(textStackView)
         
         textStackView.addArrangedSubview(titleLabel)
@@ -223,8 +255,8 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
         textStackView.addArrangedSubview(buttonStackView)
         textStackView.setCustomSpacing(UX.buttonStackTopSpacing, after: messageLabel)
         
-        buttonStackView.addArrangedSubview(donateButton)
-        buttonStackView.addArrangedSubview(notNowButton)
+        buttonStackView.addArrangedSubview(primaryActionButton)
+        buttonStackView.addArrangedSubview(secondaryActionButton)
         buttonStackView.addArrangedSubview(buttonTrailingSpacerView)
     }
     
@@ -240,20 +272,10 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
             backgroundView.trailingAnchor.constraint(equalTo: cardView.trailingAnchor),
             backgroundView.bottomAnchor.constraint(equalTo: cardView.bottomAnchor),
             
-            tintView.topAnchor.constraint(equalTo: cardView.topAnchor),
-            tintView.leadingAnchor.constraint(equalTo: cardView.leadingAnchor),
-            tintView.trailingAnchor.constraint(equalTo: cardView.trailingAnchor),
-            tintView.bottomAnchor.constraint(equalTo: cardView.bottomAnchor),
-            
             textStackView.topAnchor.constraint(equalTo: cardView.layoutMarginsGuide.topAnchor),
             textStackView.leadingAnchor.constraint(equalTo: cardView.layoutMarginsGuide.leadingAnchor),
             textStackView.trailingAnchor.constraint(equalTo: cardView.layoutMarginsGuide.trailingAnchor),
             textStackView.bottomAnchor.constraint(equalTo: cardView.layoutMarginsGuide.bottomAnchor),
-            
-            coffeeImageView.widthAnchor.constraint(equalToConstant: UX.coffeeImageWidth),
-            coffeeImageView.heightAnchor.constraint(equalToConstant: UX.coffeeImageHeight),
-            coffeeImageView.topAnchor.constraint(equalTo: cardView.topAnchor, constant: UX.coffeeImageTopOffset),
-            coffeeImageView.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: UX.coffeeImageTrailingOffset),
         ])
     }
     
@@ -274,30 +296,27 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
         return button
     }
     
-    private func observeUpdates() {
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(appUpdateAvailable),
-            name: .appUpdateAvailable,
-            object: nil
-        )
-    }
-    
     // MARK: - Actions
     
-    @objc private func openDonationLink() {
-        delegate?.homepageSection(self, didRequestOpenURL: DonationRecommendationLink.buyMeACoffee, disposition: .currentTab)
+    @objc private func performPrimaryAction() {
+        perform(currentRecommendation?.primaryAction)
     }
     
-    @objc private func postponeDonationRecommendation() {
-        let multiplier = max(Prefs.HomepageSettings.donationRecommendationMultiplier, 1)
-        Prefs.HomepageSettings.donationRecommendationShowTime = nextDonationRecommendationShowTime(months: multiplier)
-        Prefs.HomepageSettings.donationRecommendationMultiplier = multiplier * 2
-        updateRecommendationState()
+    @objc private func performSecondaryAction() {
+        perform(currentRecommendation?.secondaryAction)
     }
     
-    @objc private func appUpdateAvailable() {
-        updateRecommendationState()
+    private func perform(_ action: EdgePerformanceRecommendationAction?) {
+        guard let action else {
+            return
+        }
+        
+        switch action {
+        case .settings:
+            delegate?.homepageSectionDidSelectSettings(self)
+        case let .openURL(url):
+            delegate?.homepageSection(self, didRequestOpenURL: url, disposition: .currentTab)
+        }
     }
     
     // MARK: - Layout
@@ -307,7 +326,23 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
     }
     
     private func updateRecommendationState() {
-        view.isHidden = !isRecommendationShown
+        guard let content = resolvedContent else {
+            currentRecommendation = nil
+            view.isHidden = true
+            return
+        }
+        
+        currentRecommendation = content
+        updateRecommendationContent(content)
+        updateActionButtonLayout()
+        view.isHidden = false
+    }
+    
+    private func updateRecommendationContent(_ content: EdgePerformanceRecommendationContent) {
+        titleLabel.text = content.title
+        messageLabel.text = content.message
+        primaryActionButton.setTitle(content.primaryButtonTitle, for: .normal)
+        secondaryActionButton.setTitle(content.secondaryButtonTitle, for: .normal)
     }
     
     private func updateActionButtonLayout() {
@@ -316,8 +351,8 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
             return
         }
         
-        let requiredHorizontalButtonWidth = donateButton.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
-        + notNowButton.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
+        let requiredHorizontalButtonWidth = primaryActionButton.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
+        + secondaryActionButton.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
         + UX.buttonSpacing
         
         let usesVerticalButtons = requiredHorizontalButtonWidth > availableButtonWidth
@@ -355,29 +390,54 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
     
     // MARK: - Helpers
     
-    private var isRecommendationShown: Bool {
-        if isPrivateBrowsing || contentMode.isDetached {
-            return false
-        }
-        
-        if PerformanceRecommendationViewController.isRecommendationShown(
-            isPrivateBrowsing: isPrivateBrowsing,
-            contentMode: contentMode
-        ) {
-            return false
-        }
-        
-        if UpdateAvailableViewController.isRecommendationShown(
-            isPrivateBrowsing: isPrivateBrowsing,
-            contentMode: contentMode
-        ) {
-            return false
-        }
-        
-        return Date() >= Prefs.HomepageSettings.donationRecommendationShowTime
+    private var resolvedContent: EdgePerformanceRecommendationContent? {
+        return Self.resolvedContent(isPrivateBrowsing: isPrivateBrowsing, contentMode: contentMode)
     }
     
-    private func nextDonationRecommendationShowTime(months: Int) -> Date {
-        return Calendar.current.date(byAdding: .month, value: months, to: Date()) ?? Date().addingTimeInterval(TimeInterval(months * 30 * 86_400))
+    private static func resolvedContent(isPrivateBrowsing: Bool, contentMode: HomepageContentMode) -> EdgePerformanceRecommendationContent? {
+        guard Prefs.HomepageSettings.showsRecommendations else {
+            return nil
+        }
+        
+        if isPrivateBrowsing || contentMode.isDetached {
+            return nil
+        }
+
+        if getEntitlementValue("com.apple.private.security.no-sandbox") {
+            return nil
+        }
+        
+        if isiOS174OrNewer && !Prefs.JITSettings.isJITEnabled {
+            return .enableInAppJIT
+        }
+        
+        if shouldUseTrollStore {
+            return .installTrollStore
+        }
+        
+        return nil
+    }
+    
+    private static var isiOS174OrNewer: Bool {
+        if #available(iOS 17.4, *) {
+            return true
+        }
+        return false
+    }
+    
+    private static var shouldUseTrollStore: Bool {
+        if #available(iOS 17.0, *) {
+            if #unavailable(iOS 17.0.1) {
+                return !getEntitlementValue("com.apple.private.security.no-sandbox")
+            }
+        }
+        
+        if #available(iOS 14.0, *) {
+            if #unavailable(iOS 16.7) {
+                return !getEntitlementValue("com.apple.private.security.no-sandbox")
+            }
+        }
+        
+        return false
     }
 }

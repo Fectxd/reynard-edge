@@ -1,5 +1,5 @@
 //
-//  PrivateBrowsingSectionViewController.swift
+//  EdgePrivateBrowsingSectionViewController.swift
 //  Reynard
 //
 //  Created by Minh Ton on 23/6/26.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class PrivateBrowsingSectionViewController: UIViewController {
+final class EdgePrivateBrowsingSectionViewController: UIViewController {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let sectionBottomSpacing: CGFloat = 24

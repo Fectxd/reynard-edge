@@ -1,13 +1,13 @@
 //
-//  PerformanceRecommendationViewController.swift
+//  EdgeUpdateAvailableViewController.swift
 //  Reynard
 //
-//  Created by Minh Ton on 24/6/26.
+//  Created by Minh Ton on 28/6/26.
 //
 
 import UIKit
 
-final class PerformanceRecommendationViewController: UIViewController, HomepageRecommendationViewController {
+final class EdgeUpdateAvailableViewController: UIViewController, EdgeHomepageRecommendationViewController {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let sectionBottomSpacing: CGFloat = 24
@@ -29,75 +29,9 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
         static let expandedContentBottomInset: CGFloat = 32
     }
     
-    private enum PerformanceRecommendationLink {
-        static let enableInAppJITGuide = URL(string: "https://github.com/minh-ton/reynard-browser/wiki/Manually-Enabling-JIT")!
-        static let installTrollStoreGuide = URL(string: "https://ios.cfw.guide/installing-trollstore/")!
-        static let downloadTrollStoreBuild = URL(string: "https://github.com/minh-ton/reynard-browser/releases/latest")!
-    }
-    
-    private enum PerformanceRecommendationAction {
-        case settings
-        case openURL(URL)
-    }
-    
-    private enum PerformanceRecommendationContent {
-        case enableInAppJIT
-        case installTrollStore
-        
-        var title: String {
-            return NSLocalizedString("Performance Recommendation", comment: "")
-        }
-        
-        var message: String {
-            switch self {
-            case .enableInAppJIT:
-                return NSLocalizedString("Enable JIT to improve performance and ensure websites work properly.", comment: "")
-            case .installTrollStore:
-                return NSLocalizedString("Install the TrollStore version of Reynard to enable JIT automatically for improved performance and to ensure websites work properly.", comment: "")
-            }
-        }
-        
-        var primaryButtonTitle: String {
-            switch self {
-            case .enableInAppJIT:
-                return NSLocalizedString("Learn More", comment: "")
-            case .installTrollStore:
-                return NSLocalizedString("Install TrollStore", comment: "")
-            }
-        }
-        
-        var secondaryButtonTitle: String {
-            switch self {
-            case .enableInAppJIT:
-                return NSLocalizedString("Open Settings", comment: "")
-            case .installTrollStore:
-                return NSLocalizedString("Download Reynard (.tipa)", comment: "")
-            }
-        }
-        
-        var primaryAction: PerformanceRecommendationAction {
-            switch self {
-            case .enableInAppJIT:
-                return .openURL(PerformanceRecommendationLink.enableInAppJITGuide)
-            case .installTrollStore:
-                return .openURL(PerformanceRecommendationLink.installTrollStoreGuide)
-            }
-        }
-        
-        var secondaryAction: PerformanceRecommendationAction {
-            switch self {
-            case .enableInAppJIT:
-                return .settings
-            case .installTrollStore:
-                return .openURL(PerformanceRecommendationLink.downloadTrollStoreBuild)
-            }
-        }
-    }
-    
-    weak var delegate: HomepageSectionDelegate?
+    weak var delegate: EdgeHomepageSectionDelegate?
     
     private var contentMode: HomepageContentMode = .embeddedNarrow
-    private var currentRecommendation: PerformanceRecommendationContent?
     private var isPrivateBrowsing = false
     
     private let cardView: UIView = {
@@ -135,7 +69,7 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
         label.font = UIFontMetrics(forTextStyle: .title2).scaledFont(
             for: .systemFont(ofSize: UX.titleFontSize, weight: .bold)
         )
-        label.text = NSLocalizedString("Performance Recommendation", comment: "")
+        label.text = NSLocalizedString("Update Available", comment: "")
         label.textAlignment = .left
         label.textColor = .label
         label.numberOfLines = 0
@@ -146,7 +80,7 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
     private let messageLabel: UILabel = {
         let label = UILabel()
         label.font = .preferredFont(forTextStyle: .body)
-        label.text = NSLocalizedString("Enable JIT to improve performance and ensure websites work properly.", comment: "")
+        label.text = NSLocalizedString("A new version of Reynard Browser is available. Open Settings to update.", comment: "")
         label.textAlignment = .left
         label.textColor = .secondaryLabel
         label.numberOfLines = 0
@@ -170,26 +104,23 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
         return view
     }()
     
-    private lazy var primaryActionButton: UIButton = {
-        return makeActionButton(
-            title: NSLocalizedString("Learn More", comment: ""),
-            imageName: "reynard.arrow.up.right",
-            action: #selector(performPrimaryAction)
-        )
-    }()
-    
-    private lazy var secondaryActionButton: UIButton = {
+    private lazy var settingsButton: UIButton = {
         return makeActionButton(
             title: NSLocalizedString("Open Settings", comment: ""),
             imageName: "reynard.gearshape",
-            action: #selector(performSecondaryAction)
+            action: #selector(openSettings)
         )
     }()
     
     // MARK: - Lifecycle
     
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        observeUpdates()
         configureView()
         updateContentInsets()
         updateRecommendationState()
@@ -230,7 +161,22 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
     }
     
     static func isRecommendationShown(isPrivateBrowsing: Bool, contentMode: HomepageContentMode) -> Bool {
-        return resolvedContent(isPrivateBrowsing: isPrivateBrowsing, contentMode: contentMode) != nil
+        guard Prefs.HomepageSettings.showsNewUpdates else {
+            return false
+        }
+        
+        if isPrivateBrowsing || contentMode.isDetached {
+            return false
+        }
+        
+        if EdgePerformanceRecommendationViewController.isRecommendationShown(
+            isPrivateBrowsing: isPrivateBrowsing,
+            contentMode: contentMode
+        ) {
+            return false
+        }
+        
+        return BrowserUpdates.shared.hasUpdate
     }
     
     // MARK: - Configuration
@@ -255,8 +201,7 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
         textStackView.addArrangedSubview(buttonStackView)
         textStackView.setCustomSpacing(UX.buttonStackTopSpacing, after: messageLabel)
         
-        buttonStackView.addArrangedSubview(primaryActionButton)
-        buttonStackView.addArrangedSubview(secondaryActionButton)
+        buttonStackView.addArrangedSubview(settingsButton)
         buttonStackView.addArrangedSubview(buttonTrailingSpacerView)
     }
     
@@ -296,27 +241,23 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
         return button
     }
     
+    private func observeUpdates() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appUpdateAvailable),
+            name: .appUpdateAvailable,
+            object: nil
+        )
+    }
+    
     // MARK: - Actions
     
-    @objc private func performPrimaryAction() {
-        perform(currentRecommendation?.primaryAction)
+    @objc private func openSettings() {
+        delegate?.homepageSectionDidSelectSettings(self)
     }
     
-    @objc private func performSecondaryAction() {
-        perform(currentRecommendation?.secondaryAction)
-    }
-    
-    private func perform(_ action: PerformanceRecommendationAction?) {
-        guard let action else {
-            return
-        }
-        
-        switch action {
-        case .settings:
-            delegate?.homepageSectionDidSelectSettings(self)
-        case let .openURL(url):
-            delegate?.homepageSection(self, didRequestOpenURL: url, disposition: .currentTab)
-        }
+    @objc private func appUpdateAvailable() {
+        updateRecommendationState()
     }
     
     // MARK: - Layout
@@ -326,23 +267,7 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
     }
     
     private func updateRecommendationState() {
-        guard let content = resolvedContent else {
-            currentRecommendation = nil
-            view.isHidden = true
-            return
-        }
-        
-        currentRecommendation = content
-        updateRecommendationContent(content)
-        updateActionButtonLayout()
-        view.isHidden = false
-    }
-    
-    private func updateRecommendationContent(_ content: PerformanceRecommendationContent) {
-        titleLabel.text = content.title
-        messageLabel.text = content.message
-        primaryActionButton.setTitle(content.primaryButtonTitle, for: .normal)
-        secondaryActionButton.setTitle(content.secondaryButtonTitle, for: .normal)
+        view.isHidden = !isRecommendationShown
     }
     
     private func updateActionButtonLayout() {
@@ -351,9 +276,7 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
             return
         }
         
-        let requiredHorizontalButtonWidth = primaryActionButton.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
-        + secondaryActionButton.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
-        + UX.buttonSpacing
+        let requiredHorizontalButtonWidth = settingsButton.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).width
         
         let usesVerticalButtons = requiredHorizontalButtonWidth > availableButtonWidth
         buttonStackView.axis = usesVerticalButtons ? .vertical : .horizontal
@@ -390,54 +313,7 @@ final class PerformanceRecommendationViewController: UIViewController, HomepageR
     
     // MARK: - Helpers
     
-    private var resolvedContent: PerformanceRecommendationContent? {
-        return Self.resolvedContent(isPrivateBrowsing: isPrivateBrowsing, contentMode: contentMode)
-    }
-    
-    private static func resolvedContent(isPrivateBrowsing: Bool, contentMode: HomepageContentMode) -> PerformanceRecommendationContent? {
-        guard Prefs.HomepageSettings.showsRecommendations else {
-            return nil
-        }
-        
-        if isPrivateBrowsing || contentMode.isDetached {
-            return nil
-        }
-
-        if getEntitlementValue("com.apple.private.security.no-sandbox") {
-            return nil
-        }
-        
-        if isiOS174OrNewer && !Prefs.JITSettings.isJITEnabled {
-            return .enableInAppJIT
-        }
-        
-        if shouldUseTrollStore {
-            return .installTrollStore
-        }
-        
-        return nil
-    }
-    
-    private static var isiOS174OrNewer: Bool {
-        if #available(iOS 17.4, *) {
-            return true
-        }
-        return false
-    }
-    
-    private static var shouldUseTrollStore: Bool {
-        if #available(iOS 17.0, *) {
-            if #unavailable(iOS 17.0.1) {
-                return !getEntitlementValue("com.apple.private.security.no-sandbox")
-            }
-        }
-        
-        if #available(iOS 14.0, *) {
-            if #unavailable(iOS 16.7) {
-                return !getEntitlementValue("com.apple.private.security.no-sandbox")
-            }
-        }
-        
-        return false
+    private var isRecommendationShown: Bool {
+        return Self.isRecommendationShown(isPrivateBrowsing: isPrivateBrowsing, contentMode: contentMode)
     }
 }
