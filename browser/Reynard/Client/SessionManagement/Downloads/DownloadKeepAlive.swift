@@ -7,22 +7,20 @@
 //  Downloads run inside the app process (Gecko streams the response, the
 //  DownloadManager writes it to disk), so iOS stops them the moment it
 //  suspends the app a few seconds after it goes to the background. While at
-//  least one download is in progress, a silent audio session is kept running
-//  (the app declares the "audio" background mode), which stops iOS from
-//  suspending it. It is stopped as soon as nothing is downloading, so the
-//  browser costs no battery in the background otherwise.
-//
-//  The silent-audio engine is the one upstream used for the JIT keepalive
-//  (derived from StikDebug's BackgroundAudioManager).
+//  least one download is in progress, low-power background location updates
+//  are kept running (the app declares the "location" background mode); iOS
+//  does not suspend an app that is receiving them. They stop as soon as
+//  nothing is downloading, so the browser costs no battery in the background
+//  otherwise. The location values themselves are never read.
 //
 
-import AVFoundation
+import CoreLocation
 import UIKit
 
 final class DownloadKeepAlive {
     static let shared = DownloadKeepAlive()
     
-    private let audio = SilentAudioKeepAlive()
+    private let location = BackgroundLocationKeepAlive()
     private var isStarted = false
     
     private init() {}
@@ -55,143 +53,71 @@ final class DownloadKeepAlive {
     private func evaluate() {
         let isDownloading = DownloadManager.shared.currentSnapshot().items.contains { $0.state == .downloading }
         if isDownloading {
-            audio.start()
+            location.start()
         } else {
-            audio.stop()
+            location.stop()
         }
     }
 }
 
-private final class SilentAudioKeepAlive {
-    private var engine = AVAudioEngine()
-    private var player = AVAudioPlayerNode()
-    private var healthCheckTimer: Timer?
+private final class BackgroundLocationKeepAlive: NSObject, CLLocationManagerDelegate {
+    private lazy var manager: CLLocationManager = {
+        let manager = CLLocationManager()
+        manager.delegate = self
+        // As cheap as location gets: coarse accuracy, no distance-driven
+        // updates, and never paused by the system.
+        manager.desiredAccuracy = kCLLocationAccuracyThreeKilometers
+        manager.distanceFilter = CLLocationDistanceMax
+        manager.pausesLocationUpdatesAutomatically = false
+        manager.activityType = .other
+        return manager
+    }()
     private var isRunning = false
-    
-    init() {
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleInterruption(_:)),
-            name: AVAudioSession.interruptionNotification,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleMediaServicesReset),
-            name: AVAudioSession.mediaServicesWereResetNotification,
-            object: nil
-        )
-    }
-    
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
     
     func start() {
         guard !isRunning else {
-            recoverIfNeeded()
             return
         }
-        
         isRunning = true
-        startEngine()
-        startHealthCheck()
+        beginIfAuthorized()
     }
     
     func stop() {
         guard isRunning else {
             return
         }
-        
         isRunning = false
-        healthCheckTimer?.invalidate()
-        healthCheckTimer = nil
-        player.stop()
-        engine.stop()
-        try? AVAudioSession.sharedInstance().setActive(
-            false,
-            options: .notifyOthersOnDeactivation
-        )
+        manager.stopUpdatingLocation()
+        manager.allowsBackgroundLocationUpdates = false
     }
     
-    private func startEngine() {
-        do {
-            engine.stop()
-            player.stop()
-            engine = AVAudioEngine()
-            player = AVAudioPlayerNode()
-            
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, options: .mixWithOthers)
-            try session.setActive(true)
-            
-            engine.attach(player)
-            let format = engine.mainMixerNode.outputFormat(forBus: 0)
-            engine.connect(player, to: engine.mainMixerNode, format: format)
-            scheduleSilence()
-            try engine.start()
-            player.play()
-        } catch {
-            NSLog("DownloadKeepAlive: %@", error.localizedDescription)
-        }
-    }
-    
-    private func scheduleSilence() {
-        let format = engine.mainMixerNode.outputFormat(forBus: 0)
-        let frameCount = AVAudioFrameCount(format.sampleRate)
-        guard let buffer = AVAudioPCMBuffer(
-            pcmFormat: format,
-            frameCapacity: frameCount
-        ) else {
-            return
-        }
-        
-        buffer.frameLength = frameCount
-        player.scheduleBuffer(buffer, at: nil, options: .loops)
-    }
-    
-    private func startHealthCheck() {
-        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
-            self?.recoverIfNeeded()
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        healthCheckTimer = timer
-    }
-    
-    private func recoverIfNeeded() {
-        guard isRunning,
-              !engine.isRunning || !player.isPlaying else {
-            return
-        }
-        
-        do {
-            try AVAudioSession.sharedInstance().setActive(true)
-            if !engine.isRunning {
-                try engine.start()
-            }
-            player.play()
-        } catch {
-            return
-        }
-    }
-    
-    @objc private func handleInterruption(_ notification: Notification) {
-        guard isRunning,
-              let typeValue = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-              AVAudioSession.InterruptionType(rawValue: typeValue) == .ended else {
-            return
-        }
-        
-        recoverIfNeeded()
-    }
-    
-    @objc private func handleMediaServicesReset() {
+    private func beginIfAuthorized() {
         guard isRunning else {
             return
         }
         
-        engine = AVAudioEngine()
-        player = AVAudioPlayerNode()
-        startEngine()
+        switch CLLocationManager.authorizationStatus() {
+        case .notDetermined:
+            // Asked once, with the location usage text the browser already has;
+            // updates begin when the answer arrives.
+            manager.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways:
+            manager.allowsBackgroundLocationUpdates = true
+            manager.startUpdatingLocation()
+        default:
+            NSLog("DownloadKeepAlive: location access is off, downloads will pause in the background")
+        }
+    }
+    
+    // MARK: - CLLocationManagerDelegate
+    
+    func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
+        beginIfAuthorized()
+    }
+    
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {}
+    
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        NSLog("DownloadKeepAlive: %@", error.localizedDescription)
     }
 }

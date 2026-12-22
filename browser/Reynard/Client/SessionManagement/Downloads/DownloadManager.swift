@@ -46,6 +46,9 @@ final class DownloadManager {
         var downloadedBytes: Int64
         var bytesPerSecond: Int64
         var lastProgressSample: ProgressSample?
+        /// Edge UI: consecutive failed attempts to (re)open the response;
+        /// reset whenever data arrives.
+        var resumeAttempts = 0
         
         init(
             id: UUID,
@@ -103,6 +106,12 @@ final class DownloadManager {
             self.addedAt = addedAt
         }
     }
+    
+    /// Edge UI: a stalled or dropped connection (the app was in the background,
+    /// the network changed) is resumed with a Range request up to this many
+    /// times in a row, a few seconds apart, before the download is marked failed.
+    private static let maximumResumeAttempts = 30
+    private static let resumeRetryDelay: UInt64 = 3_000_000_000
     
     private let stateQueue = DispatchQueue(label: "com.minh-ton.Reynard.DownloadManager.Queue", qos: .userInitiated)
     private let transferQueue = DispatchQueue(label: "com.minh-ton.Reynard.DownloadManager.TransferQueue", qos: .userInitiated, attributes: .concurrent)
@@ -375,6 +384,23 @@ final class DownloadManager {
             }
             
             guard let fetchedResponse = try? await GeckoWebExecutor.fetch(request, flags: download.isPrivate ? .private : []) else {
+                // Edge UI: retry a while before giving up (a request made while
+                // the network is not reachable yet, e.g. right after the app
+                // came back from the background).
+                let retries = stateQueue.sync { () -> Bool in
+                    guard download.state == .downloading,
+                          download.run == run,
+                          download.resumeAttempts < Self.maximumResumeAttempts else {
+                        return false
+                    }
+                    download.resumeAttempts += 1
+                    return true
+                }
+                if retries {
+                    try? await Task.sleep(nanoseconds: Self.resumeRetryDelay)
+                    await performDownload(download, run: run, usesFetch: true)
+                    return
+                }
                 stateQueue.sync {
                     failDownloadLocked(download, run: run)
                 }
@@ -461,6 +487,8 @@ final class DownloadManager {
             }
             
         case .streamClosed:
+            // Edge UI: give the connection a moment before resuming.
+            try? await Task.sleep(nanoseconds: Self.resumeRetryDelay)
             await performDownload(download, run: run, usesFetch: true)
             
         case .failed:
@@ -494,7 +522,16 @@ final class DownloadManager {
         while stateQueue.sync(execute: { download.state == .downloading && download.run == run }) {
             let count = input.read(&buffer, maxLength: buffer.count)
             if count < 0 {
-                return usesFetch ? .failed : .streamClosed
+                // Edge UI: not only the first dropped stream is resumed, but up
+                // to maximumResumeAttempts in a row (see above).
+                let canResume = stateQueue.sync { () -> Bool in
+                    guard download.resumeAttempts < Self.maximumResumeAttempts else {
+                        return false
+                    }
+                    download.resumeAttempts += 1
+                    return true
+                }
+                return canResume ? .streamClosed : .failed
             }
             if count == 0 {
                 break
@@ -555,6 +592,7 @@ final class DownloadManager {
     
     private func updateProgressLocked(_ download: FetchDownload, bytesRead: Int64) {
         download.downloadedBytes += bytesRead
+        download.resumeAttempts = 0
         
         if let lastProgressSample = download.lastProgressSample,
            ProcessInfo.processInfo.systemUptime - lastProgressSample.timestamp < 0.5 {
