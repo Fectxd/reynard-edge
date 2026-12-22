@@ -24,8 +24,13 @@ on:
         required: false
         default: false
         type: boolean
+      engine_cache_arch:
+        description: Engine cache to restore (ARM64 or X64); empty = the runner's own. An app-only build on an Intel runner can reuse the ARM64 engine (only its iOS output is used)
+        required: false
+        default: ''
+        type: string
       runner:
-        description: macOS runner image (Apple Silicon; Intel has no Homebrew bottles any more)
+        description: macOS runner image (Apple Silicon is the default; Intel is fine for app-only builds)
         required: false
         default: macos-15
         type: choice
@@ -181,6 +186,10 @@ jobs:
           xcodebuild -showsdks | grep -i "iphoneos" || echo "WARNING: no iphoneos SDK listed"
 
       - name: Install build dependencies
+        # Only the engine compile needs these (python, lld, llvm); an app-only
+        # build skips them, which is what makes an Intel runner usable (there
+        # is no Homebrew bottle for them, so they would be built from source).
+        if: ${{ inputs.app_only != true }}
         run: |
           # --overwrite: Intel images ship a Python whose /usr/local/bin links
           # would otherwise make `brew link` fail.
@@ -260,10 +269,10 @@ jobs:
           path: |
             engine/firefox/obj-aarch64-apple-ios
             !engine/firefox/obj-aarch64-apple-ios/.mozbuild/logs
-          key: edgeui-buildcache-gecko-obj-${{ matrix.variant }}-${{ runner.arch }}-${{ hashFiles('engine/release.txt') }}-${{ hashFiles('patches/**/*.patch') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: edgeui-buildcache-gecko-obj-${{ matrix.variant }}-${{ inputs.engine_cache_arch || runner.arch }}-${{ hashFiles('engine/release.txt') }}-${{ hashFiles('patches/**/*.patch') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            edgeui-buildcache-gecko-obj-${{ matrix.variant }}-${{ runner.arch }}-${{ hashFiles('engine/release.txt') }}-${{ hashFiles('patches/**/*.patch') }}-
-            edgeui-buildcache-gecko-obj-${{ matrix.variant }}-${{ runner.arch }}-${{ hashFiles('engine/release.txt') }}-
+            edgeui-buildcache-gecko-obj-${{ matrix.variant }}-${{ inputs.engine_cache_arch || runner.arch }}-${{ hashFiles('engine/release.txt') }}-${{ hashFiles('patches/**/*.patch') }}-
+            edgeui-buildcache-gecko-obj-${{ matrix.variant }}-${{ inputs.engine_cache_arch || runner.arch }}-${{ hashFiles('engine/release.txt') }}-
 
       # The object tree links (dist/include, dist/bin) to absolute paths in
       # the checkout. A cache saved under another checkout path (e.g. before
