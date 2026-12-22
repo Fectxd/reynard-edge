@@ -11,6 +11,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         ScribbleGuard.install()
+        // Keep the app running in the background while a download is in progress.
+        DownloadKeepAlive.shared.start()
         return true
     }
     
