@@ -426,7 +426,15 @@ jobs:
         run: ./tools/development/build-deps.sh
 
       - name: Install packaging dependencies
-        run: brew install ldid
+        run: |
+          # On Intel, ldid's dependencies (openssl@3...) are built from source
+          # and `brew link` can clash with the image's older ones; force the
+          # links and check ldid is really there.
+          brew install ldid || true
+          for formula in $(brew list --formula); do
+            brew link --overwrite "$formula" >/dev/null 2>&1 || true
+          done
+          command -v ldid
 
       - name: Build app
         run: ./tools/release/build-app.sh --no-signing
