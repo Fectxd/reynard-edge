@@ -475,7 +475,7 @@ index 6804bc59..73164be7 100644
      }
      
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController+Presentation.swift b/browser/Reynard/Client/Interface/BrowserViewController+Presentation.swift
-index 6e08413b..512d515c 100644
+index 3982414c..5990439f 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController+Presentation.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController+Presentation.swift
 @@ -58,15 +58,9 @@ extension BrowserViewController {
@@ -511,7 +511,7 @@ index 6e08413b..512d515c 100644
                let libraryController = navigationController.viewControllers.first as? LibraryViewController else {
              presentLibrary(initialSection: section)
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController+TabManager.swift b/browser/Reynard/Client/Interface/BrowserViewController+TabManager.swift
-index fe45c02d..ccb13fd2 100644
+index 0bdb2a58..0dacd979 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController+TabManager.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController+TabManager.swift
 @@ -33,10 +33,13 @@ extension BrowserViewController: TabManagerDelegate {
@@ -557,7 +557,7 @@ index fe45c02d..ccb13fd2 100644
          
          if !tabOverview.isPresented && !tabOverview.isTransitionRunning {
              requestContentKeyboardFocus(for: tab.session)
-@@ -188,6 +193,8 @@ extension BrowserViewController: TabManagerDelegate {
+@@ -189,6 +194,8 @@ extension BrowserViewController: TabManagerDelegate {
                  )
                  
                  if tab.state.loadingState.isLoading {
@@ -566,7 +566,7 @@ index fe45c02d..ccb13fd2 100644
                      contentView.updateLoadError(for: tab)
                  } else {
                      contentView.finishHistoryLoad()
-@@ -245,6 +252,18 @@ extension BrowserViewController: TabManagerDelegate {
+@@ -246,6 +253,18 @@ extension BrowserViewController: TabManagerDelegate {
              return
          }
          
@@ -585,7 +585,7 @@ index fe45c02d..ccb13fd2 100644
          browserChrome.addressBar.animateAutomaticTabTransition(to: tab, completion: completion)
      }
      
-@@ -306,6 +325,14 @@ extension BrowserViewController: TabSessionHandlerDelegate {
+@@ -307,6 +326,14 @@ extension BrowserViewController: TabSessionHandlerDelegate {
          
          downloadsCoordinator.process(response, for: tab)
      }
@@ -601,7 +601,7 @@ index fe45c02d..ccb13fd2 100644
  
  extension BrowserViewController: TabThumbnailControllerDelegate {
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController+TabPresentation.swift b/browser/Reynard/Client/Interface/BrowserViewController+TabPresentation.swift
-index cbd927e5..81ad22c3 100644
+index a454e625..b37e03dd 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController+TabPresentation.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController+TabPresentation.swift
 @@ -5,6 +5,7 @@
@@ -684,16 +684,16 @@ index cbd927e5..81ad22c3 100644
 -    
      // MARK: - TabOverviewDataSource
      
-     func captureThumbnail(forTabAt index: Int, mode: TabMode) {
-@@ -175,6 +194,7 @@ extension BrowserViewController: TabBarDataSource, TabOverviewDataSource, TabOve
+     var isSelectedTabActive: Bool {
+@@ -183,6 +202,7 @@ extension BrowserViewController: TabBarDataSource, TabOverviewDataSource, TabOve
      func setTabOverviewVisible(_ visible: Bool, animated: Bool) {
          if visible {
              toolbarController.lock(for: .tabOverview)
 +            dismissEdgeLibraryPanel(animated: false)
              prepareChromeForTabOverview()
-         }
-         
-@@ -253,9 +273,6 @@ extension BrowserViewController: TabBarDataSource, TabOverviewDataSource, TabOve
+         } else if let selectedTab, !isSelectedTabActive {
+             tabManager.selectTab(selectedTab)
+@@ -263,9 +283,6 @@ extension BrowserViewController: TabBarDataSource, TabOverviewDataSource, TabOve
          
          let mode = tabManager.selectedTabMode
          closeTab(at: tabManager.selectedTabIndex, mode: mode)
@@ -704,7 +704,7 @@ index cbd927e5..81ad22c3 100644
      
      func closeAllTabs() {
 diff --git a/browser/Reynard/Client/Interface/BrowserViewController.swift b/browser/Reynard/Client/Interface/BrowserViewController.swift
-index cec70795..888bc6ab 100644
+index e980430e..e7caa0f6 100644
 --- a/browser/Reynard/Client/Interface/BrowserViewController.swift
 +++ b/browser/Reynard/Client/Interface/BrowserViewController.swift
 @@ -76,7 +76,6 @@ final class BrowserViewController: UIViewController {
@@ -731,7 +731,7 @@ index cec70795..888bc6ab 100644
      
      private(set) lazy var toolbarController = ToolbarController(
          browserChrome: browserChrome,
-@@ -221,6 +229,17 @@ final class BrowserViewController: UIViewController {
+@@ -227,6 +235,17 @@ final class BrowserViewController: UIViewController {
      
      override func viewDidLoad() {
          super.viewDidLoad()
@@ -749,7 +749,7 @@ index cec70795..888bc6ab 100644
          view.backgroundColor = .systemBackground
          
          if sidebarCoordinator.installHostIfNeeded() {
-@@ -245,6 +264,7 @@ final class BrowserViewController: UIViewController {
+@@ -251,6 +270,7 @@ final class BrowserViewController: UIViewController {
          }
          tabOverview.restoreMode(TabOverview.Mode(tabMode: tabManager.selectedTabMode))
          refreshAddressBar()
@@ -757,7 +757,7 @@ index cec70795..888bc6ab 100644
          homepageOverlayCoordinator.updatePresentation(animated: false)
          LaunchState.doAfterUIBecomesActive { [weak self] in
              self?.homepageOverlayCoordinator.preloadHomepage()
-@@ -310,10 +330,12 @@ final class BrowserViewController: UIViewController {
+@@ -316,10 +336,12 @@ final class BrowserViewController: UIViewController {
          )
          homepageOverlayCoordinator.updateVisibleContentInsets()
          invalidateNavigationThumbnailsIfNeeded()
@@ -770,7 +770,7 @@ index cec70795..888bc6ab 100644
          let changesBrowserLayout = previousTraitCollection.map(traitCollection.hasDifferentBrowserLayout(comparedTo:)) ?? true
          guard changesBrowserLayout else {
              return
-@@ -346,6 +368,7 @@ final class BrowserViewController: UIViewController {
+@@ -352,6 +374,7 @@ final class BrowserViewController: UIViewController {
          if let readerSettings = presentedViewController as? ReaderSettingsViewController {
              readerSettings.dismiss(animated: false)
          }
@@ -778,7 +778,7 @@ index cec70795..888bc6ab 100644
          
          coordinator.animate(alongsideTransition: { _ in
              self.sidebarCoordinator.refreshHostVisibility()
-@@ -413,7 +436,6 @@ final class BrowserViewController: UIViewController {
+@@ -419,7 +442,6 @@ final class BrowserViewController: UIViewController {
          )
          configureBrowserChromeActions()
          tabBar.dataSource = self
@@ -786,7 +786,7 @@ index cec70795..888bc6ab 100644
          tabOverview.configure(dataSource: self, delegate: self, presentationContext: self)
          
          view.addSubview(tabOverview.backdropView)
-@@ -427,8 +449,13 @@ final class BrowserViewController: UIViewController {
+@@ -433,8 +455,13 @@ final class BrowserViewController: UIViewController {
          
          NSLayoutConstraint.activate([
              contentView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -802,7 +802,7 @@ index cec70795..888bc6ab 100644
              contentView.bottomAnchor.constraint(equalTo: browserChrome.bottomToolbarTopAnchor).withPriority(.defaultHigh),
              browserChrome.leadingAnchor.constraint(equalTo: view.leadingAnchor),
              browserChrome.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-@@ -445,6 +472,9 @@ final class BrowserViewController: UIViewController {
+@@ -451,6 +478,9 @@ final class BrowserViewController: UIViewController {
              tabOverview.backdropView.topAnchor.constraint(equalTo: view.topAnchor),
              tabOverview.backdropView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
          ])
@@ -812,7 +812,7 @@ index cec70795..888bc6ab 100644
      }
      
      private func configureBrowserChromeActions() {
-@@ -575,7 +605,7 @@ final class BrowserViewController: UIViewController {
+@@ -581,7 +611,7 @@ final class BrowserViewController: UIViewController {
          }
          
          browserChrome.onLibrary = { [weak self] in
@@ -821,7 +821,7 @@ index cec70795..888bc6ab 100644
          }
          browserChrome.onHistory = { [weak self] in
              self?.presentLibrary(initialSection: .history)
-@@ -587,7 +617,7 @@ final class BrowserViewController: UIViewController {
+@@ -593,7 +623,7 @@ final class BrowserViewController: UIViewController {
              self?.presentBookmarkEditor(addToFavorites: false)
          }
          browserChrome.onDownloads = { [weak self] in
@@ -830,7 +830,7 @@ index cec70795..888bc6ab 100644
          }
          browserChrome.onSettings = { [weak self] in
              self?.presentLibrary(initialSection: .settings)
-@@ -607,6 +637,12 @@ final class BrowserViewController: UIViewController {
+@@ -613,6 +643,12 @@ final class BrowserViewController: UIViewController {
          browserChrome.onTabOverview = { [weak self] in
              self?.setTabOverviewVisible(true, animated: true)
          }
@@ -843,7 +843,7 @@ index cec70795..888bc6ab 100644
          browserChrome.onOverlayDismiss = { [weak self] in
              self?.toolbarController.reset()
              self?.dismissAddressBarEditingAndChromeOverlay()
-@@ -710,6 +746,9 @@ final class BrowserViewController: UIViewController {
+@@ -716,6 +752,9 @@ final class BrowserViewController: UIViewController {
          animated
          ? UIView.animate(withDuration: duration, animations: layoutBlock)
          : layoutBlock()
@@ -853,7 +853,7 @@ index cec70795..888bc6ab 100644
      }
      
      func dismissAddressBarEditingAndOverlays() {
-@@ -748,6 +787,25 @@ final class BrowserViewController: UIViewController {
+@@ -754,6 +793,25 @@ final class BrowserViewController: UIViewController {
          updateBrowserLayout(animated: animated, duration: duration)
      }
      
@@ -879,7 +879,7 @@ index cec70795..888bc6ab 100644
      func applyBrowserLayout(animated: Bool = false) {
          if isShowingFullscreenMedia {
              applyFullscreenLayout()
-@@ -762,7 +820,6 @@ final class BrowserViewController: UIViewController {
+@@ -768,7 +826,6 @@ final class BrowserViewController: UIViewController {
              }
          }
          
@@ -887,7 +887,7 @@ index cec70795..888bc6ab 100644
          applyTabOverviewLayout()
          applyBrowserChromeLayout(animated: animated)
          updateNavigationButtons()
-@@ -782,12 +839,15 @@ final class BrowserViewController: UIViewController {
+@@ -788,12 +845,15 @@ final class BrowserViewController: UIViewController {
          let isSearchFocused = searchOverlayCoordinator.isFocused && !tabOverview.isPresented
          contentView.applyLayout(
              ContentView.LayoutState(mode: isSearchFocused ? .searchFocused : .standard),
@@ -905,7 +905,7 @@ index cec70795..888bc6ab 100644
      }
      
      private func applyCompactLayout() {
-@@ -802,18 +862,54 @@ final class BrowserViewController: UIViewController {
+@@ -808,18 +868,54 @@ final class BrowserViewController: UIViewController {
      private func applyPadLayout(animated: Bool) {
          contentView.applyLayout(
              ContentView.LayoutState(mode: .standard),
@@ -965,7 +965,7 @@ index cec70795..888bc6ab 100644
          return tabOverview.isPresented ? .layoutReserved : .visible
      }
      
-@@ -825,10 +921,6 @@ final class BrowserViewController: UIViewController {
+@@ -831,10 +927,6 @@ final class BrowserViewController: UIViewController {
          return browserLayout.interfaceIdiom == .pad || Prefs.AppearanceSettings.showsLandscapeTabBar
      }
      
@@ -976,7 +976,7 @@ index cec70795..888bc6ab 100644
      private func applyTabOverviewLayout() {
          tabOverview.applyLayout(
              toolbarPosition: browserLayout.tabOverviewToolbarPosition,
-@@ -852,7 +944,7 @@ final class BrowserViewController: UIViewController {
+@@ -858,7 +950,7 @@ final class BrowserViewController: UIViewController {
              ? .fullscreenMedia
              : (tabOverview.coversBrowserChrome ? .tabOverview : .browsing),
              search: searchState,
@@ -985,7 +985,7 @@ index cec70795..888bc6ab 100644
              interfaceIdiom: browserLayout.interfaceIdiom,
              orientation: browserLayout.orientation,
              isSidebarOverlayLayout: BrowserLayout.isSidebarOverlayLayout(in: view),
-@@ -862,12 +954,36 @@ final class BrowserViewController: UIViewController {
+@@ -868,12 +960,36 @@ final class BrowserViewController: UIViewController {
      }
      
      private func resolveBrowserLayout() -> BrowserLayout {
@@ -1028,7 +1028,7 @@ index cec70795..888bc6ab 100644
      }
      
      private func currentViewportOrientation() -> BrowserLayout.ViewportOrientation {
-@@ -889,6 +1005,41 @@ final class BrowserViewController: UIViewController {
+@@ -895,6 +1011,41 @@ final class BrowserViewController: UIViewController {
          updateNavigationButtons()
      }
      
@@ -1071,7 +1071,7 @@ index cec70795..888bc6ab 100644
          return sidebarCoordinator.topInset(fallback: UX.fallbackTopInset)
      }
 diff --git a/browser/Reynard/Client/Interface/Chrome/AddressBar/AddressBar.swift b/browser/Reynard/Client/Interface/Chrome/AddressBar/AddressBar.swift
-index 37d2dd01..4a2d6c49 100644
+index 83057994..a74624be 100644
 --- a/browser/Reynard/Client/Interface/Chrome/AddressBar/AddressBar.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/AddressBar/AddressBar.swift
 @@ -31,19 +31,19 @@ protocol AddressBarDelegate: AnyObject {
@@ -1107,7 +1107,7 @@ index 37d2dd01..4a2d6c49 100644
          view.layer.cornerCurve = .continuous
          view.layer.cornerRadius = UX.addressBarBackgroundCornerRadius
          view.clipsToBounds = true
-@@ -658,10 +658,7 @@ final class AddressBar: UIView {
+@@ -665,10 +665,7 @@ final class AddressBar: UIView {
          translatesAutoresizingMaskIntoConstraints = false
          backgroundColor = .clear
          clipsToBounds = false
@@ -1119,7 +1119,7 @@ index 37d2dd01..4a2d6c49 100644
          addressBarBackground.layer.masksToBounds = false
      }
  
-@@ -834,7 +831,6 @@ final class AddressBar: UIView {
+@@ -841,7 +838,6 @@ final class AddressBar: UIView {
      private func applyState() {
          applyRenderModel(resolveRenderModel())
          applyLoadingState()
@@ -1128,7 +1128,7 @@ index 37d2dd01..4a2d6c49 100644
      }
  
 diff --git a/browser/Reynard/Client/Interface/Chrome/BrowserChrome.swift b/browser/Reynard/Client/Interface/Chrome/BrowserChrome.swift
-index a7b17f85..3fe1a754 100644
+index ce706e69..8f50d0e8 100644
 --- a/browser/Reynard/Client/Interface/Chrome/BrowserChrome.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/BrowserChrome.swift
 @@ -75,6 +75,8 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
@@ -1196,7 +1196,7 @@ index a7b17f85..3fe1a754 100644
      
      // MARK: - Layout
      
-@@ -642,6 +675,11 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
+@@ -639,6 +672,11 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
          topToolbar.setMenuButtonIndicatesUpdate(hasUpdate)
          bottomToolbar.setMenuButtonIndicatesUpdate(hasUpdate)
      }
@@ -1208,7 +1208,7 @@ index a7b17f85..3fe1a754 100644
      
      func syncSidebarButton(splitViewController: UISplitViewController?) {
          topToolbar.syncSidebarButton(splitViewController: splitViewController)
-@@ -692,6 +730,9 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
+@@ -689,6 +727,9 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
          topToolbar.onItem = { [weak self] item in self?.performToolbarItem(item) }
          bottomToolbar.onItem = { [weak self] item in self?.performToolbarItem(item) }
          
@@ -1218,7 +1218,7 @@ index a7b17f85..3fe1a754 100644
          actionBar.onPageZoomOut = { [weak self] in self?.onPageZoomOut?() }
          actionBar.onPageZoomIn = { [weak self] in self?.onPageZoomIn?() }
          actionBar.onPageZoomReset = { [weak self] in self?.onPageZoomReset?() }
-@@ -718,6 +759,7 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
+@@ -715,6 +756,7 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
          case .history: onHistory?()
          case .bookmarks: onBookmarks?()
          case .addBookmark: onAddBookmark?()
@@ -1226,7 +1226,7 @@ index a7b17f85..3fe1a754 100644
          case .downloads: onDownloads?()
          case .settings: onSettings?()
          case .reader: onShowReader?()
-@@ -745,6 +787,38 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
+@@ -742,6 +784,38 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
          return topToolbar.convert(topToolbar.bounds, to: view)
      }
      
@@ -1265,7 +1265,7 @@ index a7b17f85..3fe1a754 100644
      func setToolbarTransition(
          topOffset: CGFloat,
          bottomOffset: CGFloat,
-@@ -932,41 +1006,42 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
+@@ -929,41 +1003,42 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
      }
      
      private func configureHierarchy() {
@@ -1321,7 +1321,7 @@ index a7b17f85..3fe1a754 100644
              overlayDismissView.leadingAnchor.constraint(equalTo: leadingAnchor),
              overlayDismissView.trailingAnchor.constraint(equalTo: trailingAnchor),
              overlayDismissView.bottomAnchor.constraint(equalTo: bottomToolbar.topAnchor),
-@@ -982,7 +1057,7 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
+@@ -979,7 +1054,7 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
              actionBar.leadingAnchor.constraint(equalTo: leadingAnchor),
              actionBar.trailingAnchor.constraint(equalTo: trailingAnchor),
          ])
@@ -1330,7 +1330,7 @@ index a7b17f85..3fe1a754 100644
          bottomToolbar.configureTopAnchor(to: safeAreaLayoutGuide.bottomAnchor)
      }
      
-@@ -1008,10 +1083,11 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
+@@ -1005,10 +1080,11 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
      private func attachAddressBar(for mode: BrowserChromeMode) {
          topToolbar.detachAddressBar()
          bottomToolbar.detachAddressBar()
@@ -1345,7 +1345,7 @@ index a7b17f85..3fe1a754 100644
              topToolbar.attachAddressBar(addressBar)
          }
      }
-@@ -1068,7 +1144,7 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
+@@ -1065,7 +1141,7 @@ final class BrowserChrome: UIView, UIGestureRecognizerDelegate {
      
      private func resolvedTopState(for state: State) -> TopToolbar.LayoutState {
          switch state.mode {
@@ -1717,7 +1717,7 @@ index 00000000..0d7f74e5
 +    private var activeOrigin: String?
 +}
 diff --git a/browser/Reynard/Client/Interface/Chrome/Toolbar/BottomToolbar.swift b/browser/Reynard/Client/Interface/Chrome/Toolbar/BottomToolbar.swift
-index ac752d8c..93f13a30 100644
+index 9023a5a3..0c6478ee 100644
 --- a/browser/Reynard/Client/Interface/Chrome/Toolbar/BottomToolbar.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/Toolbar/BottomToolbar.swift
 @@ -43,14 +43,11 @@ final class BottomToolbar: UIView {
@@ -1783,7 +1783,7 @@ index ac752d8c..93f13a30 100644
          case .collapsed, .compact:
              contentHeight = UX.bottomToolbarCompactContentHeight
          }
-@@ -310,12 +321,24 @@ final class BottomToolbar: UIView {
+@@ -312,12 +323,24 @@ final class BottomToolbar: UIView {
              return button
          }
          
@@ -2017,7 +2017,7 @@ index 7de10856..8bebb466 100644
      }
      
 diff --git a/browser/Reynard/Client/Interface/Chrome/Toolbar/TopToolbar.swift b/browser/Reynard/Client/Interface/Chrome/Toolbar/TopToolbar.swift
-index b3480123..7e0090ed 100644
+index 9bac219f..303bea1f 100644
 --- a/browser/Reynard/Client/Interface/Chrome/Toolbar/TopToolbar.swift
 +++ b/browser/Reynard/Client/Interface/Chrome/Toolbar/TopToolbar.swift
 @@ -10,12 +10,14 @@ import UIKit
@@ -2102,7 +2102,7 @@ index b3480123..7e0090ed 100644
              button(for: .downloads).isHidden = isCompact || !showsDownloadButton
              
              NSLayoutConstraint.deactivate(standardAddressBarConstraints + widthLimitedStandardAddressBarConstraints + compactAddressBarConstraints)
-@@ -407,6 +405,11 @@ final class TopToolbar: UIView {
+@@ -409,6 +407,11 @@ final class TopToolbar: UIView {
      
      @objc private func sidebarTapped() { onSidebar?() }
      
@@ -2114,7 +2114,7 @@ index b3480123..7e0090ed 100644
      @objc private func itemTapped(_ sender: ToolbarButton) {
          guard case .item(let item) = sender.toolbarButtonType else {
              return
-@@ -433,13 +436,15 @@ final class TopToolbar: UIView {
+@@ -435,13 +438,15 @@ final class TopToolbar: UIView {
      }
      
      private func arrangeTrailingButtons() {
@@ -2135,7 +2135,7 @@ index b3480123..7e0090ed 100644
      }
      
      // MARK: - View Setup
-@@ -502,16 +507,22 @@ final class TopToolbar: UIView {
+@@ -504,16 +509,22 @@ final class TopToolbar: UIView {
          )
      }
      
@@ -2161,7 +2161,7 @@ index b3480123..7e0090ed 100644
      }
      
      private func leadingWidth(
-@@ -520,29 +531,16 @@ final class TopToolbar: UIView {
+@@ -522,29 +533,16 @@ final class TopToolbar: UIView {
          showsDownloads: Bool
      ) -> CGFloat {
          guard interfaceIdiom == .pad else { return UX.topToolbarStandardButtonStackWidth }
@@ -5840,10 +5840,10 @@ index 00000000..eacfede4
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/EdgeHomepageViewController.swift b/browser/Reynard/Client/Interface/Homepage/Edge/EdgeHomepageViewController.swift
 new file mode 100644
-index 00000000..d929b525
+index 00000000..c9901a20
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/EdgeHomepageViewController.swift
-@@ -0,0 +1,180 @@
+@@ -0,0 +1,189 @@
 +//
 +//  EdgeHomepageViewController.swift
 +//  Reynard
@@ -5915,6 +5915,15 @@ index 00000000..d929b525
 +        self.showsBackground = showsBackground
 +        updateBackgroundColor()
 +    }
++    
++    /// Upstream's "blank page" new-tab option shows only the homepage cards.
++    /// The coordinator shows upstream's homepage for that, so the Edge start
++    /// page never has to.
++    var showsCardsOnly: Bool {
++        return false
++    }
++    
++    func setShowsCardsOnly(_ showsCardsOnly: Bool) {}
 +    
 +    func setVisibleContentInsets(_ visibleContentInsets: UIEdgeInsets) {
 +        guard self.visibleContentInsets != visibleContentInsets else {
@@ -8619,10 +8628,10 @@ index 00000000..c6d5055c
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootContent.swift b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootContent.swift
 new file mode 100644
-index 00000000..eb617315
+index 00000000..a88baa6a
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/HomepageRootContent.swift
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,40 @@
 +//
 +//  HomepageRootContent.swift
 +//  Reynard
@@ -8640,9 +8649,11 @@ index 00000000..eb617315
 +protocol HomepageHosting: UIViewController {
 +    var isPrivateBrowsing: Bool { get }
 +    var contentMode: HomepageContentMode { get }
++    var showsCardsOnly: Bool { get }
 +    
 +    func setContentMode(_ contentMode: HomepageContentMode)
 +    func setShowsBackground(_ showsBackground: Bool)
++    func setShowsCardsOnly(_ showsCardsOnly: Bool)
 +    func setVisibleContentInsets(_ visibleContentInsets: UIEdgeInsets)
 +    func setPrivateBrowsing(_ isPrivateBrowsing: Bool)
 +    func prepareForPresentation(resetNavigation: Bool)
@@ -14771,7 +14782,7 @@ index 00000000..a683f505
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift b/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
-index a3332d1e..e2d6b105 100644
+index e8f8deb8..45007969 100644
 --- a/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
 +++ b/browser/Reynard/Client/Interface/Homepage/HomepageOverlayCoordinator.swift
 @@ -33,10 +33,27 @@ final class HomepageOverlayCoordinator {
@@ -14803,7 +14814,7 @@ index a3332d1e..e2d6b105 100644
      private var presentationIntent: HomepagePresentationIntent = .inactive
      
      private struct HomepagePresentation: Equatable {
-@@ -79,11 +96,16 @@ final class HomepageOverlayCoordinator {
+@@ -80,11 +97,16 @@ final class HomepageOverlayCoordinator {
      }
      
      func preloadHomepage() {
@@ -14822,14 +14833,16 @@ index a3332d1e..e2d6b105 100644
          let presentation = HomepagePresentation(
              host: .embedded,
              contentMode: embeddedContentMode(layout: delegate.homepageLayout),
-@@ -170,6 +192,18 @@ final class HomepageOverlayCoordinator {
+@@ -169,6 +191,20 @@ final class HomepageOverlayCoordinator {
      // MARK: - Presentation
      
      private func presentHomepage(_ presentation: HomepagePresentation, animated: Bool) {
 +        // Edge UI: homepage tabs (which draw their own background) get the
 +        // Edge start page; the overlay shown while the address bar is focused
 +        // keeps upstream's simpler homepage.
-+        let target: HomepageHosting = presentation.showsBackground && !Self.usesClassicHomepage
++        let target: HomepageHosting = presentation.showsBackground
++            && !presentation.showsCardsOnly
++            && !Self.usesClassicHomepage
 +            ? edgeHomepageViewController
 +            : classicHomepageViewController
 +        if target !== homepageViewController {
@@ -14841,7 +14854,7 @@ index a3332d1e..e2d6b105 100644
          overlayCoordinator.dismiss(.homepage, on: otherHost(from: presentation.host), animated: false)
          
          guard !overlayCoordinator.contains(.homepage, on: presentation.host),
-@@ -446,3 +480,15 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
+@@ -450,3 +486,15 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
          delegate?.updateHomepageLayout(animated: false, duration: UX.layoutAnimationDuration)
      }
  }
@@ -14858,7 +14871,7 @@ index a3332d1e..e2d6b105 100644
 +    }
 +}
 diff --git a/browser/Reynard/Client/Interface/Library/Bookmarks/BookmarksViewController.swift b/browser/Reynard/Client/Interface/Library/Bookmarks/BookmarksViewController.swift
-index 7f723fd2..0ca560eb 100644
+index a104da40..ef490c30 100644
 --- a/browser/Reynard/Client/Interface/Library/Bookmarks/BookmarksViewController.swift
 +++ b/browser/Reynard/Client/Interface/Library/Bookmarks/BookmarksViewController.swift
 @@ -889,6 +889,7 @@ final class BookmarksViewController: UIViewController, UITableViewDataSource, UI
@@ -20428,7 +20441,7 @@ index 4ac91d75..3d912261 100644
          HTTPSOnlyModePolicyController.applyHTTPSOnlyMode()
          
 diff --git a/browser/Reynard/Client/Search/SearchCompletion.swift b/browser/Reynard/Client/Search/SearchCompletion.swift
-index 854b6715..3a0d0f8c 100644
+index e258dec6..827df6ab 100644
 --- a/browser/Reynard/Client/Search/SearchCompletion.swift
 +++ b/browser/Reynard/Client/Search/SearchCompletion.swift
 @@ -10,6 +10,7 @@ import Foundation
@@ -20439,7 +20452,7 @@ index 854b6715..3a0d0f8c 100644
          case yahoo
          case bing
          case duckduckgo
-@@ -52,6 +53,7 @@ extension SearchCompletion.Provider {
+@@ -70,6 +71,7 @@ extension SearchCompletion.Provider {
      var name: String {
          switch self {
          case .google: return "Google"
@@ -20447,7 +20460,7 @@ index 854b6715..3a0d0f8c 100644
          case .yahoo: return "Yahoo"
          case .bing: return "Bing"
          case .duckduckgo: return "DuckDuckGo"
-@@ -72,6 +74,13 @@ private extension SearchCompletion.Provider {
+@@ -90,6 +92,13 @@ private extension SearchCompletion.Provider {
                  URLQueryItem(name: "client", value: "firefox"),
                  URLQueryItem(name: "q", value: query),
              ]
@@ -20461,7 +20474,7 @@ index 854b6715..3a0d0f8c 100644
          case .yahoo:
              endpoint = "https://search.yahoo.com/sugg/chrome"
              queryItems = [
-@@ -126,6 +135,19 @@ private extension SearchCompletion {
+@@ -149,6 +158,19 @@ private extension SearchCompletion {
      }
      
      static func decodePayload(data: Data, response: URLResponse) -> [Any]? {
@@ -20481,7 +20494,7 @@ index 854b6715..3a0d0f8c 100644
          if let payload = try? JSONSerialization.jsonObject(with: data) as? [Any] {
              return payload
          }
-@@ -137,6 +159,11 @@ private extension SearchCompletion {
+@@ -160,6 +182,11 @@ private extension SearchCompletion {
              return nil
          }
          
