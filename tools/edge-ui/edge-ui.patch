@@ -11451,10 +11451,10 @@ index 00000000..8ec77114
 +}
 diff --git a/browser/Reynard/Client/Interface/Homepage/Edge/Legacy/EdgeFavoritesSectionViewController.swift b/browser/Reynard/Client/Interface/Homepage/Edge/Legacy/EdgeFavoritesSectionViewController.swift
 new file mode 100644
-index 00000000..f38c336e
+index 00000000..d239a73b
 --- /dev/null
 +++ b/browser/Reynard/Client/Interface/Homepage/Edge/Legacy/EdgeFavoritesSectionViewController.swift
-@@ -0,0 +1,954 @@
+@@ -0,0 +1,945 @@
 +//
 +//  EdgeFavoritesSectionViewController.swift
 +//  Reynard
@@ -12277,16 +12277,7 @@ index 00000000..f38c336e
 +    }
 +}
 +
-+private extension BookmarkContentSnapshot {
-+    var guid: String {
-+        switch self {
-+        case let .bookmark(bookmark):
-+            return bookmark.guid
-+        case let .folder(folder):
-+            return folder.guid
-+        }
-+    }
-+}
++// `BookmarkContentSnapshot.guid` comes from upstream's homepage favorites code.
 +
 +// MARK: - Edge UI: context menu + drag & drop
 +
