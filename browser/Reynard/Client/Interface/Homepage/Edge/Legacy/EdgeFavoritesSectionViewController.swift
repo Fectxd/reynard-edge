@@ -820,16 +820,7 @@ extension EdgeFavoritesSectionViewController: UIGestureRecognizerDelegate {
     }
 }
 
-private extension BookmarkContentSnapshot {
-    var guid: String {
-        switch self {
-        case let .bookmark(bookmark):
-            return bookmark.guid
-        case let .folder(folder):
-            return folder.guid
-        }
-    }
-}
+// `BookmarkContentSnapshot.guid` comes from upstream's homepage favorites code.
 
 // MARK: - Edge UI: context menu + drag & drop
 
