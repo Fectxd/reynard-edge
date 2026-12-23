@@ -126,6 +126,14 @@ extension BrowserViewController: TabBarDataSource, TabOverviewDataSource, TabOve
     
     // MARK: - TabOverviewDataSource
     
+    var isSelectedTabActive: Bool {
+        guard let selectedTab else {
+            return false
+        }
+        
+        return sessionManager.isActive(selectedTab.session)
+    }
+    
     func captureThumbnail(forTabAt index: Int, mode: TabMode) {
         guard let tab = tabManager.tabs(for: mode)[safe: index] else {
             return
@@ -196,6 +204,8 @@ extension BrowserViewController: TabBarDataSource, TabOverviewDataSource, TabOve
             toolbarController.lock(for: .tabOverview)
             dismissEdgeLibraryPanel(animated: false)
             prepareChromeForTabOverview()
+        } else if let selectedTab, !isSelectedTabActive {
+            tabManager.selectTab(selectedTab)
         }
         
         tabOverview.setPresented(visible, animated: animated)

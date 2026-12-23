@@ -144,7 +144,7 @@ jobs:
           # Pinned to the upstream commit edge-ui was last merged with, so an
           # upstream refactor can't break pushes before it has been merged.
           # Bump this together with each upstream merge.
-          UPSTREAM_REF: ${{ inputs.upstream_ref || '6579113682251e6f4abbda73f5053320774f37c8' }}
+          UPSTREAM_REF: ${{ inputs.upstream_ref || 'fbb02efdfc0e51e1f2ce26ddf331ea4d8c601abf' }}
 
       # Reset browser/, engine/ and patches/ to the upstream revision and replay
       # tools/edge-ui on top. This proves on every build that the customisation

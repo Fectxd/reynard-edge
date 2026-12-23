@@ -70,6 +70,15 @@ final class EdgeHomepageViewController: UINavigationController, HomepageHosting 
         updateBackgroundColor()
     }
     
+    /// Upstream's "blank page" new-tab option shows only the homepage cards.
+    /// The coordinator shows upstream's homepage for that, so the Edge start
+    /// page never has to.
+    var showsCardsOnly: Bool {
+        return false
+    }
+    
+    func setShowsCardsOnly(_ showsCardsOnly: Bool) {}
+    
     func setVisibleContentInsets(_ visibleContentInsets: UIEdgeInsets) {
         guard self.visibleContentInsets != visibleContentInsets else {
             return

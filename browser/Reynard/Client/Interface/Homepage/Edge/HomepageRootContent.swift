@@ -15,9 +15,11 @@ import UIKit
 protocol HomepageHosting: UIViewController {
     var isPrivateBrowsing: Bool { get }
     var contentMode: HomepageContentMode { get }
+    var showsCardsOnly: Bool { get }
     
     func setContentMode(_ contentMode: HomepageContentMode)
     func setShowsBackground(_ showsBackground: Bool)
+    func setShowsCardsOnly(_ showsCardsOnly: Bool)
     func setVisibleContentInsets(_ visibleContentInsets: UIEdgeInsets)
     func setPrivateBrowsing(_ isPrivateBrowsing: Bool)
     func prepareForPresentation(resetNavigation: Bool)
